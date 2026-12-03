@@ -4,7 +4,7 @@
  */
 const { addContact, canSubscribe, sendEmail, canSend } = require('./_lib/email');
 const { send, body, isEmail, siteUrl } = require('./_lib/util');
-const { config, getBook, packs } = require('./_lib/catalog');
+const { books, config, getBook, packs, club, clubAnnual, FREE_BOOK_SLUGS } = require('./_lib/catalog');
 const { esc } = require('./_lib/text');
 
 module.exports = async (req, res) => {
@@ -24,6 +24,8 @@ module.exports = async (req, res) => {
     if (canSend()) {
       const site = siteUrl(req);
       const book = getBook(config.freeSampleBook);
+      const freeCount = FREE_BOOK_SLUGS.length;
+      const pack = packs[0];
       try {
         await sendEmail({
           to: email,
@@ -34,11 +36,10 @@ module.exports = async (req, res) => {
                  <p><a href="${site}/muestra/"><strong>Print “${esc(book.title)}” (${esc(book.titleEn)})</strong></a></p>
                  <p><strong>A 10-minute way to read it:</strong> look at the pictures first and ask «¿Qué ves?» (What do you see?). Then
                  <a href="${site}/libros/${book.slug}/">listen to the book online</a> and point to each word. Read it again tomorrow.</p>
-                 <p>Each week we will send one new book to read together. There are ${require('./_lib/catalog').books.length} free books waiting in the <a href="${site}/libros/">library</a>.</p>
+                 <p>Each week we will send one new book to read together. There are ${freeCount} free starter books waiting in the <a href="${site}/libros/?gratis=1">library</a> (and ${books.length} total books with Club de Lectura).</p>
                  <p>Con cariño,<br>${esc(config.school)}</p>`,
         });
         // Two follow-ups, scheduled now and delivered later by Resend.
-        const pack = packs[0];
         await sendEmail({
           to: email,
           key: `tips-${email}`,
@@ -51,19 +52,18 @@ module.exports = async (req, res) => {
                  <li><strong>Echo.</strong> You say the sentence, your child repeats it.</li>
                  <li><strong>Play.</strong> At the end, press “Jugar” and let your child find each word.</li></ol>
                  <p>Read the same book for three days in a row. <a href="${site}/padres/">The full guide is here</a>, and
-                 <a href="${site}/libros/">all the books are here</a>.</p>
+                 <a href="${site}/libros/?gratis=1">all ${freeCount} free books are here</a>.</p>
                  <p>Con cariño,<br>${esc(config.school)}</p>`,
         });
         await sendEmail({
           to: email,
           key: `offer-${email}`,
           inHours: 70,
-          subject: 'Take the books off the screen',
+          subject: 'Unlock all 157+ Spanish books & printable packs',
           html: `<p>¡Hola${name ? ' ' + esc(name) : ''}!</p>
-                 <p>Children remember words best when they can hold them. Our printable packs turn each theme into paper books
-                 with picture vocabulary, cut-out flashcards and tracing pages.</p>
-                 <p>Each pack has 8 books and costs $${(pack.priceCents / 100).toFixed(0)}, once. You print it as many times as you need.</p>
-                 <p><a href="${site}/packs/"><strong>See the printable packs</strong></a></p>
+                 <p>Ready for the full shelf? Join <strong>Club de Lectura</strong> ($${(club.priceCents / 100).toFixed(0)}/month or $${(clubAnnual.priceCents / 100).toFixed(0)}/year) to unlock all ${books.length} interactive read-along books, word games, and all ${packs.length} printable packs with cut-out flashcards and tracing pages.</p>
+                 <p>Prefer one theme at a time? Each individual theme pack is $${(pack.priceCents / 100).toFixed(0)} once and unlocks both the online books and printables for that theme.</p>
+                 <p><a href="${site}/packs/"><strong>See Club de Lectura &amp; printable packs</strong></a></p>
                  <p>Did you try the free sample yet? <a href="${site}/muestra/">Print “${esc(book.title)}” here.</a></p>
                  <p>Con cariño,<br>${esc(config.school)}</p>`,
         });

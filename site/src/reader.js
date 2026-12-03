@@ -1,5 +1,5 @@
-/* The book reader: turns pages, plays the recorded audio, and lets children
-   tap a coloured word to hear it. Works with arrow keys and swipes too. */
+/* The book reader: turns pages, plays the recorded audio, lets children
+   tap a word to hear it, and respects freemium / member access. */
 (function () {
   var reader = document.querySelector('.reader');
   if (!reader) return;
@@ -12,15 +12,31 @@
   var listen = reader.querySelector('[data-listen]');
   var auto = reader.querySelector('[data-auto]');
   var english = reader.querySelector('[data-english]');
+  var paywall = reader.querySelector('[data-paywall]');
   var player = new Audio();
   var current = 0;
+  var gatedAt = null;
   var slug = reader.getAttribute('data-book');
+  var themeId = reader.getAttribute('data-theme') || '';
+  var packId = reader.getAttribute('data-pack') || '';
+  var isFree = reader.getAttribute('data-free') === '1';
+  var previewLimit = Number(reader.getAttribute('data-preview-pages') || 2);
+
+  function canReadAll() {
+    if (isFree) return true;
+    if (window.__beibeiAccess && window.__beibeiAccess.hasAccess(themeId, packId)) return true;
+    return false;
+  }
 
   function track(name, extra) {
     if (window.gtag) window.gtag('event', name, Object.assign({ book: slug }, extra || {}));
   }
 
-  pages.forEach(function () { dots.appendChild(document.createElement('i')); });
+  pages.forEach(function (_, idx) {
+    var dot = document.createElement('i');
+    dot.addEventListener('click', function () { show(idx, idx > current ? 1 : -1); });
+    dots.appendChild(dot);
+  });
 
   /* ---- Reading helpers: slower voice and "my turn" (remembered in this browser) ---- */
   var slowBtn = reader.querySelector('[data-slow]');
@@ -60,7 +76,6 @@
             span.textContent = piece;
             frag.appendChild(span);
           } else if (piece && /\S/.test(piece)) {
-            /* Punctuation: keep it glued to the word before it, so a full stop never wraps onto its own line. */
             var before = frag.lastChild || child.previousSibling;
             if (before && before.nodeType === 1) {
               var glue = document.createElement('span');
@@ -96,7 +111,6 @@
   function lightWord(pg, index) {
     pg.words.forEach(function (w, n) { w.classList.toggle('now', n === index); });
   }
-  /* Follow the recording: light the word whose time has come, then the English line. */
   function follow(pg) {
     if (!pg.times) return;
     var last = pg.times[pg.times.length - 1][1];
@@ -106,7 +120,6 @@
       var index = -1;
       for (var n = 0; n < pg.times.length; n++) if (t >= pg.times[n][0] - 40) index = n;
       if (t > last + 120) index = -1;
-      /* "Mi turno": stop after the Spanish sentence so the child can say it, then carry on. */
       if (turnOn() && !pg.turnDone && t > last + 250 && !player.paused) {
         pg.turnDone = true;
         player.pause();
@@ -121,7 +134,7 @@
         }, 1400 + 700 * pg.words.length);
       }
       lightWord(pg, index);
-      if (en) en.classList.toggle('now', t > last + 1400); /* the English voice starts about 1.5 seconds after the Spanish ends */
+      if (en) en.classList.toggle('now', t > last + 1400);
       ticking = requestAnimationFrame(tick);
     })();
   }
@@ -138,7 +151,6 @@
     reader.querySelectorAll('.your-turn').forEach(function (el) { el.classList.remove('your-turn'); });
   }
 
-  /* Play a recording. If there is none (or it fails), use the device's Spanish voice. */
   function say(src, text, done, pg) {
     stop();
     function fallback() {
@@ -147,7 +159,6 @@
       u.lang = 'es-MX';
       u.rate = 0.8 * speed();
       u.onend = u.onerror = function () { clearWords(); if (done) done(); };
-      /* The device voice tells us which letter it has reached; count the spaces before it. */
       if (pg && pg.words) u.onboundary = function (e) { lightWord(pg, text.slice(0, e.charIndex).split(/\s+/).filter(function (x) { return hasLetter.test(x); }).length); };
       window.speechSynthesis.speak(u);
     }
@@ -164,17 +175,31 @@
   }
 
   function playPage() {
+    if (paywall && !paywall.hidden) return;
     var pg = pages[current];
     var text = pg.getAttribute('data-say');
     if (!text) return;
     say(pg.getAttribute('data-audio'), text, function () { listen.classList.remove('playing'); }, pg);
-    listen.classList.add('playing'); // after say(), because say() first stops anything already playing
+    listen.classList.add('playing');
   }
 
   function show(i, dir) {
     if (i < 0 || i >= pages.length) return;
     stop();
     if (reader.classList.contains('gaming')) { reader.classList.remove('gaming'); queue = []; target = null; ask.textContent = ''; gameBtn.hidden = false; }
+
+    if (!canReadAll() && i > previewLimit) {
+      gatedAt = i;
+      if (paywall) paywall.hidden = false;
+      prev.disabled = false;
+      next.disabled = true;
+      listen.style.visibility = 'hidden';
+      track('paywall_shown', { page: i + 1 });
+      return;
+    }
+
+    gatedAt = null;
+    if (paywall) paywall.hidden = true;
     pages[current].classList.remove('on');
     current = i;
     pages[current].style.setProperty('--dx', (dir < 0 ? -18 : 18) + 'px');
@@ -188,7 +213,22 @@
     if (current === pages.length - 1) { track('book_finished'); markRead(); }
   }
 
-  prev.addEventListener('click', function () { show(current - 1, -1); });
+  window.addEventListener('beibei-access-change', function () {
+    if (canReadAll() && paywall && !paywall.hidden) {
+      show(gatedAt || previewLimit + 1, 1);
+    } else if (!canReadAll() && current > previewLimit) {
+      show(previewLimit + 1, 1);
+    }
+  });
+
+  prev.addEventListener('click', function () {
+    if (paywall && !paywall.hidden) {
+      paywall.hidden = true;
+      show(current, -1);
+      return;
+    }
+    show(current - 1, -1);
+  });
   next.addEventListener('click', function () { show(current + 1, 1); });
   listen.addEventListener('click', function () {
     if (listen.classList.contains('playing')) stop(); else playPage();
@@ -196,9 +236,7 @@
 
   english.addEventListener('change', function () { reader.classList.toggle('no-en', !english.checked); });
 
-  /* ---- Full-screen book mode ("Leer en grande") ----
-     The same page elements are simply shown large over the whole window, so
-     nothing is duplicated and the text stays on the page for search engines. */
+  /* ---- Full-screen book mode ("Leer en grande") ---- */
   var fullBtn = reader.querySelector('[data-full]');
   var closeBtn = reader.querySelector('[data-close]');
   function setFull(on) {
@@ -220,7 +258,7 @@
   document.addEventListener('keydown', function (e) {
     if (e.target.matches('input, textarea')) return;
     if (e.key === 'ArrowRight') show(current + 1, 1);
-    if (e.key === 'ArrowLeft') show(current - 1, -1);
+    if (e.key === 'ArrowLeft') prev.click();
     if (e.key === 'Escape' && reader.classList.contains('full')) setFull(false);
     if (e.key === ' ' && reader.classList.contains('full')) { e.preventDefault(); if (listen.classList.contains('playing')) stop(); else playPage(); }
   });
@@ -231,21 +269,37 @@
   stage.addEventListener('touchend', function (e) {
     if (startX === null) return;
     var dx = e.changedTouches[0].clientX - startX;
-    if (Math.abs(dx) > 50) show(current + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
+    if (Math.abs(dx) > 50) {
+      if (dx < 0) show(current + 1, 1); else prev.click();
+    }
     startX = null;
   });
 
-  /* Remember finished books in this browser, so the library can show stars. */
+  /* Remember finished books & reading streak in this browser. */
   function markRead() {
     var list = [];
     try { list = JSON.parse(localStorage.getItem('beibei-libros-read') || '[]'); } catch (e) {}
     if (list.indexOf(slug) < 0) list.push(slug);
     try { localStorage.setItem('beibei-libros-read', JSON.stringify(list)); } catch (e) {}
+
+    try {
+      var now = new Date();
+      var today = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+      var yestDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
+      var yest = yestDate.getFullYear() + '-' + String(yestDate.getMonth() + 1).padStart(2, '0') + '-' + String(yestDate.getDate()).padStart(2, '0');
+      var st = JSON.parse(localStorage.getItem('beibei-libros-streak') || '{}');
+      var count = Number(st.count || 0);
+      if (st.lastDate === today) count = Math.max(1, count);
+      else if (st.lastDate === yest) count = count + 1;
+      else count = 1;
+      localStorage.setItem('beibei-libros-streak', JSON.stringify({ count: count, lastDate: today }));
+    } catch (e) {}
+
     var out = reader.querySelector('[data-read-count]');
     if (out) out.textContent = '⭐ ' + list.length + (list.length === 1 ? ' book' : ' books') + ' read so far!';
   }
 
-  /* The word game: "¿Dónde está…?" The child hears and reads a word and taps its picture. */
+  /* The word game: "¿Dónde está…?" */
   var gameBtn = reader.querySelector('[data-game]');
   var ask = reader.querySelector('[data-ask]');
   var stars = reader.querySelector('[data-stars]');
@@ -278,8 +332,6 @@
     nextWord();
   });
 
-  /* Tap a coloured word or a vocabulary card to hear just that word. */
-  /* Tap any other word in the sentence: play only that word's slice of the page recording. */
   reader.addEventListener('click', function (e) {
     var w = e.target.closest('.txt .es .w');
     if (!w || w.hasAttribute('data-word') || w.closest('[data-word]')) return;

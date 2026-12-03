@@ -3,7 +3,7 @@
  * Returns the printable pack as a page the parent can print or save as PDF.
  * Only works with a valid access token for that product.
  */
-const { getProduct, getBook, owns, SCHOOL_ID, CLUB_ID } = require('./_lib/catalog');
+const { getProduct, getBook, owns, hasSubscription, SCHOOL_ID } = require('./_lib/catalog');
 const { membershipActive } = require('./_lib/stripe');
 const { renderPrintable } = require('./_lib/print');
 const { readToken } = require('./_lib/util');
@@ -14,7 +14,7 @@ function deny(res, status, message) {
   res.setHeader('Cache-Control', 'no-store');
   res.end(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Printable pack</title>
 <body style="font-family:system-ui,sans-serif;max-width:34rem;margin:15vh auto;padding:0 1.25rem;line-height:1.6">
-<h1>${message}</h1><p><a href="/mis-compras/">Find my purchases</a> · <a href="/packs/">See the printable packs</a></p></body>`);
+<h1>${message}</h1><p><a href="/mis-compras/">Find my purchases</a> · <a href="/packs/">See the packs &amp; membership</a></p></body>`);
 }
 
 module.exports = async (req, res) => {
@@ -25,8 +25,8 @@ module.exports = async (req, res) => {
   const access = readToken(String(q.t || ''));
   if (!access) return deny(res, 403, 'This pack needs a purchase to open.');
   if (!owns(access.products, product.id)) {
-    // Not bought outright. A club member may still open it, while the membership is active.
-    if (!access.products.includes(CLUB_ID)) return deny(res, 403, 'This pack needs a purchase to open.');
+    // Not bought permanently. A recurring member (Club Monthly, Club Annual, or School) may open while active.
+    if (!hasSubscription(access.products)) return deny(res, 403, 'This pack needs a purchase to open.');
     if (!(await membershipActive(access.subscription))) return deny(res, 402, 'Your membership has ended. Join again to open this pack.');
   }
 

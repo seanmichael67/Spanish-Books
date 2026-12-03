@@ -361,3 +361,86 @@ html.reading { overflow: hidden; }
 .consent div { display: flex; gap: 8px; }
 .consent .btn.alt { background: transparent; color: #fff; box-shadow: inset 0 0 0 2px rgba(255,255,255,.4); }
 html.reading .consent { display: none; }
+
+/* ---- Freemium tags, pricing grid, reader paywall, and reading passport ---- */
+.book .tags { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
+.book .tags .lvl { margin-top: 0; }
+.tag { display: inline-block; font-family: var(--display); font-size: .75rem; font-weight: 600; border-radius: 999px; padding: 2px 10px; }
+.tag.free { background: #dff7ef; color: #0b6b3a; }
+.tag.club { background: #fff3d1; color: #7a5200; }
+.tag.unlocked { background: var(--teal); color: #fff; }
+.reader-head .tag { font-size: .82rem; padding: 4px 12px; }
+
+.dots i { cursor: pointer; }
+
+/* Pricing grid */
+.pricing-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 28px; align-items: stretch; }
+.tier { background: var(--card); border: 2px solid var(--line); border-radius: 26px; padding: 26px 24px; display: flex; flex-direction: column; position: relative; }
+.tier-badge { align-self: flex-start; font-family: var(--display); font-size: .82rem; font-weight: 600; background: var(--sky); color: var(--ink); border-radius: 999px; padding: 3px 12px; margin-bottom: 10px; }
+.tier-badge.best { background: var(--sun); }
+.tier h2 { font-size: 1.5rem; margin-bottom: 6px; }
+.tier .price { font-size: 2.3rem; margin-bottom: 8px; }
+.tier .price s { font-size: 1.15rem; color: var(--ink-soft); font-weight: 500; margin-right: 4px; }
+.tier-note { color: var(--ink-soft); font-size: .96rem; margin-bottom: 14px; }
+.tier ul { list-style: none; padding: 0; margin: 0 0 22px; color: var(--ink); font-size: .96rem; flex: 1; }
+.tier li { padding: 4px 0; }
+.tier li::before { content: '✓ '; color: var(--teal); font-weight: 700; }
+.tier .btn { width: 100%; }
+.tier.featured { border-color: var(--coral); box-shadow: var(--shadow); transform: translateY(-4px); }
+.tier.bundle { margin-top: 0; display: flex; flex-direction: column; background: var(--ink); color: #fff; border-color: var(--ink); }
+.tier.bundle h2 { color: #fff; }
+.tier.bundle .tier-note, .tier.bundle .price small, .tier.bundle .price s { color: #cfd5e6; }
+.tier.bundle ul { color: #eef2ff; }
+.tier.bundle .tier-badge { background: rgba(255,255,255,.16); color: #fff; }
+@media (max-width: 900px) { .pricing-grid { grid-template-columns: 1fr; } .tier.featured { transform: none; } }
+
+.trust-bar { display: flex; gap: 14px 26px; flex-wrap: wrap; justify-content: center; margin-top: 22px; background: #fff; border: 1.5px solid var(--line); border-radius: 18px; padding: 14px 20px; font-size: .94rem; color: var(--ink-soft); }
+.trust-bar b { color: var(--ink); }
+
+/* Reader inline paywall */
+.paywall { position: absolute; inset: 0; z-index: 6; background: rgba(20, 28, 51, .86); backdrop-filter: blur(6px); display: grid; place-items: center; padding: 20px; overflow: auto; }
+.pw-card { background: #fff; color: var(--ink); border-radius: 26px; padding: clamp(22px, 4vw, 34px); max-width: 540px; width: 100%; text-align: center; box-shadow: var(--shadow); }
+.pw-eyebrow { display: inline-block; font-family: var(--display); font-weight: 600; font-size: .88rem; background: var(--sky); border-radius: 999px; padding: 4px 14px; margin-bottom: 12px; }
+.pw-card h2 { font-size: clamp(1.5rem, 3.6vw, 2.1rem); margin-bottom: 10px; }
+.pw-card > p { color: var(--ink-soft); margin-bottom: 18px; }
+.pw-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.pw-actions .btn small { background: rgba(255,255,255,.22); border-radius: 999px; padding: 2px 8px; font-size: .78rem; margin-left: 4px; }
+.pw-single { font-size: .94rem; margin: 16px 0 6px !important; color: var(--ink-soft); }
+.link-btn { background: none; border: 0; padding: 0; font: inherit; font-weight: 700; color: var(--coral-dark); text-decoration: underline; cursor: pointer; }
+.pw-links { font-size: .88rem; margin: 10px 0 0 !important; color: var(--ink-soft); }
+.pw-links a { color: var(--ink); }
+
+/* Reading passport & certificate */
+.passport-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px; margin-top: 24px; }
+.pstat { background: #fff; border: 1.5px solid var(--line); border-radius: 20px; padding: 20px; text-align: center; }
+.pstat b { display: block; font-family: var(--display); font-size: 2.2rem; color: var(--coral-dark); line-height: 1.05; }
+.pstat span { color: var(--ink-soft); font-size: .95rem; }
+
+.passport-cert-box { margin-top: 30px; background: #fff; border: 1.5px solid var(--line); border-radius: 24px; padding: clamp(20px, 3.5vw, 30px); }
+.cert-controls { display: flex; gap: 18px; justify-content: space-between; align-items: center; flex-wrap: wrap; margin-bottom: 22px; }
+.cert-form { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.cert-form .field { width: auto; min-width: 230px; padding: 11px 16px; }
+.passport-cert { border: 6px double var(--sun); border-radius: 20px; background: #fffdf8; padding: clamp(22px, 4vw, 38px); text-align: center; }
+.passport-cert .cert-medal { font-size: 3.4rem; line-height: 1; }
+.passport-cert h3 { font-size: clamp(1.5rem, 3.5vw, 2.2rem); margin: 8px 0 4px; }
+.passport-cert .cert-sub { color: var(--ink-soft); margin: 0 0 14px; }
+.passport-cert .cert-who { font-family: var(--display); font-size: clamp(1.6rem, 4vw, 2.5rem); font-weight: 700; color: var(--coral-dark); border-bottom: 2px solid var(--line); display: inline-block; min-width: 240px; padding: 0 18px 6px; margin-bottom: 12px; }
+.passport-cert .cert-stats { margin: 0 0 16px; }
+.passport-cert .cert-foot { display: flex; justify-content: space-between; font-size: .88rem; color: var(--ink-soft); max-width: 520px; margin: 14px auto 0; }
+
+.badge-shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 14px; margin-top: 20px; }
+.badge-card { background: #fff; border: 2px solid var(--line); border-radius: 18px; padding: 16px; text-align: center; text-decoration: none; color: var(--ink); opacity: .7; transition: transform .15s, opacity .15s; }
+.badge-card:hover { transform: translateY(-3px); opacity: 1; }
+.badge-card .b-em { display: block; font-size: 2.2rem; line-height: 1.1; margin-bottom: 6px; filter: grayscale(1); }
+.badge-card.started, .badge-card.mastered { opacity: 1; border-color: var(--c, var(--teal)); }
+.badge-card.started .b-em, .badge-card.mastered .b-em { filter: none; }
+.badge-card.mastered { background: color-mix(in srgb, var(--c, var(--sun)) 12%, #fff); }
+.badge-card b { font-family: var(--display); display: block; }
+.badge-card small { color: var(--ink-soft); }
+
+@media print {
+  header.top, footer.site, .consent, .cert-controls, .passport-stats, [data-passport] > h1, [data-passport] > .sub, [data-passport] > h2, .badge-shelf, [data-next-books] { display: none !important; }
+  body { background: #fff; }
+  .passport-cert-box { border: 0; padding: 0; margin: 0; }
+  .passport-cert { border-width: 8px; }
+}

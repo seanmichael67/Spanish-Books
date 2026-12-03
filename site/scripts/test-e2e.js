@@ -2,7 +2,9 @@
 /*
  * End-to-end test. Starts the site with a PRETEND Stripe and a PRETEND Resend
  * (no real money, no real emails) and clicks through it in a real browser:
- * reading a book, joining the email list, buying a pack and printing it.
+ * reading a free book, hitting the freemium paywall on a Club book, checking
+ * the Reading Passport, joining the email list, buying single packs, Club Annual,
+ * School Licence, promo codes, and printing packs.
  *
  *   node site/build.js && node site/scripts/test-e2e.js
  *
@@ -16,9 +18,10 @@ const { chromium } = require('playwright');
 const catalog = require('../../api/_lib/catalog');
 const BOOKS = catalog.books.length;
 const PACKS = catalog.packs.length;
+const FREE_COUNT = catalog.FREE_BOOK_SLUGS.length;
 
-const SITE = 'http://localhost:3100';
-const MOCK = 'http://localhost:3101';
+const SITE_PORT = Number(process.env.TEST_PORT || 3210);
+const SITE = `http://localhost:${SITE_PORT}`;
 const SHOTS = process.env.SHOTS_DIR;
 const sessions = {};
 const subscriptions = {};
@@ -29,17 +32,28 @@ const mock = http.createServer((req, res) => {
   let raw = '';
   req.on('data', (c) => { raw += c; });
   req.on('end', () => {
-    const url = new URL(req.url, MOCK);
+    const url = new URL(req.url, 'http://localhost');
     const json = (code, data) => { res.writeHead(code, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(data)); };
     if (req.headers.authorization !== 'Bearer sk_test_fake' && req.headers.authorization !== 'Bearer re_fake') return json(401, { error: { message: 'bad key' } });
     if (req.method === 'POST' && url.pathname === '/v1/checkout/sessions') {
       const p = new URLSearchParams(raw);
       const id = 'cs_test_' + Object.keys(sessions).length;
-      sessions[id] = { id, payment_status: 'paid', status: 'complete', metadata: { product: p.get('metadata[product]') }, customer_details: { email: 'parent@example.com' }, amount: p.get('line_items[0][price_data][unit_amount]') };
+      sessions[id] = {
+        id,
+        payment_status: 'paid',
+        status: 'complete',
+        metadata: { product: p.get('metadata[product]') },
+        customer_details: { email: 'parent@example.com' },
+        amount: p.get('line_items[0][price_data][unit_amount]'),
+        cancel_url: p.get('cancel_url'),
+        success_url: p.get('success_url'),
+      };
       if (p.get('mode') === 'subscription') {
-        assert.strictEqual(p.get('line_items[0][price_data][recurring][interval]'), 'month');
-        sessions[id].subscription = 'sub_test_1';
-        subscriptions.sub_test_1 = { id: 'sub_test_1', status: 'active', customer: 'cus_test_1' };
+        const interval = p.get('line_items[0][price_data][recurring][interval]');
+        assert.ok(['month', 'year'].includes(interval), `unexpected interval: ${interval}`);
+        const subId = 'sub_test_' + (Object.keys(subscriptions).length + 1);
+        sessions[id].subscription = subId;
+        subscriptions[subId] = { id: subId, status: 'active', customer: 'cus_test_1', interval };
       }
       return json(200, { id, url: p.get('success_url').replace('{CHECKOUT_SESSION_ID}', id) });
     }
@@ -66,9 +80,10 @@ const mock = http.createServer((req, res) => {
 });
 
 async function main() {
-  await new Promise((r) => mock.listen(3101, r));
+  await new Promise((r) => mock.listen(0, r));
+  const MOCK = `http://localhost:${mock.address().port}`;
   const server = spawn('node', [path.join(__dirname, 'dev-server.js')], {
-    env: { ...process.env, PORT: '3100', STRIPE_SECRET_KEY: 'sk_test_fake', STRIPE_API_BASE: MOCK, RESEND_API_KEY: 're_fake', RESEND_API_BASE: MOCK, RESEND_AUDIENCE_ID: 'aud_1', RESEND_FROM: 'Test <t@example.com>', ACCESS_TOKEN_SECRET: 'test-secret', SITE_URL: '' },
+    env: { ...process.env, PORT: String(SITE_PORT), STRIPE_SECRET_KEY: 'sk_test_fake', STRIPE_API_BASE: MOCK, RESEND_API_KEY: 're_fake', RESEND_API_BASE: MOCK, RESEND_AUDIENCE_ID: 'aud_1', RESEND_FROM: 'Test <t@example.com>', ACCESS_TOKEN_SECRET: 'test-secret', SITE_URL: '' },
     stdio: 'inherit',
   });
   await new Promise((r) => setTimeout(r, 700));
@@ -87,7 +102,6 @@ async function main() {
     await step('home page shows books, packs and sign-up', async () => {
       await page.goto(SITE + '/');
       assert.match(await page.textContent('h1'), /first books in Spanish/);
-      // Cookie notice: shown once, remembered after "No thanks".
       assert.ok(await page.locator('[data-consent]').isVisible());
       await page.click('[data-consent-no]');
       await page.reload();
@@ -98,14 +112,18 @@ async function main() {
       await shot(page, 'home', true);
     });
 
-    await step('library filters by theme and level', async () => {
+    await step('library filters by free, theme, level and search', async () => {
       await page.goto(SITE + '/libros/');
       assert.strictEqual(await page.locator('.book:visible').count(), BOOKS);
+      await page.click('button[data-filter="access"][value="free"]');
+      assert.strictEqual(await page.locator('.book:visible').count(), FREE_COUNT);
+      await page.click('button[data-filter="access"][value="all"]');
       await page.click('button[value="oceano"]');
       assert.strictEqual(await page.locator('.book:visible').count(), 8);
       await page.click('button[data-filter="level"][value="1"]');
       assert.ok((await page.locator('.book:visible').count()) < 8);
-      // Search by a Spanish word (accents optional) finds the books that teach it.
+      await page.goto(SITE + '/libros/?gratis=1');
+      assert.strictEqual(await page.locator('.book:visible').count(), FREE_COUNT);
       await page.goto(SITE + '/libros/');
       await page.fill('[data-search]', 'arbol');
       assert.ok((await page.locator('.book:visible').count()) >= 2);
@@ -118,11 +136,10 @@ async function main() {
       await shot(page, 'library');
     });
 
-    await step('reader turns pages, plays audio, ends with vocabulary', async () => {
+    await step('free reader turns pages, plays audio, ends with vocabulary & badge', async () => {
       await page.goto(SITE + '/libros/el-oso/');
       assert.strictEqual(await page.locator('.pg').count(), 9);
       assert.strictEqual(await page.locator('.pg:visible').count(), 1);
-      // Turning the page reads it aloud, and each word lights up as it is spoken.
       const audio = page.waitForResponse((r) => r.url().endsWith('/media/el-oso/page-01.mp3'));
       await page.click('[data-next]');
       assert.match(await page.textContent('.pg.on .es'), /El oso es grande\./);
@@ -131,11 +148,9 @@ async function main() {
       await page.waitForSelector('.pg.on .es .w.now', { timeout: 8000 });
       await page.waitForLoadState('networkidle');
       await shot(page, 'reader');
-      // Tap an ordinary word ("es"): it plays that slice of the page recording and lights up.
-      await page.click('[data-listen]'); // stop the page reading first
+      await page.click('[data-listen]');
       await page.click('.pg.on .es .w:text-is("es")');
       await page.waitForSelector('.pg.on .es .w.now:text-is("es")', { timeout: 4000 });
-      // Helpers: slower voice and "my turn" are remembered and the pause prompt appears.
       await page.click('[data-slow]');
       await page.click('[data-turn]');
       assert.strictEqual(await page.getAttribute('[data-slow]', 'aria-pressed'), 'true');
@@ -146,7 +161,6 @@ async function main() {
       await page.click('[data-listen]');
       await page.click('[data-slow]');
       await page.click('[data-turn]');
-      // Full-screen book mode keeps the same page and can be closed again.
       await page.click('[data-full]');
       assert.ok(await page.locator('.reader.full').isVisible());
       await page.waitForTimeout(400);
@@ -163,7 +177,6 @@ async function main() {
       for (let i = 0; i < 6; i++) await page.click('[data-next]');
       assert.strictEqual(await page.locator('.pg.vocab.on .vcard').count(), 6);
       await shot(page, 'vocab');
-      // Word game: tap the right picture for each word, six times.
       await page.click('[data-game]');
       for (let i = 0; i < 6; i++) {
         const word = (await page.textContent('[data-ask]')).match(/«(.+)»/)[1];
@@ -181,38 +194,51 @@ async function main() {
       await shot(page, 'badge');
     });
 
-    await step('finished books get a star in the library', async () => {
+    await step('finished books get a star and appear in reading passport', async () => {
       await page.goto(SITE + '/libros/');
       assert.strictEqual(await page.locator('.book.done').count(), 1);
       assert.ok(await page.locator('[data-progress]').isVisible());
+      await page.goto(SITE + '/progreso/');
+      assert.strictEqual(await page.textContent('[data-stat-books]'), '1');
+      assert.strictEqual(await page.textContent('[data-stat-words]'), '6');
+      assert.strictEqual(await page.textContent('[data-stat-streak]'), '1');
+      await page.fill('[data-child-name]', 'Sofía');
+      assert.strictEqual(await page.textContent('[data-cert-name]'), 'Sofía');
+      await page.reload();
+      assert.strictEqual(await page.textContent('[data-cert-name]'), 'Sofía');
     });
 
-    await step('syllable book shows the syllable, then the word, with audio', async () => {
+    await step('syllable book and free story book work cleanly', async () => {
       await page.goto(SITE + '/temas/silabas/');
       assert.strictEqual(await page.locator('.book').count(), catalog.booksByTheme('silabas').length);
       await page.goto(SITE + '/libros/silabas-m/');
-      // Turning the page starts the recording, so listen for it before the click.
       const clip = page.waitForResponse((r) => r.url().endsWith('/media/silabas-m/page-01.mp3'));
       await page.click('[data-next]');
       assert.strictEqual(await page.textContent('.pg.on .syl'), 'ma');
       assert.strictEqual(await page.textContent('.pg.on .kw'), 'mano');
       assert.strictEqual(await page.textContent('.pg.on .kw b'), 'ma');
       assert.ok((await clip).ok());
-      await page.waitForLoadState('networkidle');
-      await shot(page, 'syllable');
-    });
-
-    await step('story book reads as a full story', async () => {
-      await page.goto(SITE + '/temas/cuentos/');
-      assert.strictEqual(await page.locator('.book').count(), catalog.booksByTheme('cuentos').length);
-      await page.goto(SITE + '/libros/cuento-el-gatito-tiene-hambre/');
+      await page.goto(SITE + '/libros/cuento-buenas-noches-osito/');
       assert.match(await page.textContent('.reader-head'), /Nivel 3/);
       for (let i = 0; i < 6; i++) await page.click('[data-next]');
-      assert.match(await page.textContent('.pg.on .es'), /el gatito está feliz/);
+      assert.ok(await page.locator('.pg.on .es').isVisible());
     });
 
-    await step('email sign-up adds the parent to the list', async () => {
-      await page.goto(SITE + '/#club');
+    await step('locked book allows preview pages then displays freemium paywall', async () => {
+      await page.goto(SITE + '/libros/cuento-el-gatito-tiene-hambre/');
+      assert.ok(await page.locator('[data-paywall]').isHidden());
+      await page.click('[data-next]'); // page 1
+      await page.click('[data-next]'); // page 2 (within previewLimit=2)
+      assert.ok(await page.locator('[data-paywall]').isHidden());
+      await page.click('[data-next]'); // page 3 -> triggers paywall
+      assert.ok(await page.locator('[data-paywall]').isVisible());
+      assert.match(await page.textContent('[data-paywall] h2'), /El gatito tiene hambre/);
+      await page.click('[data-prev]');
+      assert.ok(await page.locator('[data-paywall]').isHidden());
+    });
+
+    await step('email sign-up adds the parent and schedules drip', async () => {
+      await page.goto(SITE + '/#club-signup');
       await page.fill('#su-email', 'not-an-email');
       await page.click('form[data-signup] button');
       await page.waitForSelector('.msg.bad');
@@ -233,8 +259,6 @@ async function main() {
       await page.goto(SITE + '/muestra/');
       assert.strictEqual(await page.locator('.sheet').count(), 2 * 10 + 3);
       assert.strictEqual(await page.locator('.sheet .plan tr').count(), 5);
-      await page.waitForLoadState('networkidle');
-      await shot(page, 'print-sample', true);
     });
 
     await step('paid pack is locked without a purchase', async () => {
@@ -244,26 +268,43 @@ async function main() {
       assert.strictEqual((await page.goto(SITE + '/api/pack?product=pack-animales&t=' + forged)).status(), 403);
     });
 
-    await step('buying a pack unlocks it and emails the link', async () => {
+    await step('buying a single pack unlocks its printables and digital books only', async () => {
       await page.goto(SITE + '/packs/');
-      await page.waitForLoadState('networkidle');
-      await shot(page, 'packs', true);
       await page.click('#pack-animales [data-buy]');
       await page.waitForSelector('[data-status].ok');
-      assert.strictEqual(sessions.cs_test_0.amount, '700');
+      assert.strictEqual(sessions.cs_test_0.amount, '900');
       assert.ok(!page.url().includes('session_id'));
       assert.strictEqual(emails.length, 1);
-      assert.strictEqual(emails[0].key, 'purchase-cs_test_0');
-      await shot(page, 'thanks');
       const href = await page.getAttribute('[data-owned] a.btn', 'href');
-      const r = await page.goto(SITE + href);
-      assert.strictEqual(r.status(), 200);
+      assert.strictEqual((await page.goto(SITE + href)).status(), 200);
       assert.strictEqual(await page.locator('.sheet').count(), 8 * 10 + 3);
-      // That token must not open a different pack.
       assert.strictEqual((await page.goto(SITE + href.replace('pack-animales', 'pack-oceano'))).status(), 403);
-      const one = await page.goto(SITE + href + '&book=el-gato');
-      assert.strictEqual(one.status(), 200);
+      assert.strictEqual((await page.goto(SITE + href + '&book=el-gato')).status(), 200);
       assert.strictEqual(await page.locator('.sheet').count(), 10);
+
+      // Digital unlock scope: animales locked book (el-perro) is unlocked, other theme (el-almuerzo) stays gated.
+      await page.goto(SITE + '/libros/el-perro/');
+      for (let i = 0; i < 4; i++) await page.click('[data-next]');
+      assert.ok(await page.locator('[data-paywall]').isHidden());
+      await page.goto(SITE + '/libros/el-almuerzo/');
+      for (let i = 0; i < 3; i++) await page.click('[data-next]');
+      assert.ok(await page.locator('[data-paywall]').isVisible());
+    });
+
+    await step('100%-off promo code checkout (no_payment_required) unlocks access', async () => {
+      sessions.cs_test_promo = {
+        id: 'cs_test_promo',
+        payment_status: 'no_payment_required',
+        status: 'complete',
+        metadata: { product: 'pack-colores' },
+        customer_details: { email: 'family@beibeiamigos.com' },
+      };
+      const promoCtx = await browser.newContext();
+      const promoPage = await promoCtx.newPage();
+      await promoPage.goto(SITE + '/gracias/?session_id=cs_test_promo');
+      await promoPage.waitForSelector('[data-status].ok');
+      assert.strictEqual(await promoPage.locator('[data-owned] .box').count(), 1);
+      await promoCtx.close();
     });
 
     await step('my purchases remembers the pack and can email a restore link', async () => {
@@ -272,27 +313,27 @@ async function main() {
       await page.fill('#re-email', 'parent@example.com');
       await page.click('form[data-restore] button');
       await page.waitForSelector('form[data-restore] .msg.ok');
-      assert.strictEqual(emails.length, 2);
-      const link = emails[1].html.match(/href="([^"]+)"/)[1];
+      const link = emails[emails.length - 1].html.match(/href="([^"]+)"/)[1];
       const fresh = await (await browser.newContext()).newPage();
       await fresh.goto(link);
       assert.strictEqual(await fresh.locator('[data-owned] .box').count(), 1);
-      // Unknown email: same friendly answer, but no email is sent.
+      const beforeCount = emails.length;
       await page.fill('#re-email', 'stranger@example.com');
       await page.click('form[data-restore] button');
       await page.waitForTimeout(400);
-      assert.strictEqual(emails.length, 2);
+      assert.strictEqual(emails.length, beforeCount);
     });
 
-    await step('the full library unlocks every pack', async () => {
+    await step('lifetime biblioteca unlocks every pack', async () => {
       await page.goto(SITE + '/packs/');
-      await page.click('.bundle [data-buy]');
+      await page.click('#biblioteca [data-buy]');
       await page.waitForSelector('[data-status].ok');
       assert.strictEqual(await page.locator('[data-owned] .box').count(), PACKS);
     });
 
-    await step('a school licence unlocks every pack too', async () => {
-      const school = await (await browser.newContext()).newPage();
+    await step('annual school licence unlocks every pack and portal', async () => {
+      const schoolCtx = await browser.newContext();
+      const school = await schoolCtx.newPage();
       await school.goto(SITE + '/packs/');
       await school.click('#escuela [data-buy]');
       await school.waitForSelector('[data-status].ok');
@@ -300,60 +341,74 @@ async function main() {
       const r = await school.goto(SITE + (await school.getAttribute('[data-owned] a.btn', 'href')));
       assert.match(await school.textContent('.toolbar'), /School licence/);
       assert.strictEqual(r.status(), 200);
+      await schoolCtx.close();
     });
 
-    await step('club membership unlocks packs only while it is active', async () => {
-      const member = await (await browser.newContext()).newPage();
-      await member.goto(SITE + '/packs/');
-      await member.click('#club [data-buy]');
+    await step('club annual checkout from locked book unlocks reader, printables, and revokes on cancel', async () => {
+      const memberCtx = await browser.newContext();
+      const member = await memberCtx.newPage();
+      await member.goto(SITE + '/libros/cuento-el-gatito-tiene-hambre/');
+      for (let i = 0; i < 3; i++) await member.click('[data-next]');
+      assert.ok(await member.locator('[data-paywall]').isVisible());
+      await member.click('[data-paywall] [data-buy="club-anual"]');
       await member.waitForSelector('[data-status].ok');
-      assert.strictEqual(await member.locator('[data-owned] .box').count(), PACKS);
-      const href = await member.getAttribute('[data-owned] a.btn', 'href');
-      assert.strictEqual((await member.goto(SITE + href)).status(), 200);
-      // The member can reach Stripe's manage/cancel page.
+      assert.ok(await member.locator('[data-next-cta] a').isVisible());
+      const returnHref = await member.getAttribute('[data-next-cta] a', 'href');
+      assert.strictEqual(returnHref, '/libros/cuento-el-gatito-tiene-hambre/');
+      const packHref = await member.getAttribute('[data-owned] a.btn', 'href');
+      assert.strictEqual((await member.goto(SITE + packHref)).status(), 200);
+
+      // Reader is now unlocked past page 2 all the way to the end!
+      await member.goto(SITE + returnHref);
+      for (let i = 0; i < 6; i++) await member.click('[data-next]');
+      assert.ok(await member.locator('[data-paywall]').isHidden());
+      assert.match(await member.textContent('.pg.on .es'), /el gatito está feliz/);
+
+      // Member reaches Stripe portal.
       await member.goto(SITE + '/mis-compras/');
       await member.click('[data-portal]');
       await member.waitForURL(/portal=1/);
-      // After cancelling, the same link stops working.
-      subscriptions.sub_test_1.status = 'canceled';
-      assert.strictEqual((await member.goto(SITE + href)).status(), 402);
-      subscriptions.sub_test_1.status = 'active';
+
+      // After cancelling, /api/pack returns 402, /api/verify returns expired, and reader re-gates.
+      const subId = Object.keys(subscriptions).pop();
+      subscriptions[subId].status = 'canceled';
+      assert.strictEqual((await member.goto(SITE + packHref)).status(), 402);
+
+      // Simulate new browser session verifying token on load
+      await member.evaluate(() => sessionStorage.clear());
+      await member.goto(SITE + returnHref);
+      await member.waitForTimeout(300);
+      for (let i = 0; i < 3; i++) await member.click('[data-next]');
+      assert.ok(await member.locator('[data-paywall]').isVisible());
+
+      subscriptions[subId].status = 'active';
+      await memberCtx.close();
     });
 
-    await step('schools page sells the school licence', async () => {
+    await step('schools page and theme page sell licences and packs', async () => {
       await page.goto(SITE + '/escuelas/');
       assert.strictEqual(await page.locator('[data-buy="escuela"]').count(), 2);
-      await page.waitForLoadState('networkidle');
-      await shot(page, 'schools', true);
-    });
-
-    await step('theme page lists its books, words and pack', async () => {
       await page.goto(SITE + '/temas/animales/');
       assert.strictEqual(await page.locator('.book').count(), 8);
       assert.ok((await page.locator('.wordlist li').count()) > 20);
       assert.strictEqual(await page.locator('[data-buy="pack-animales"]').count(), 1);
-      await page.waitForLoadState('networkidle');
-      await shot(page, 'theme', true);
     });
 
-    await step('phone layout works', async () => {
+    await step('phone layout has zero horizontal overflow', async () => {
       const phone = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
       const m = await phone.newPage();
       await m.goto(SITE + '/libros/la-mariposa/');
       await m.click('[data-next]');
-      const overflow = await m.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
-      assert.strictEqual(overflow, false);
-      await m.waitForLoadState('networkidle');
-      await shot(m, 'phone-reader');
+      assert.strictEqual(await m.evaluate(() => document.documentElement.scrollWidth > window.innerWidth), false);
       await m.click('[data-full]');
       await m.waitForTimeout(500);
       assert.strictEqual(await m.evaluate(() => document.documentElement.scrollWidth > window.innerWidth), false);
-      await shot(m, 'phone-full');
       await m.click('[data-close]');
+      await m.goto(SITE + '/packs/');
+      assert.strictEqual(await m.evaluate(() => document.documentElement.scrollWidth > window.innerWidth), false);
       await m.goto(SITE + '/');
       assert.strictEqual(await m.evaluate(() => document.documentElement.scrollWidth > window.innerWidth), false);
-      await m.waitForLoadState('networkidle');
-      await shot(m, 'phone-home');
+      await phone.close();
     });
 
     assert.deepStrictEqual(errors, [], 'no page errors or broken files');

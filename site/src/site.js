@@ -1,5 +1,6 @@
 /* Everything on the site that is not the book reader:
-   menu, email sign-up, buy buttons, library filters, and "my purchases". */
+   menu, email sign-up, buy buttons, access verification, library filters,
+   reading passport, and "my purchases". */
 (function () {
   var $ = function (s, el) { return (el || document).querySelector(s); };
   var $$ = function (s, el) { return [].slice.call((el || document).querySelectorAll(s)); };
@@ -33,6 +34,116 @@
       .catch(function () { return { ok: false, data: { error: 'No connection. Please try again.' } }; });
   }
 
+  /* ---- Access tokens & membership verification ---- */
+  var KEY = 'beibei-libros-access';
+  var VERIFY_KEY = 'beibei-libros-verified';
+  var RECURRING = ['club', 'club-anual', 'escuela'];
+  var ALL_ACCESS = ['biblioteca', 'escuela', 'club', 'club-anual'];
+
+  function tokens() { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { return []; } }
+  function saveTokens(list) { try { localStorage.setItem(KEY, JSON.stringify(list)); } catch (e) {} }
+  function clearVerifyCache() { try { sessionStorage.removeItem(VERIFY_KEY); } catch (e) {} }
+  function saveToken(t) {
+    var all = tokens();
+    if (t && all.indexOf(t) < 0) {
+      all.push(t);
+      saveTokens(all);
+    }
+    clearVerifyCache();
+  }
+  function removeToken(t) {
+    saveTokens(tokens().filter(function (x) { return x !== t; }));
+  }
+  function productsIn(token) {
+    try {
+      var b = token.split('.')[0].replace(/-/g, '+').replace(/_/g, '/');
+      return JSON.parse(decodeURIComponent(escape(atob(b)))).p || [];
+    } catch (e) { return []; }
+  }
+  function accessMap() {
+    var map = {};
+    tokens().forEach(function (t) {
+      productsIn(t).forEach(function (p) { map[p] = t; });
+    });
+    return map;
+  }
+  function hasAllAccess(map) {
+    return ALL_ACCESS.some(function (id) { return Boolean(map[id]); });
+  }
+  function hasAccess(themeId, packId) {
+    var map = accessMap();
+    if (hasAllAccess(map)) return true;
+    var pid = packId || (themeId ? 'pack-' + themeId : '');
+    return Boolean(pid && map[pid]);
+  }
+  function firstSubscriptionToken(map) {
+    for (var i = 0; i < RECURRING.length; i++) {
+      if (map[RECURRING[i]]) return map[RECURRING[i]];
+    }
+    return '';
+  }
+
+  function refreshLockTags() {
+    $$('.book[data-free="0"]').forEach(function (b) {
+      var tag = $('[data-lock-tag]', b);
+      if (!tag) return;
+      var unlocked = hasAccess(b.getAttribute('data-theme'), b.getAttribute('data-pack'));
+      tag.textContent = unlocked ? 'Unlocked ✓' : 'Club';
+      tag.className = unlocked ? 'tag unlocked' : 'tag club';
+    });
+    var reader = $('.reader[data-free="0"]');
+    if (reader) {
+      var rTag = $('[data-lock-tag]', reader);
+      if (rTag) {
+        var open = hasAccess(reader.getAttribute('data-theme'), reader.getAttribute('data-pack'));
+        rTag.textContent = open ? 'Unlocked ✓' : 'Preview';
+        rTag.className = open ? 'tag unlocked' : 'tag club';
+      }
+    }
+  }
+
+  function verify(force) {
+    var subTokens = tokens().filter(function (t) {
+      return productsIn(t).some(function (p) { return RECURRING.indexOf(p) >= 0; });
+    });
+    if (!subTokens.length) return Promise.resolve();
+    if (!force) {
+      try {
+        var cached = JSON.parse(sessionStorage.getItem(VERIFY_KEY) || '{}');
+        if (cached.checked && subTokens.every(function (t) { return cached.tokens && cached.tokens.indexOf(t) >= 0; })) {
+          return Promise.resolve();
+        }
+      } catch (e) {}
+    }
+    return Promise.all(subTokens.map(function (t) {
+      return post('/api/verify', { t: t }).then(function (r) {
+        if (r.ok && r.data && r.data.valid && r.data.expired) {
+          removeToken(t);
+          return true;
+        }
+        return false;
+      });
+    })).then(function (changedList) {
+      try { sessionStorage.setItem(VERIFY_KEY, JSON.stringify({ checked: true, tokens: tokens() })); } catch (e) {}
+      if (changedList.some(Boolean)) {
+        refreshLockTags();
+        window.dispatchEvent(new CustomEvent('beibei-access-change'));
+      }
+    });
+  }
+
+  window.__beibeiAccess = {
+    tokens: tokens,
+    saveToken: saveToken,
+    productsIn: productsIn,
+    accessMap: accessMap,
+    hasAccess: hasAccess,
+    verify: verify,
+  };
+
+  refreshLockTags();
+  verify(false);
+
   /* ---- Email sign-up ---- */
   $$('form[data-signup]').forEach(function (form) {
     form.addEventListener('submit', function (e) {
@@ -64,7 +175,7 @@
       btn.disabled = true;
       btn.textContent = 'Opening checkout…';
       track('begin_checkout', { item_id: btn.getAttribute('data-buy') });
-      post('/api/checkout', { product: btn.getAttribute('data-buy') }).then(function (r) {
+      post('/api/checkout', { product: btn.getAttribute('data-buy'), returnPath: location.pathname }).then(function (r) {
         if (r.ok && r.data.url) { window.location.href = r.data.url; return; }
         btn.disabled = false;
         btn.textContent = label;
@@ -81,18 +192,28 @@
     if (m && read.indexOf(m[1]) >= 0) b.classList.add('done');
   });
   var prog = $('[data-progress]');
-  if (prog && read.length) { prog.hidden = false; prog.textContent = '⭐ You have read ' + read.length + (read.length === 1 ? ' book' : ' books') + '. ¡Sigue leyendo!'; }
+  if (prog && read.length) {
+    prog.hidden = false;
+    prog.innerHTML = '⭐ You have read ' + read.length + (read.length === 1 ? ' book' : ' books') + '. <a href="/progreso/">Open your reading passport →</a>';
+  }
 
   /* ---- Library filters ---- */
   var lib = $('[data-library]');
   if (lib) {
     var query = new URLSearchParams(location.search);
-    var state = { theme: query.get('tema') || 'all', level: query.get('nivel') || 'all', text: '' };
+    var state = {
+      access: query.get('gratis') === '1' ? 'free' : 'all',
+      theme: query.get('tema') || 'all',
+      level: query.get('nivel') || 'all',
+      text: '',
+    };
     var plain = function (s) { return s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim(); };
     var apply = function () {
       var shown = 0;
       $$('.book', lib).forEach(function (b) {
-        var ok = (state.theme === 'all' || b.getAttribute('data-theme') === state.theme) && (state.level === 'all' || b.getAttribute('data-level') === state.level) &&
+        var ok = (state.access === 'all' || b.getAttribute('data-free') === '1') &&
+          (state.theme === 'all' || b.getAttribute('data-theme') === state.theme) &&
+          (state.level === 'all' || b.getAttribute('data-level') === state.level) &&
           (!state.text || b.getAttribute('data-words').indexOf(state.text) >= 0);
         b.hidden = !ok;
         if (ok) shown++;
@@ -111,32 +232,75 @@
     apply();
   }
 
-  /* ---- Purchases (saved in this browser) ---- */
-  var KEY = 'beibei-libros-access';
-  function tokens() { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { return []; } }
-  function saveToken(t) {
-    var all = tokens();
-    if (t && all.indexOf(t) < 0) { all.push(t); try { localStorage.setItem(KEY, JSON.stringify(all)); } catch (e) {} }
-  }
-  function productsIn(token) {
-    try {
-      var b = token.split('.')[0].replace(/-/g, '+').replace(/_/g, '/');
-      return JSON.parse(decodeURIComponent(escape(atob(b)))).p || [];
-    } catch (e) { return []; }
-  }
-  /* Which token opens which pack? (the library token opens them all) */
-  function accessMap() {
-    var map = {};
-    tokens().forEach(function (t) {
-      productsIn(t).forEach(function (p) { map[p] = t; });
+  /* ---- Reading Passport & Certificate (/progreso/) ---- */
+  var passport = $('[data-passport]');
+  if (passport) {
+    var pData = JSON.parse($('#passport-data').textContent);
+    var bySlug = {};
+    pData.books.forEach(function (b) { bySlug[b.slug] = b; });
+    var wordsPracticed = read.reduce(function (sum, s) { return sum + (bySlug[s] ? bySlug[s].vocabCount : 0); }, 0);
+    var streakObj = {};
+    try { streakObj = JSON.parse(localStorage.getItem('beibei-libros-streak') || '{}'); } catch (e) {}
+    var streakCount = Number(streakObj.count || (read.length ? 1 : 0));
+
+    var themeCounts = {};
+    read.forEach(function (s) {
+      var b = bySlug[s];
+      if (b) themeCounts[b.theme] = (themeCounts[b.theme] || 0) + 1;
     });
-    return map;
+    var themesStarted = Object.keys(themeCounts).length;
+
+    $('[data-stat-books]', passport).textContent = read.length;
+    $('[data-stat-words]', passport).textContent = wordsPracticed;
+    $('[data-stat-streak]', passport).textContent = streakCount;
+    $('[data-stat-themes]', passport).textContent = themesStarted + ' / ' + pData.themes.length;
+
+    var shelf = $('[data-badge-shelf]', passport);
+    shelf.innerHTML = pData.themes.map(function (t) {
+      var done = themeCounts[t.id] || 0;
+      var cls = done >= t.total ? 'badge-card mastered' : done > 0 ? 'badge-card started' : 'badge-card';
+      return '<a class="' + cls + '" href="/temas/' + t.id + '/" style="--c:' + t.color + '">' +
+        '<span class="b-em">' + t.emoji + '</span><b>' + t.en + '</b><small>' + done + ' / ' + t.total + ' books</small></a>';
+    }).join('');
+
+    var recs = pData.books.filter(function (b) { return read.indexOf(b.slug) < 0; })
+      .sort(function (a, b) {
+        var aOpen = a.free || hasAccess(a.theme);
+        var bOpen = b.free || hasAccess(b.theme);
+        if (aOpen !== bOpen) return aOpen ? -1 : 1;
+        return a.level - b.level;
+      }).slice(0, 6);
+    $('[data-next-books]', passport).innerHTML = recs.map(function (b) {
+      var badge = b.free ? '<span class="tag free">Free</span>' : hasAccess(b.theme) ? '<span class="tag unlocked">Unlocked ✓</span>' : '<span class="tag club">Club</span>';
+      return '<a class="book" href="/libros/' + b.slug + '/"><div class="cov">' + b.emoji + '</div><div class="meta"><b>' + b.title + '</b><small>' + b.titleEn + '</small><div class="tags"><span class="lvl">Nivel ' + b.level + '</span>' + badge + '</div></div></a>';
+    }).join('');
+
+    var nameInput = $('[data-child-name]', passport);
+    var certName = $('[data-cert-name]', passport);
+    var certStats = $('[data-cert-stats]', passport);
+    var certDate = $('[data-cert-date]', passport);
+    var savedName = '';
+    try { savedName = localStorage.getItem('beibei-libros-child') || ''; } catch (e) {}
+    if (savedName) nameInput.value = savedName;
+    var updateCert = function () {
+      var nm = nameInput.value.trim() || 'Little Reader';
+      certName.textContent = nm;
+      certStats.textContent = 'has read ' + read.length + (read.length === 1 ? ' Spanish book' : ' Spanish books') + ' and practiced ' + wordsPracticed + ' Spanish words.';
+      certDate.textContent = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+    };
+    nameInput.addEventListener('input', function () {
+      try { localStorage.setItem('beibei-libros-child', nameInput.value.trim()); } catch (e) {}
+      updateCert();
+    });
+    $('[data-cert-print]', passport).addEventListener('click', function () { window.print(); });
+    updateCert();
   }
 
+  /* ---- Owned packs rendering ---- */
   function renderOwned(el) {
     var catalog = JSON.parse($('#catalog').textContent);
     var map = accessMap();
-    var all = map.biblioteca || map.escuela || map.club; /* these unlock every pack */
+    var all = map.biblioteca || map.escuela || map.club || map['club-anual'];
     var html = catalog.filter(function (p) { return map[p.id] || all; }).map(function (p) {
       var t = encodeURIComponent(map[p.id] || all);
       var base = '/api/pack?product=' + p.id + '&t=' + t;
@@ -153,7 +317,10 @@
   /* Thank-you page: confirm the payment, then unlock. */
   var thanks = $('[data-thanks]');
   if (thanks) {
-    var id = new URLSearchParams(location.search).get('session_id');
+    var params = new URLSearchParams(location.search);
+    var id = params.get('session_id');
+    var nextPath = params.get('next') || '';
+    var safeNext = /^\/(libros|temas)\/[a-z0-9-]+\/?$/.test(nextPath) ? nextPath : '';
     var status = $('[data-status]', thanks);
     if (!id) { status.innerHTML = 'No order found here. <a href="/mis-compras/">Find my purchases</a>'; }
     else fetch('/api/access?session_id=' + encodeURIComponent(id)).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, data: j }; }); }).then(function (r) {
@@ -161,7 +328,12 @@
       saveToken(r.data.token);
       history.replaceState(null, '', location.pathname);
       status.className = 'msg ok';
-      status.textContent = '¡Gracias! Your payment is confirmed.' + (r.data.emailed ? ' We also emailed your link to ' + r.data.email + '.' : '');
+      status.textContent = '¡Gracias! Your access is unlocked.' + (r.data.emailed ? ' We also emailed your link to ' + r.data.email + '.' : '');
+      var nextCta = $('[data-next-cta]', thanks);
+      if (nextCta && safeNext) {
+        nextCta.hidden = false;
+        nextCta.innerHTML = '<a class="btn" href="' + safeNext + '">📖 Continue reading your book →</a>';
+      }
       renderOwned($('[data-owned]', thanks));
       track('purchase', { transaction_id: id, items: [{ item_id: r.data.product }] });
     }).catch(function () { status.className = 'msg bad'; status.textContent = 'No connection. Refresh this page to try again.'; });
@@ -172,21 +344,23 @@
   if (mine) {
     var t = new URLSearchParams(location.search).get('t');
     if (t) { saveToken(t); history.replaceState(null, '', location.pathname); }
-    var any = renderOwned($('[data-owned]', mine));
-    var clubToken = accessMap().club;
-    if (clubToken) {
-      $('[data-member]', mine).hidden = false;
-      $('[data-portal]', mine).addEventListener('click', function () {
-        var note = $('[data-portal-msg]', mine);
-        note.textContent = 'Un momento…';
-        post('/api/portal', { t: clubToken }).then(function (r) {
-          if (r.ok && r.data.url) { window.location.href = r.data.url; return; }
-          note.className = 'msg bad';
-          note.textContent = r.data.error || 'Please try again.';
+    verify(true).then(function () {
+      var any = renderOwned($('[data-owned]', mine));
+      var clubToken = firstSubscriptionToken(accessMap());
+      if (clubToken) {
+        $('[data-member]', mine).hidden = false;
+        $('[data-portal]', mine).addEventListener('click', function () {
+          var note = $('[data-portal-msg]', mine);
+          note.textContent = 'Un momento…';
+          post('/api/portal', { t: clubToken }).then(function (r) {
+            if (r.ok && r.data.url) { window.location.href = r.data.url; return; }
+            note.className = 'msg bad';
+            note.textContent = r.data.error || 'Please try again.';
+          });
         });
-      });
-    }
-    $('[data-none]', mine).hidden = any;
+      }
+      $('[data-none]', mine).hidden = any;
+    });
     var form = $('form[data-restore]');
     form.addEventListener('submit', function (e) {
       e.preventDefault();

@@ -13,7 +13,7 @@
  */
 const fs = require('fs');
 const path = require('path');
-const { books, packs, library, school, club, config, getTheme, getBook, booksByTheme } = require('../../api/_lib/catalog');
+const { books, packs, library, school, club, clubAnnual, FREE_BOOK_SLUGS, config, getTheme, getBook, booksByTheme } = require('../../api/_lib/catalog');
 
 const SITE = (process.argv[2] || 'https://YOUR-NEW-SITE').replace(/\/+$/, '');
 const OUT = path.join(__dirname, '..', 'marketing');
@@ -32,16 +32,16 @@ for (const p of packs) {
     `${SITE}/pins/${p.id}.jpg`,
     BOARD,
     '',
-    `${p.books.length} free Spanish read-along books about ${t.en.toLowerCase()} for ages 2–6, with real photos and audio on every page. ` +
-      `Words like ${words.slice(0, 5).join(', ')}. Printable pack with flashcards and tracing pages.`,
+    `${p.books.length} Spanish read-along books about ${t.en.toLowerCase()} for ages 2–6, with real photos and audio on every page (first book free!). ` +
+      `Words like ${words.slice(0, 5).join(', ')}. Interactive + printable pack with flashcards and tracing pages.`,
     `${SITE}/temas/${p.theme}/`,
     '',
     `spanish for kids, ${t.en.toLowerCase()} in spanish, bilingual preschool, spanish printables, spanish flashcards`,
   ]);
 }
-rows.push([`${books.length} free Spanish books for kids with audio`, `${SITE}/pins/library.jpg`, BOARD, '',
-  `Free Spanish read-along books for toddlers and preschoolers. Real photos, audio on every page, and the words light up as they are read.`,
-  `${SITE}/libros/`, '', 'spanish books for kids, learn spanish preschool, bilingual books, spanish read along']);
+rows.push([`${FREE_BOOK_SLUGS.length} free Spanish books for kids with audio (${books.length} total)`, `${SITE}/pins/library.jpg`, BOARD, '',
+  `Spanish read-along books for toddlers and preschoolers. Real photos, audio on every page, and word-by-word highlighting.`,
+  `${SITE}/libros/?gratis=1`, '', 'spanish books for kids, learn spanish preschool, bilingual books, spanish read along']);
 rows.push(['Free printable Spanish books for preschool', `${SITE}/pins/free-sample.jpg`, BOARD, '',
   'Two free printable Spanish books with picture vocabulary, cut-out flashcards and tracing pages. Print today.',
   `${SITE}/muestra/`, '', 'free spanish printables, spanish worksheets preschool, spanish flashcards free']);
@@ -92,7 +92,7 @@ for (const p of packs) {
 - A trace-and-write page with talk-together questions for every book
 - A one-page parent guide, a five-day classroom plan and a reading certificate
 
-**Free audio:** every book can also be read online with a native-sounding Spanish voice at ${SITE}/temas/${p.theme}/, so teachers and families who are still learning Spanish can hear each page.
+**Free sample & audio:** start reading free with native-sounding Spanish audio at ${SITE}/temas/${p.theme}/, so teachers and families who are still learning Spanish can hear each page.
 
 **Words taught include:** ${words.slice(0, 18).join(', ')}.
 
@@ -109,9 +109,9 @@ tpt += tptBlock(
 
 **Themes:** ${packs.map((p) => getTheme(p.theme).en).join(', ')}.
 
-**Free audio** for every book at ${SITE}/libros/.
+**Read & listen online:** ${FREE_BOOK_SLUGS.length} starter books are free with audio at ${SITE}/libros/?gratis=1 (all ${books.length} books + printables are included in Club de Lectura: ${money(club.priceCents)}/mo or ${money(clubAnnual.priceCents)}/yr).
 
-For a whole school, a site licence is available for ${money(school.priceCents)} at ${SITE}/escuelas/.`,
+For a whole school, an annual site licence is available for ${money(school.priceCents)}/year at ${SITE}/escuelas/.`,
   'spanish readers bundle, spanish for preschool, spanish kindergarten, dual language, bilingual classroom, spanish flashcards, leveled readers spanish'
 );
 fs.writeFileSync(path.join(OUT, 'tpt-listings.md'), tpt);
@@ -158,7 +158,7 @@ ${button(`${SITE}/temas/colores/`, 'Read the colour books')}
 <p><strong>This week's books:</strong> ${bookLink('la-vaca')}, ${bookLink('el-pato')} and ${bookLink('la-oveja')}.</p>
 <p><strong>Try at home:</strong> you make the sound, your child says the animal in Spanish. Then swap.</p>
 ${button(`${SITE}/temas/animales/`, 'Read the animal books')}
-<p><strong>Printing every week?</strong> The <a href="${SITE}/packs/#club">Club de Lectura</a> is ${money(club.priceCents)} a month for every printable pack, including new ones. Cancel any time.</p>`],
+<p><strong>Want all ${books.length} books &amp; printables?</strong> Join <a href="${SITE}/packs/#${clubAnnual.id}">Club de Lectura</a> (${money(club.priceCents)}/month or ${money(clubAnnual.priceCents)}/year) for every interactive book and printable pack, including new ones. Cancel any time.</p>`],
 ];
 for (const [file, subject, preview, body] of emails) {
   fs.writeFileSync(path.join(OUT, 'emails', `${file}.html`), shell(preview, body));

@@ -1,20 +1,30 @@
 /*
- * POST /api/checkout   { "product": "pack-animales" }
+ * POST /api/checkout   { "product": "pack-animales", "returnPath": "/libros/el-perro/" }
  * Creates a Stripe Checkout page for one product and returns its address.
  * The browser then sends the parent to Stripe to pay.
  */
-const { getProduct, config } = require('./_lib/catalog');
+const { getProduct, config, SCHOOL_ID } = require('./_lib/catalog');
 const { stripe, configured } = require('./_lib/stripe');
 const { siteUrl, send, body } = require('./_lib/util');
 
 module.exports = async (req, res) => {
   if (req.method !== 'POST') return send(res, 405, { error: 'Use POST' });
-  const product = getProduct(body(req).product);
+  const data = body(req);
+  const product = getProduct(data.product);
   if (!product) return send(res, 400, { error: 'Unknown product' });
   if (!configured()) return send(res, 503, { error: 'The shop is not open yet. Please check back soon.' });
 
+  const rawReturn = String(data.returnPath || '');
+  const safeReturn = /^\/[a-zA-Z0-9/_-]*$/.test(rawReturn) && !rawReturn.startsWith('//') ? rawReturn : '';
+
   const site = siteUrl(req);
   try {
+    const submitMsg = product.id === SCHOOL_ID
+      ? `${config.name} annual school licence. Manage billing any time from "My purchases".`
+      : product.recurring
+        ? `${config.name} membership — instant digital & printable access. Cancel any time from "My purchases".`
+        : `${config.name} digital & printable pack — instant access right after paying.`;
+
     const params = {
       mode: product.recurring ? 'subscription' : 'payment',
       'line_items[0][quantity]': '1',
@@ -24,11 +34,9 @@ module.exports = async (req, res) => {
       'line_items[0][price_data][product_data][description]': product.description,
       'metadata[product]': product.id,
       allow_promotion_codes: 'true',
-      success_url: `${site}/gracias/?session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${site}/packs/`,
-      'custom_text[submit][message]': product.recurring
-        ? `${config.name} membership. Cancel any time from "My purchases".`
-        : `Digital printable from ${config.name}. You can print it right after paying.`,
+      success_url: `${site}/gracias/?session_id={CHECKOUT_SESSION_ID}${safeReturn ? '&next=' + encodeURIComponent(safeReturn) : ''}`,
+      cancel_url: `${site}${safeReturn || '/packs/'}`,
+      'custom_text[submit][message]': submitMsg,
     };
     if (product.recurring) params['line_items[0][price_data][recurring][interval]'] = product.recurring;
     const session = await stripe('POST', '/v1/checkout/sessions', params);

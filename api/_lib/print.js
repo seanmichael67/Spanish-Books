@@ -75,9 +75,9 @@ function guideSheet(title, books, color) {
       <div><h3>1. Look first</h3><p>Before reading, look at the picture together. Ask «¿Qué ves?» (What do you see?). Any answer, in any language, is a good answer.</p></div>
       <div><h3>2. Read and point</h3><p>Read the Spanish sentence slowly and point to each word. The coloured words are the new vocabulary. The website reads every page aloud if you want to hear it first.</p></div>
       <div><h3>3. Read it again</h3><p>Young children learn by repetition. Read the same book three or four days in a row and let your child finish the sentences.</p></div>
-      <div><h3>4. Play with the words</h3><p>Cut out the flashcards, trace the words, and use them during the day: at breakfast, in the car, at the park.</p></div>
+      <div><h3>4. Play with the words</h3><p>Cut out the flashcards, trace the words, and use them during the day: at breakfast, in the car, at the park. Listen online anytime inside your Beibei Libros library.</p></div>
     </div>
-    <div class="foot"><span>Guía para familias · Parent guide</span><span>${esc(config.name)} · ${esc(config.school)}</span></div></section>`;
+    <div class="foot"><span>Guía para familias · Parent guide · Read online at ${esc(config.name)}</span><span>${esc(config.school)}</span></div></section>`;
 }
 
 /** A one-week plan a teacher (or parent) can follow with any book in the pack. */

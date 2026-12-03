@@ -5,10 +5,12 @@
   "schoolUrl": "https://www.beibeiamigos.com",
   "contactEmail": "admin@beibeiamigos.com",
   "analyticsId": "G-WP9V5R7T9N",
-  "packPriceCents": 700,
-  "libraryPriceCents": 3900,
+  "packPriceCents": 900,
+  "clubPriceCents": 900,
+  "clubAnnualPriceCents": 7900,
+  "libraryPriceCents": 12900,
+  "schoolPriceCents": 24900,
   "freeSampleBook": "el-oso",
-  "schoolPriceCents": 14900,
-  "clubPriceCents": 600,
-  "freeSyllableSample": "silabas-m"
+  "freeSyllableSample": "silabas-m",
+  "freePreviewPages": 2
 }

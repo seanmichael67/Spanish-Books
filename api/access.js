@@ -1,8 +1,8 @@
 /*
  * GET /api/access?session_id=cs_...
  * Called by the thank-you page. Asks Stripe "was this really paid?" and, if
- * yes, returns a signed access token that unlocks the printable pack.
- * Also emails the parent a link so they can print again on any device.
+ * yes, returns a signed access token that unlocks the digital library and printable packs.
+ * Also emails the parent a link so they can restore access on any device.
  */
 const { getProduct, config } = require('./_lib/catalog');
 const { stripe, configured } = require('./_lib/stripe');
@@ -18,7 +18,8 @@ module.exports = async (req, res) => {
   try {
     const session = await stripe('GET', `/v1/checkout/sessions/${id}`);
     const product = getProduct(session.metadata && session.metadata.product);
-    if (session.payment_status !== 'paid' || !product) return send(res, 402, { error: 'This payment is not complete yet.' });
+    const settled = session.payment_status === 'paid' || (session.payment_status === 'no_payment_required' && session.status === 'complete');
+    if (!settled || !product) return send(res, 402, { error: 'This payment is not complete yet.' });
 
     const email = (session.customer_details && session.customer_details.email) || '';
     const token = makeToken([product.id], email, product.recurring ? String(session.subscription || '') : '');
@@ -30,10 +31,10 @@ module.exports = async (req, res) => {
         await sendEmail({
           to: email,
           key: `purchase-${id}`,
-          subject: `Your printable is ready: ${product.name}`,
-          html: `<p>¡Gracias! Thank you for your purchase from ${esc(config.name)}.</p>
-                 <p><a href="${link}"><strong>Open and print ${esc(product.name)}</strong></a></p>
-                 <p>Keep this email. The link works on any computer, as many times as you like${product.recurring ? ', for as long as you are a member' : ''}.</p>
+          subject: `Your Beibei Libros access is ready: ${product.name}`,
+          html: `<p>¡Gracias! Thank you for joining ${esc(config.name)}.</p>
+                 <p><a href="${link}"><strong>Open your interactive books &amp; printables: ${esc(product.name)}</strong></a></p>
+                 <p>Keep this email. Opening the link on any phone, tablet or computer unlocks your online read-along books and printable packs${product.recurring ? ' for as long as your plan is active' : ''}.</p>
                  <p>Happy reading,<br>${esc(config.school)}</p>`,
         });
         emailed = true;
