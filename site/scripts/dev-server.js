@@ -26,6 +26,7 @@ http.createServer((req, res) => {
     req.on('data', (c) => { raw += c; });
     req.on('end', () => {
       req.query = Object.fromEntries(url.searchParams);
+      req.rawBody = raw;
       try { req.body = raw ? JSON.parse(raw) : {}; } catch (e) { req.body = {}; }
       Promise.resolve(require(file)(req, res)).catch((err) => { console.error(err); res.statusCode = 500; res.end('Function crashed'); });
     });

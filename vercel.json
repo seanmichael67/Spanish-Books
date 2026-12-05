@@ -4,6 +4,12 @@
   "installCommand": "echo 'No packages to install'",
   "buildCommand": "node site/build.js",
   "outputDirectory": "site/dist",
+  "crons": [
+    {
+      "path": "/api/cron-digest",
+      "schedule": "0 16 * * 0"
+    }
+  ],
   "headers": [
     {
       "source": "/media/(.*)",

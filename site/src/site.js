@@ -34,11 +34,17 @@
       .catch(function () { return { ok: false, data: { error: 'No connection. Please try again.' } }; });
   }
 
+  /* ---- Service worker (offline reading cache) ---- */
+  if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
+    navigator.serviceWorker.register('/sw.js').catch(function () {});
+  }
+
   /* ---- Access tokens & membership verification ---- */
   var KEY = 'beibei-libros-access';
   var VERIFY_KEY = 'beibei-libros-verified';
-  var RECURRING = ['club', 'club-anual', 'escuela'];
-  var ALL_ACCESS = ['biblioteca', 'escuela', 'club', 'club-anual'];
+  var SESSION_KEY = 'beibei-libros-session';
+  var RECURRING = ['club', 'club-anual', 'club-sofia', 'escuela'];
+  var ALL_ACCESS = ['biblioteca', 'escuela', 'club', 'club-anual', 'club-sofia'];
 
   function tokens() { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { return []; } }
   function saveTokens(list) { try { localStorage.setItem(KEY, JSON.stringify(list)); } catch (e) {} }
@@ -138,6 +144,14 @@
     productsIn: productsIn,
     accessMap: accessMap,
     hasAccess: hasAccess,
+    hasSofia: function () {
+      var map = accessMap();
+      return Boolean(map['club-sofia'] || map.escuela);
+    },
+    sofiaToken: function () {
+      var map = accessMap();
+      return map['club-sofia'] || map.escuela || '';
+    },
     verify: verify,
   };
 
@@ -294,13 +308,83 @@
     });
     $('[data-cert-print]', passport).addEventListener('click', function () { window.print(); });
     updateCert();
+
+    /* Cloud magic-link sync on /progreso/ */
+    var urlParams = new URLSearchParams(location.search);
+    var ses = urlParams.get('session');
+    var tok = urlParams.get('t');
+    if (tok) saveToken(tok);
+    if (ses) {
+      try { localStorage.setItem(SESSION_KEY, ses); } catch (e) {}
+      history.replaceState(null, '', location.pathname);
+    }
+    var savedSession = '';
+    try { savedSession = localStorage.getItem(SESSION_KEY) || ''; } catch (e) {}
+    var syncStatus = $('[data-sync-status]', passport);
+    if (savedSession) {
+      post('/api/sync', { session: savedSession, read: read, streak: streakObj, childName: nameInput.value.trim() }).then(function (r) {
+        if (!syncStatus) return;
+        syncStatus.hidden = false;
+        if (r.ok && r.data) {
+          syncStatus.textContent = r.data.synced
+            ? '☁️ Cloud sync active for ' + r.data.email
+            : '☁️ Signed in as ' + r.data.email + ' (progress saved in this browser)';
+          if (Array.isArray(r.data.read)) {
+            r.data.read.forEach(function (s) { if (read.indexOf(s) < 0) read.push(s); });
+            try { localStorage.setItem('beibei-libros-read', JSON.stringify(read)); } catch (e) {}
+            updateCert();
+          }
+        }
+      });
+    }
+  }
+
+  /* ---- Magic-link sign-in form ---- */
+  $$('form[data-auth-form]').forEach(function (form) {
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var msg = $('.msg', form);
+      var btn = $('button', form);
+      btn.disabled = true;
+      msg.className = 'msg';
+      msg.textContent = 'Sending link…';
+      post('/api/auth', { email: form.email.value }).then(function (r) {
+        btn.disabled = false;
+        msg.className = 'msg ' + (r.ok ? 'ok' : 'bad');
+        msg.textContent = r.ok ? 'Check your inbox for your one-click sign-in link!' : (r.data.error || 'Could not send link.');
+      });
+    });
+  });
+
+  /* ---- School QR Poster Portal (/escuelas/portal/) ---- */
+  var portal = $('[data-school-portal]');
+  if (portal) {
+    var schoolIn = $('[data-portal-school]', portal);
+    var campusIn = $('[data-portal-campus]', portal);
+    var targetSel = $('[data-portal-target]', portal);
+    var qrBox = $('[data-qr-box]', portal);
+    var updatePoster = function () {
+      $('[data-poster-school]', portal).textContent = schoolIn.value.trim() || 'Your Preschool';
+      $('[data-poster-campus]', portal).textContent = campusIn.value.trim() || 'Spanish Reading';
+      var opt = targetSel.options[targetSel.selectedIndex];
+      $('[data-poster-target-label]', portal).textContent = opt ? opt.textContent : '';
+      var fullUrl = location.origin + targetSel.value;
+      $('[data-poster-url]', portal).textContent = fullUrl;
+      if (window.makeQrSvg) qrBox.innerHTML = window.makeQrSvg(fullUrl, 210);
+    };
+    schoolIn.addEventListener('input', updatePoster);
+    campusIn.addEventListener('input', updatePoster);
+    targetSel.addEventListener('change', updatePoster);
+    $('[data-portal-print]', portal).addEventListener('click', function () { window.print(); });
+    window.addEventListener('load', updatePoster);
+    updatePoster();
   }
 
   /* ---- Owned packs rendering ---- */
   function renderOwned(el) {
     var catalog = JSON.parse($('#catalog').textContent);
     var map = accessMap();
-    var all = map.biblioteca || map.escuela || map.club || map['club-anual'];
+    var all = map.biblioteca || map.escuela || map.club || map['club-anual'] || map['club-sofia'];
     var html = catalog.filter(function (p) { return map[p.id] || all; }).map(function (p) {
       var t = encodeURIComponent(map[p.id] || all);
       var base = '/api/pack?product=' + p.id + '&t=' + t;

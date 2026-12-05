@@ -6,3 +6,5 @@ tts-venv/
 scripts/tts-venv/
 site/dist/
 site/marketing/pdfs/
+site/marketing/kdp/
+.vercel/

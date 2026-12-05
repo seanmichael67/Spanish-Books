@@ -19,10 +19,12 @@ const {
   school,
   club,
   clubAnnual,
+  clubSofia,
   LIBRARY_ID,
   SCHOOL_ID,
   CLUB_ID,
   CLUB_ANNUAL_ID,
+  CLUB_SOFIA_ID,
   FREE_BOOK_SLUGS,
   isFreeBook,
   getTheme,
@@ -313,8 +315,10 @@ function bookPage(book) {
       <div class="txt"><p class="es" lang="es">${text}</p><p class="en">${esc(p.en)}</p></div></section>`;
   }).join('\n');
 
+  const sylBtn = book.theme === 'silabas' ? `<button type="button" class="btn small" data-syl-game>🧩 Arma la palabra</button>` : '';
   const vocab = `<section class="pg vocab"><h2 lang="es">Mis palabras</h2><p data-vocab-help>My words. Tap a card to hear it, then say it together.</p>
-    <div class="game-bar"><button type="button" class="btn small sun" data-game>🎮 Jugar: ¿Dónde está…?</button><span class="ask" data-ask lang="es" aria-live="polite"></span><span class="stars" data-stars aria-hidden="true"></span></div>
+    <div class="game-bar"><button type="button" class="btn small sun" data-game>🎮 Jugar: ¿Dónde está…?</button>${sylBtn}<span class="ask" data-ask lang="es" aria-live="polite"></span><span class="stars" data-stars aria-hidden="true"></span></div>
+    ${book.theme === 'silabas' ? '<div class="syl-stage" data-syl-stage hidden></div>' : ''}
     <div class="vgrid">${book.vocab.map((w) => {
       const img = vocabImages(book)[w.es];
       return `<button type="button" class="vcard" data-word="${esc(w.es)}"${w.audio ? ` data-word-audio="${media(book, w.audio)}"` : ''}>
@@ -328,6 +332,21 @@ function bookPage(book) {
   const badge = `<section class="pg badge"><div class="medal">${esc(book.badge.emoji)}</div>
     <h2 lang="es">¡Lo lograste!</h2><p>You did it! You earned the <b lang="es">${esc(book.badge.es)}</b> badge (${esc(book.badge.en)}).</p>
     <p class="progress" data-read-count></p>
+    <div class="sofia-box" data-sofia>
+      <div class="sofia-head"><b>🎤 Practice these 6 words with Maestra Sofía</b><span>2 free turns per book</span></div>
+      <div class="sofia-log" data-sofia-log aria-live="polite"><p class="s-msg bot">¡Hola! Soy Sofía. Tap a Spanish word below or say it out loud to practice «${esc(book.title)}».</p></div>
+      <div class="sofia-chips">${book.vocab.map((w) => `<button type="button" class="sofia-chip" data-sofia-say="${esc(w.es)}">${esc(w.es)}</button>`).join('')}</div>
+      <form class="sofia-form" data-sofia-form>
+        <label class="sr" for="sf-${book.slug}">Reply to Sofia</label>
+        <input id="sf-${book.slug}" class="field" type="text" name="message" placeholder="Type a Spanish word or sentence…" autocomplete="off">
+        <button type="button" class="btn small alt" data-sofia-mic hidden aria-label="Speak">🎙️</button>
+        <button type="submit" class="btn small">Send</button>
+      </form>
+      <div class="sofia-upgrade" data-sofia-upgrade hidden>
+        <p>Keep practicing every book with Sofia AI voice coaching!</p>
+        <button type="button" class="btn small sun" data-buy="${CLUB_SOFIA_ID}">Unlock Club + Sofia AI · ${money(clubSofia.priceCents)}/mo</button>
+      </div>
+    </div>
     <div class="next">
       <a href="/libros/${nextBook.slug}/"><b>📖 Next: ${esc(nextBook.title)}</b><span>${esc(nextBook.titleEn)} · ${esc(theme.en)}</span></a>
       <a href="/progreso/"><b>🏅 My reading passport</b><span>See your badges, word count &amp; printable certificate.</span></a>
@@ -514,8 +533,13 @@ function packsPage() {
     <span>⚡ <b>Instant access</b> on iPad, phone, laptop &amp; printable PDF</span>
   </div>
 
+  <div class="bundle club" id="${clubSofia.id}">
+    <div><h2>🤖 Club + Sofia AI Tutor</h2><p>Everything in Club de Lectura <b>plus unlimited conversational Spanish practice with Maestra Sofía</b> after every book — gentle prompts scoped to the 6 words your child just read.</p></div>
+    <div style="text-align:center"><div class="price">${money(clubSofia.priceCents)} <small>per month</small></div><button class="btn" data-buy="${clubSofia.id}" style="margin-top:10px">Start Club + Sofia AI</button></div>
+  </div>
+
   <div class="bundle school" id="${school.id}">
-    <div><h2>🏫 For schools &amp; preschools</h2><p><a href="/escuelas/">See what schools get.</a> One annual licence for every classroom and teacher at one school site: all ${books.length} interactive books, ${library.books.length} printable books, flashcards, five-day plans, and take-home copies for enrolled families.</p></div>
+    <div><h2>🏫 For schools &amp; preschools</h2><p><a href="/escuelas/">See what schools get</a> or <a href="/escuelas/portal/">preview the Classroom QR Poster tool</a>. One annual licence for every classroom and teacher at one school site: all ${books.length} interactive books, ${library.books.length} printable books, Sofia AI, flashcards, five-day plans, and take-home copies for enrolled families.</p></div>
     <div style="text-align:center"><div class="price">${money(school.priceCents)} <small>per year</small></div><button class="btn" data-buy="${school.id}" style="margin-top:10px">Get the school licence</button></div>
   </div>
 </div>
@@ -526,7 +550,7 @@ function packsPage() {
   <p class="note" style="margin-top:24px">Secure checkout by Stripe. Digital product: read online on any device and print on US Letter paper. Not happy? Email ${config.contactEmail} within 14 days for a refund.</p>
 </div>`;
   const ld = {
-    '@context': 'https://schema.org', '@graph': [...packs, library, school, club, clubAnnual].map((p) => ({
+    '@context': 'https://schema.org', '@graph': [...packs, library, school, club, clubAnnual, clubSofia].map((p) => ({
       '@type': 'Product', name: p.name, description: p.description, brand: { '@type': 'Brand', name: config.name },
       offers: { '@type': 'Offer', price: (p.priceCents / 100).toFixed(2), priceCurrency: 'USD', availability: 'https://schema.org/InStock', ...(SITE_URL ? { url: `${SITE_URL}/packs/#${p.id}` } : {}) },
     })),
@@ -597,6 +621,18 @@ function passportPage() {
     </div>
   </div>
 
+  <div class="box" data-magic-login style="margin-top:28px">
+    <h2>☁️ Save &amp; Sync Across Devices</h2>
+    <p class="sub" style="margin-bottom:12px">Enter a parent email to get a one-click sign-in link. Sync your child's Reading Passport and any purchased packs between phone, tablet, and computer.</p>
+    <p class="note" data-sync-status hidden></p>
+    <form data-auth-form style="display:flex;gap:10px;flex-wrap:wrap;max-width:520px">
+      <label class="sr" for="auth-email">Parent email</label>
+      <input class="field" id="auth-email" type="email" name="email" placeholder="parent@example.com" required style="flex:1;min-width:220px">
+      <button class="btn small" type="submit">Email sign-in link</button>
+      <div class="msg" role="status" aria-live="polite" style="flex-basis:100%"></div>
+    </form>
+  </div>
+
   <h2 style="margin-top:36px">Theme Badge Shelf</h2>
   <p class="sub">Finish any book in a theme to light up its badge; finish all books in a theme to master it.</p>
   <div class="badge-shelf" data-badge-shelf></div>
@@ -623,7 +659,7 @@ function schoolsPage() {
   <span class="kicker">🏫 For preschools, immersion schools and teachers</span>
   <h1>A ready-made Spanish reading shelf for your classrooms</h1>
   <p class="sub">${total} leveled Spanish readers with audio, picture vocabulary, flashcards and a five-day plan for each book. Made by ${esc(config.school)}, a trilingual Montessori-inspired preschool in Phoenix.</p>
-  <p><button class="btn" data-buy="${school.id}">Get the school licence · ${money(school.priceCents)}/yr</button> <a class="btn alt" href="/muestra/">See two free sample books</a></p>
+  <p><button class="btn" data-buy="${school.id}">Get the school licence · ${money(school.priceCents)}/yr</button> <a class="btn sun" href="/escuelas/portal/">🖨 Open Classroom QR Poster Generator</a> <a class="btn alt" href="/muestra/">See two free sample books</a></p>
 
   <h2>What your teachers get</h2>
   <ul>
@@ -666,6 +702,60 @@ function schoolsPage() {
   }));
 }
 
+/* ---------- B2B School QR Poster & Classroom Portal ---------- */
+function schoolPortalPage() {
+  const options = [
+    ...themes.filter((t) => booksByTheme(t.id).length).map((t) => `<option value="/temas/${t.id}/">${t.emoji} Theme: ${esc(t.en)} (${esc(t.es)})</option>`),
+    ...books.slice(0, 30).map((b) => `<option value="/libros/${b.slug}/">📖 Book: ${esc(b.title)} (${esc(b.titleEn)})</option>`),
+  ].join('');
+  const body = `
+<div class="wrap page-head" data-school-portal>
+  <p class="crumbs" style="padding-top:0"><a href="/escuelas/">For Schools</a> › Classroom QR Portal</p>
+  <h1>🏫 Classroom QR Poster Generator</h1>
+  <p class="sub">Generate a co-branded take-home or classroom-door QR poster in seconds so enrolled families can scan and listen at home.</p>
+
+  <div class="portal-grid">
+    <div class="box portal-controls">
+      <h2>Poster Settings</h2>
+      <label for="sp-school">School name</label>
+      <input id="sp-school" class="field" type="text" data-portal-school value="${esc(config.school)}" maxlength="64">
+      <label for="sp-campus" style="margin-top:12px;display:block">Classroom or week label</label>
+      <input id="sp-campus" class="field" type="text" data-portal-campus value="Preschool Spanish · Take-Home Reading" maxlength="64">
+      <label for="sp-target" style="margin-top:12px;display:block">Theme or book to link</label>
+      <select id="sp-target" class="field" data-portal-target>${options}</select>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px">
+        <button type="button" class="btn" data-portal-print>🖨 Print Classroom Poster</button>
+        <a class="btn alt" href="/escuelas/">View School Licence</a>
+      </div>
+    </div>
+
+    <div class="qr-poster" aria-label="Printable Classroom QR Poster">
+      <div class="qr-top" data-poster-school>${esc(config.school)}</div>
+      <div class="qr-sub" data-poster-campus>Preschool Spanish · Take-Home Reading</div>
+      <h2>📖 Read &amp; Listen in Spanish at Home!</h2>
+      <p class="qr-target-label" data-poster-target-label></p>
+      <div class="qr-box" data-qr-box></div>
+      <p class="qr-url" data-poster-url></p>
+      <ol class="qr-steps">
+        <li>Point your phone camera at the QR code above.</li>
+        <li>Tap <b>🔊 Escuchar</b> so your child hears native Mexican Spanish.</li>
+        <li>Ask <b>«¿Qué ves?»</b> and play the word game at the end!</li>
+      </ol>
+      <div class="qr-foot">Powered by ${esc(config.name)} · Montessori Spanish Readers</div>
+    </div>
+  </div>
+</div>`;
+
+  write('escuelas/portal/index.html', layout({
+    title: `School Classroom QR Poster Generator · ${config.name}`,
+    description: `Create co-branded take-home Spanish reading QR posters for your preschool classrooms.`,
+    urlPath: '/escuelas/portal/',
+    body,
+    active: '/escuelas/',
+    scripts: '<script src="/assets/qr.js" defer></script>',
+  }));
+}
+
 /* ---------- Purchases ---------- */
 function catalogJson() {
   const data = packs.map((p) => {
@@ -690,7 +780,8 @@ function purchasePages() {
     body: `<div class="narrow page-head" data-mine><h1>My purchases</h1>
       <div class="owned" data-owned></div>
       <div class="callout" data-member hidden><b>Active membership or school licence.</b> All interactive books and printable packs are unlocked while your plan is active.
-        <button class="btn small alt" type="button" data-portal style="margin-left:8px">Manage or cancel plan</button> <span class="msg" data-portal-msg></span></div>
+        <button class="btn small alt" type="button" data-portal style="margin-left:8px">Manage or cancel plan</button> <span class="msg" data-portal-msg></span>
+        <p style="margin:8px 0 0"><a href="/escuelas/portal/">🏫 Open Classroom QR Poster Generator</a></p></div>
       <div data-none><p class="sub">No purchases are saved in this browser yet.</p><p><a class="btn" href="/packs/">See Club de Lectura &amp; packs</a></p></div>
       <div class="box" style="margin-top:30px"><h2>Bought on another device?</h2>
         <p>Enter the email you paid with and we will send you a link to unlock your books and printables.</p>
@@ -760,7 +851,8 @@ function textPages() {
 /* ---------- Run ---------- */
 fs.rmSync(DIST, { recursive: true, force: true });
 fs.mkdirSync(path.join(DIST, 'assets'), { recursive: true });
-for (const f of ['styles.css', 'site.js', 'reader.js']) fs.copyFileSync(path.join(__dirname, 'src', f), path.join(DIST, 'assets', f));
+for (const f of ['styles.css', 'site.js', 'reader.js', 'qr.js']) fs.copyFileSync(path.join(__dirname, 'src', f), path.join(DIST, 'assets', f));
+fs.copyFileSync(path.join(__dirname, 'src', 'sw.js'), path.join(DIST, 'sw.js'));
 // Pinterest pins (made by make-pins.py) are served at /pins/ and used as share images.
 const PINS = path.join(__dirname, 'marketing', 'pins');
 if (fs.existsSync(PINS)) fs.cpSync(PINS, path.join(DIST, 'pins'), { recursive: true });
@@ -784,6 +876,7 @@ books.forEach(bookPage);
 packsPage();
 passportPage();
 schoolsPage();
+schoolPortalPage();
 purchasePages();
 textPages();
 

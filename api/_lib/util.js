@@ -20,15 +20,19 @@ function send(res, status, data) {
 
 /** Vercel parses JSON bodies for us; this also copes with a raw string. */
 function body(req) {
-  if (req.body && typeof req.body === 'object') return req.body;
-  try { return JSON.parse(req.body || '{}'); } catch (e) { return {}; }
+  if (req.body && typeof req.body === 'object' && !Buffer.isBuffer(req.body)) return req.body;
+  try { return JSON.parse(String(req.body || '{}')); } catch (e) { return {}; }
 }
 
-/* ---- Access tokens -------------------------------------------------------
- * After a purchase we give the browser a signed "access token": a small note
- * that says which packs were bought. It is signed with ACCESS_TOKEN_SECRET so
- * nobody can invent one. No database needed.
- */
+function rawBody(req) {
+  if (typeof req.rawBody === 'string') return req.rawBody;
+  if (Buffer.isBuffer(req.body)) return req.body.toString('utf8');
+  if (typeof req.body === 'string') return req.body;
+  if (req.body && typeof req.body === 'object') return JSON.stringify(req.body);
+  return '';
+}
+
+/* ---- Access tokens & Magic-link auth tokens ---- */
 const b64 = (s) => Buffer.from(s).toString('base64url');
 const secret = () => process.env.ACCESS_TOKEN_SECRET || '';
 const sign = (payload) => crypto.createHmac('sha256', secret()).update(payload).digest('base64url');
@@ -36,7 +40,7 @@ const sign = (payload) => crypto.createHmac('sha256', secret()).update(payload).
 function makeToken(products, email, subscriptionId) {
   if (!secret()) throw new Error('ACCESS_TOKEN_SECRET is not set');
   const data = { p: [...new Set(products)].sort(), e: email || '', t: Math.floor(Date.now() / 1000) };
-  if (subscriptionId) data.s = subscriptionId; // for the membership: lets us ask Stripe if it is still active
+  if (subscriptionId) data.s = subscriptionId;
   const payload = b64(JSON.stringify(data));
   return `${payload}.${sign(payload)}`;
 }
@@ -52,4 +56,24 @@ function readToken(token) {
   } catch (e) { return null; }
 }
 
-module.exports = { siteUrl, isEmail, send, body, makeToken, readToken };
+function makeAuthToken(email, kind = 'magic', ttlSeconds = 1800) {
+  if (!secret()) throw new Error('ACCESS_TOKEN_SECRET is not set');
+  const data = { k: kind, e: String(email || '').trim().toLowerCase(), exp: Math.floor(Date.now() / 1000) + ttlSeconds };
+  const payload = b64(JSON.stringify(data));
+  return `${payload}.${sign(payload)}`;
+}
+
+function readAuthToken(token, expectedKind) {
+  if (!secret() || typeof token !== 'string' || !token.includes('.')) return null;
+  const [payload, sig] = token.split('.');
+  const good = sign(payload);
+  if (sig.length !== good.length || !crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(good))) return null;
+  try {
+    const data = JSON.parse(Buffer.from(payload, 'base64url').toString());
+    if (!data.e || !data.exp || data.exp < Math.floor(Date.now() / 1000)) return null;
+    if (expectedKind && data.k !== expectedKind) return null;
+    return { email: data.e, kind: data.k, exp: data.exp };
+  } catch (e) { return null; }
+}
+
+module.exports = { siteUrl, isEmail, send, body, rawBody, makeToken, readToken, makeAuthToken, readAuthToken };

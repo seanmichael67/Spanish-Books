@@ -8,6 +8,9 @@
 /tools
 /node_modules
 site/dist
+site/marketing/pdfs
+site/marketing/kdp
+supabase
 books/**/*.png
 *.md
 !site/**/*.md

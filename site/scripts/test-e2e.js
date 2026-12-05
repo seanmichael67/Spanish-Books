@@ -10,6 +10,7 @@
  *
  * Needs Playwright (npm i -D playwright). Screenshots go to SHOTS_DIR if set.
  */
+const crypto = require('crypto');
 const http = require('http');
 const path = require('path');
 const { spawn } = require('child_process');
@@ -19,6 +20,7 @@ const catalog = require('../../api/_lib/catalog');
 const BOOKS = catalog.books.length;
 const PACKS = catalog.packs.length;
 const FREE_COUNT = catalog.FREE_BOOK_SLUGS.length;
+assert.strictEqual(BOOKS, 164, 'expected 164 books after waiting photos');
 
 const SITE_PORT = Number(process.env.TEST_PORT || 3210);
 const SITE = `http://localhost:${SITE_PORT}`;
@@ -83,7 +85,7 @@ async function main() {
   await new Promise((r) => mock.listen(0, r));
   const MOCK = `http://localhost:${mock.address().port}`;
   const server = spawn('node', [path.join(__dirname, 'dev-server.js')], {
-    env: { ...process.env, PORT: String(SITE_PORT), STRIPE_SECRET_KEY: 'sk_test_fake', STRIPE_API_BASE: MOCK, RESEND_API_KEY: 're_fake', RESEND_API_BASE: MOCK, RESEND_AUDIENCE_ID: 'aud_1', RESEND_FROM: 'Test <t@example.com>', ACCESS_TOKEN_SECRET: 'test-secret', SITE_URL: '' },
+    env: { ...process.env, PORT: String(SITE_PORT), STRIPE_SECRET_KEY: 'sk_test_fake', STRIPE_API_BASE: MOCK, STRIPE_WEBHOOK_SECRET: 'whsec_test_secret', CRON_SECRET: 'cron_test_secret', RESEND_API_KEY: 're_fake', RESEND_API_BASE: MOCK, RESEND_AUDIENCE_ID: 'aud_1', RESEND_FROM: 'Test <t@example.com>', ACCESS_TOKEN_SECRET: 'test-secret', SITE_URL: '', SUPABASE_URL: '', SUPABASE_SERVICE_ROLE_KEY: '' },
     stdio: 'inherit',
   });
   await new Promise((r) => setTimeout(r, 700));
@@ -192,6 +194,15 @@ async function main() {
       assert.ok(await page.locator('.pg.badge.on').isVisible());
       assert.ok(await page.locator('[data-next]').isDisabled());
       await shot(page, 'badge');
+
+      // Talk with Sofia on Badge page: 2 free turns work, turn 3 prompts Club + Sofia AI upgrade.
+      await page.click('[data-sofia-say="oso"]');
+      await page.waitForSelector('.s-msg.bot >> nth=1');
+      await page.click('[data-sofia-say="grande"]');
+      await page.waitForSelector('.s-msg.bot >> nth=2');
+      await page.fill('[data-sofia-form] input', 'fuerte');
+      await page.click('[data-sofia-form] button[type="submit"]');
+      await page.waitForSelector('[data-sofia-upgrade]:not([hidden])');
     });
 
     await step('finished books get a star and appear in reading passport', async () => {
@@ -218,7 +229,20 @@ async function main() {
       assert.strictEqual(await page.textContent('.pg.on .kw'), 'mano');
       assert.strictEqual(await page.textContent('.pg.on .kw b'), 'ma');
       assert.ok((await clip).ok());
-      await page.goto(SITE + '/libros/cuento-buenas-noches-osito/');
+      // Test Syllable Builder mini-game on silabas-m vocab page.
+      for (let i = 0; i < 6; i++) await page.click('[data-next]');
+      assert.ok(await page.locator('[data-syl-game]').isVisible());
+      await page.click('[data-syl-game]');
+      assert.ok(await page.locator('[data-syl-stage]').isVisible());
+      await page.click('[data-syl-pick="ma"]');
+
+      // Newly illustrated books (silabas-f & cuento-el-globo-rojo) load with real images.
+      await page.goto(SITE + '/libros/silabas-f/');
+      assert.ok(await page.locator('.pg.on .fg').isVisible());
+      await page.goto(SITE + '/libros/cuento-el-globo-rojo/');
+      assert.ok(await page.locator('.pg.on .fg').isVisible());
+
+      await page.goto(SITE + '/libros/cuento-vamos-a-la-playa/');
       assert.match(await page.textContent('.reader-head'), /Nivel 3/);
       for (let i = 0; i < 6; i++) await page.click('[data-next]');
       assert.ok(await page.locator('.pg.on .es').isVisible());
@@ -385,13 +409,65 @@ async function main() {
       await memberCtx.close();
     });
 
-    await step('schools page and theme page sell licences and packs', async () => {
+    await step('schools page, QR portal, and theme page work', async () => {
       await page.goto(SITE + '/escuelas/');
       assert.strictEqual(await page.locator('[data-buy="escuela"]').count(), 2);
+      await page.goto(SITE + '/escuelas/portal/');
+      await page.fill('[data-portal-school]', 'Sol y Luna Preschool');
+      assert.strictEqual(await page.textContent('[data-poster-school]'), 'Sol y Luna Preschool');
+      assert.ok(await page.locator('[data-qr-box] svg').isVisible());
       await page.goto(SITE + '/temas/animales/');
       assert.strictEqual(await page.locator('.book').count(), 8);
       assert.ok((await page.locator('.wordlist li').count()) > 20);
       assert.strictEqual(await page.locator('[data-buy="pack-animales"]').count(), 1);
+    });
+
+    await step('Phase 2 & 3 APIs (auth, webhook, digest cron, sw.js, club-sofia)', async () => {
+      // Service Worker file loads
+      const swResp = await page.goto(SITE + '/sw.js');
+      assert.strictEqual(swResp.status(), 200);
+
+      // Magic-link email auth sends email and redirects back to /progreso/?session=...
+      await page.goto(SITE + '/progreso/');
+      const beforeAuthEmails = emails.length;
+      await page.fill('#auth-email', 'mama@example.com');
+      await page.click('form[data-auth-form] button');
+      await page.waitForSelector('form[data-auth-form] .msg.ok');
+      assert.strictEqual(emails.length, beforeAuthEmails + 1);
+      const authLink = emails[emails.length - 1].html.match(/href="([^"]+)"/)[1];
+      await page.goto(authLink);
+      await page.waitForSelector('[data-sync-status]:not([hidden])');
+      assert.match(await page.textContent('[data-sync-status]'), /mama@example\.com/);
+
+      // Webhook rejects invalid sig (400) and accepts valid HMAC-SHA256 sig (200)
+      const badWh = await fetch(SITE + '/api/webhook', { method: 'POST', headers: { 'Content-Type': 'application/json', 'stripe-signature': 't=1,v1=deadbeef' }, body: '{}' });
+      assert.strictEqual(badWh.status, 400);
+      const ts = Math.floor(Date.now() / 1000);
+      const payload = JSON.stringify({ type: 'checkout.session.completed', data: { object: {} } });
+      const sig = crypto.createHmac('sha256', 'whsec_test_secret').update(`${ts}.${payload}`).digest('hex');
+      const goodWh = await fetch(SITE + '/api/webhook', { method: 'POST', headers: { 'Content-Type': 'application/json', 'stripe-signature': `t=${ts},v1=${sig}` }, body: payload });
+      assert.strictEqual(goodWh.status, 200);
+
+      // Cron digest requires bearer CRON_SECRET
+      assert.strictEqual((await fetch(SITE + '/api/cron-digest')).status, 401);
+      assert.strictEqual((await fetch(SITE + '/api/cron-digest', { headers: { Authorization: 'Bearer cron_test_secret' } })).status, 200);
+
+      // Buying club-sofia unlocks turn 3+ with Sofia
+      const sofiaCtx = await browser.newContext();
+      const sp = await sofiaCtx.newPage();
+      await sp.goto(SITE + '/packs/');
+      await sp.click('#club-sofia [data-buy]');
+      await sp.waitForSelector('[data-status].ok');
+      await sp.goto(SITE + '/libros/el-oso/');
+      for (let i = 0; i < 8; i++) await sp.click('[data-next]');
+      await sp.click('[data-sofia-say="oso"]');
+      await sp.waitForSelector('.s-msg.bot >> nth=1');
+      await sp.click('[data-sofia-say="grande"]');
+      await sp.waitForSelector('.s-msg.bot >> nth=2');
+      await sp.click('[data-sofia-say="fuerte"]');
+      await sp.waitForSelector('.s-msg.bot >> nth=3');
+      assert.ok(await sp.locator('[data-sofia-upgrade]').isHidden());
+      await sofiaCtx.close();
     });
 
     await step('phone layout has zero horizontal overflow', async () => {

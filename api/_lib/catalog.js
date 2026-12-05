@@ -11,9 +11,10 @@ const LIBRARY_ID = 'biblioteca';
 const SCHOOL_ID = 'escuela';
 const CLUB_ID = 'club';
 const CLUB_ANNUAL_ID = 'club-anual';
+const CLUB_SOFIA_ID = 'club-sofia';
 
-const ALL_ACCESS_IDS = [LIBRARY_ID, SCHOOL_ID, CLUB_ID, CLUB_ANNUAL_ID];
-const RECURRING_IDS = [CLUB_ID, CLUB_ANNUAL_ID, SCHOOL_ID];
+const ALL_ACCESS_IDS = [LIBRARY_ID, SCHOOL_ID, CLUB_ID, CLUB_ANNUAL_ID, CLUB_SOFIA_ID];
+const RECURRING_IDS = [CLUB_ID, CLUB_ANNUAL_ID, CLUB_SOFIA_ID, SCHOOL_ID];
 
 const booksByTheme = (themeId) => books.filter((b) => b.theme === themeId);
 
@@ -44,8 +45,9 @@ const school = {
   id: SCHOOL_ID,
   kind: 'school',
   recurring: 'year',
+  includesSofia: true,
   name: 'School Licence: all interactive & printable books for one school (1 year)',
-  description: `All ${books.length} interactive books and ${packs.length} printable packs for every classroom, teacher, and enrolled family at one school site.`,
+  description: `All ${books.length} interactive books, Sofia AI classroom companion, and ${packs.length} printable packs for every classroom, teacher, and enrolled family at one school site.`,
   priceCents: config.schoolPriceCents,
   books: library.books,
 };
@@ -72,6 +74,18 @@ const clubAnnual = {
   books: library.books,
 };
 
+// Club + Sofia AI Tutor tier: unlimited conversational Spanish practice with Sofia after every book.
+const clubSofia = {
+  id: CLUB_SOFIA_ID,
+  kind: 'club',
+  recurring: 'month',
+  includesSofia: true,
+  name: 'Club + Sofia AI Tutor: unlimited books, printables & voice practice',
+  description: `Everything in Club de Lectura plus unlimited conversational Spanish practice with Sofia after every book.`,
+  priceCents: config.clubSofiaPriceCents,
+  books: library.books,
+};
+
 // Deterministic freemium sampler:
 // - First book of every theme (so every theme page has a full free read-along)
 // - Second book of the 6 core starter themes
@@ -92,7 +106,7 @@ const isFreeBook = (bookOrSlug) => {
   return freeSlugs.has(slug);
 };
 
-const products = [...packs, library, school, club, clubAnnual];
+const products = [...packs, library, school, club, clubAnnual, clubSofia];
 const getProduct = (id) => products.find((p) => p.id === id) || null;
 const getBook = (slug) => books.find((b) => b.slug === slug) || null;
 const getTheme = (id) => themes.find((t) => t.id === id) || null;
@@ -102,6 +116,9 @@ const owns = (purchased, productId) => purchased.includes(LIBRARY_ID) || purchas
 
 /** Does a list of purchased product ids include an active recurring tier? */
 const hasSubscription = (purchased) => RECURRING_IDS.some((id) => purchased.includes(id));
+
+/** Does a list of purchased product ids include Sofia AI? */
+const hasSofiaAccess = (purchased) => purchased.includes(CLUB_SOFIA_ID) || purchased.includes(SCHOOL_ID);
 
 /** Does a list of purchased product ids unlock a pack (either permanently or via recurring plan)? */
 const hasPackOrAll = (purchased, productId) => owns(purchased, productId) || hasSubscription(purchased);
@@ -115,11 +132,13 @@ module.exports = {
   school,
   club,
   clubAnnual,
+  clubSofia,
   products,
   LIBRARY_ID,
   SCHOOL_ID,
   CLUB_ID,
   CLUB_ANNUAL_ID,
+  CLUB_SOFIA_ID,
   ALL_ACCESS_IDS,
   RECURRING_IDS,
   FREE_BOOK_SLUGS,
@@ -130,5 +149,6 @@ module.exports = {
   booksByTheme,
   owns,
   hasSubscription,
+  hasSofiaAccess,
   hasPackOrAll,
 };

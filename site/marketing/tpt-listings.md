@@ -12,22 +12,22 @@ Prices below match the website. TpT takes a fee per sale, so some sellers price 
 
 ---
 
-## Spanish Readers for Preschool: Syllables (Sílabas) · 13 Printable Books
+## Spanish Readers for Preschool: Syllables (Sílabas) · 16 Printable Books
 
 - **Price:** $9
 - **Cover:** `site/marketing/tpt/pack-silabas.jpg`
 - **File:** `site/marketing/pdfs/pack-silabas.pdf`
 
-13 simple Spanish readers about syllables for ages 2–6, ready to print. Each book has one short sentence and one real photo per page, so new readers can focus on the words.
+16 simple Spanish readers about syllables for ages 2–6, ready to print. Each book has one short sentence and one real photo per page, so new readers can focus on the words.
 
 **Inside:**
-- 13 books (cover + 6 story pages each): Las Vocales, Sílabas con M, Sílabas con P, Sílabas con S, Sílabas con L, Sílabas con T, Sílabas con N, Sílabas con D, Sílabas con B, Sílabas con C, Sílabas con G, Sílabas con R, Sílabas con H
-- A picture vocabulary page for every book (78 key words in all)
+- 16 books (cover + 6 story pages each): Las Vocales, Sílabas con M, Sílabas con P, Sílabas con S, Sílabas con L, Sílabas con T, Sílabas con N, Sílabas con D, Sílabas con B, Sílabas con C, Sílabas con G, Sílabas con R, Sílabas con H, Sílabas con F, Sílabas con J, Sílabas con V
+- A picture vocabulary page for every book (96 key words in all)
 - Cut-out flashcards for memory games and word hunts
 - A trace-and-write page with talk-together questions for every book
 - A one-page parent guide, a five-day classroom plan and a reading certificate
 
-**Free sample & audio:** start reading free with native-sounding Spanish audio at https://YOUR-NEW-SITE/temas/silabas/, so teachers and families who are still learning Spanish can hear each page.
+**Free sample & audio:** start reading free with native-sounding Spanish audio at https://spanish-books.vercel.app/temas/silabas/, so teachers and families who are still learning Spanish can hear each page.
 
 **Words taught include:** avión, elefante, iguana, oso, uvas, vocales, mano, mesa, miel, mono, muñeca, mamá, pato, pelota, piña, pollo, puma, papá.
 
@@ -37,24 +37,24 @@ Made by Beibei Amigos Language Preschool, a trilingual Montessori-inspired presc
 
 ---
 
-## Spanish Readers for Preschool: Stories (Cuentos) · 8 Printable Books
+## Spanish Readers for Preschool: Stories (Cuentos) · 12 Printable Books
 
 - **Price:** $9
 - **Cover:** `site/marketing/tpt/pack-cuentos.jpg`
 - **File:** `site/marketing/pdfs/pack-cuentos.pdf`
 
-8 simple Spanish readers about stories for ages 2–6, ready to print. Each book has one short sentence and one real photo per page, so new readers can focus on the words.
+12 simple Spanish readers about stories for ages 2–6, ready to print. Each book has one short sentence and one real photo per page, so new readers can focus on the words.
 
 **Inside:**
-- 8 books (cover + 6 story pages each): La tortuga y el conejo, Buenas noches, osito, La sopa de la abuela, El pajarito aprende a volar, Un día de lluvia, El perro y su pelota, La semilla de Ana, El gatito tiene hambre
-- A picture vocabulary page for every book (48 key words in all)
+- 12 books (cover + 6 story pages each): Vamos a la playa, ¿Dónde está mi zapato?, El cumpleaños de Tomás, El globo rojo, La tortuga y el conejo, Buenas noches, osito, La sopa de la abuela, El pajarito aprende a volar, Un día de lluvia, El perro y su pelota, La semilla de Ana, El gatito tiene hambre
+- A picture vocabulary page for every book (72 key words in all)
 - Cut-out flashcards for memory games and word hunts
 - A trace-and-write page with talk-together questions for every book
 - A one-page parent guide, a five-day classroom plan and a reading certificate
 
-**Free sample & audio:** start reading free with native-sounding Spanish audio at https://YOUR-NEW-SITE/temas/cuentos/, so teachers and families who are still learning Spanish can hear each page.
+**Free sample & audio:** start reading free with native-sounding Spanish audio at https://spanish-books.vercel.app/temas/cuentos/, so teachers and families who are still learning Spanish can hear each page.
 
-**Words taught include:** conejo, tortuga, rápido, despacio, árbol, primero, noche, pijama, dientes, cuento, osito, papá, abuela, sopa, zanahorias, pan, familia, mesa.
+**Words taught include:** playa, cubeta, pala, arena, castillo, ola, zapato, debajo, cama, caja, detrás, puerta, cumpleaños, cinco, amigos, fiesta, pastel, velas.
 
 Made by Beibei Amigos Language Preschool, a trilingual Montessori-inspired preschool in Phoenix, Arizona. US Letter, landscape.
 
@@ -77,7 +77,7 @@ Made by Beibei Amigos Language Preschool, a trilingual Montessori-inspired presc
 - A trace-and-write page with talk-together questions for every book
 - A one-page parent guide, a five-day classroom plan and a reading certificate
 
-**Free sample & audio:** start reading free with native-sounding Spanish audio at https://YOUR-NEW-SITE/temas/animales/, so teachers and families who are still learning Spanish can hear each page.
+**Free sample & audio:** start reading free with native-sounding Spanish audio at https://spanish-books.vercel.app/temas/animales/, so teachers and families who are still learning Spanish can hear each page.
 
 **Words taught include:** oso, grande, café, fuerte, camina, bosque, gato, pequeño, suave, bigotes, juega, duerme, perro, amigo, corre, cola, ladra, parque.
 
@@ -102,7 +102,7 @@ Made by Beibei Amigos Language Preschool, a trilingual Montessori-inspired presc
 - A trace-and-write page with talk-together questions for every book
 - A one-page parent guide, a five-day classroom plan and a reading certificate
 
-**Free sample & audio:** start reading free with native-sounding Spanish audio at https://YOUR-NEW-SITE/temas/mariposas/, so teachers and families who are still learning Spanish can hear each page.
+**Free sample & audio:** start reading free with native-sounding Spanish audio at https://spanish-books.vercel.app/temas/mariposas/, so teachers and families who are still learning Spanish can hear each page.
 
 **Words taught include:** mariposa, vuela, alas, colorida, néctar, jardín, abeja, miel, rayas, zumba, flores, colmena, catarina, roja, puntos, pequeña, camina, hormiga.
 
@@ -127,7 +127,7 @@ Made by Beibei Amigos Language Preschool, a trilingual Montessori-inspired presc
 - A trace-and-write page with talk-together questions for every book
 - A one-page parent guide, a five-day classroom plan and a reading certificate
 
-**Free sample & audio:** start reading free with native-sounding Spanish audio at https://YOUR-NEW-SITE/temas/oceano/, so teachers and families who are still learning Spanish can hear each page.
+**Free sample & audio:** start reading free with native-sounding Spanish audio at https://spanish-books.vercel.app/temas/oceano/, so teachers and families who are still learning Spanish can hear each page.
 
 **Words taught include:** pulpo, ocho, brazos, color, nada, mar, tortuga, despacio, caparazón, algas, grande, playa, delfín, salta, amigable, rápido, sonidos, juntos.
 
@@ -152,7 +152,7 @@ Made by Beibei Amigos Language Preschool, a trilingual Montessori-inspired presc
 - A trace-and-write page with talk-together questions for every book
 - A one-page parent guide, a five-day classroom plan and a reading certificate
 
-**Free sample & audio:** start reading free with native-sounding Spanish audio at https://YOUR-NEW-SITE/temas/plantas/, so teachers and families who are still learning Spanish can hear each page.
+**Free sample & audio:** start reading free with native-sounding Spanish audio at https://spanish-books.vercel.app/temas/plantas/, so teachers and families who are still learning Spanish can hear each page.
 
 **Words taught include:** rosa, roja, huele, pétalos, espinas, crece, girasol, amarillo, alto, sol, semillas, campo, árbol, grande, hojas, raíces, sombra, pájaros.
 
@@ -177,7 +177,7 @@ Made by Beibei Amigos Language Preschool, a trilingual Montessori-inspired presc
 - A trace-and-write page with talk-together questions for every book
 - A one-page parent guide, a five-day classroom plan and a reading certificate
 
-**Free sample & audio:** start reading free with native-sounding Spanish audio at https://YOUR-NEW-SITE/temas/comida/, so teachers and families who are still learning Spanish can hear each page.
+**Free sample & audio:** start reading free with native-sounding Spanish audio at https://spanish-books.vercel.app/temas/comida/, so teachers and families who are still learning Spanish can hear each page.
 
 **Words taught include:** manzana, plátano, pera, zanahoria, brócoli, tomate, desayuno, huevos, pan, leche, fruta, jugo, almuerzo, sándwich, sopa, ensalada, arroz, pollo.
 
@@ -202,7 +202,7 @@ Made by Beibei Amigos Language Preschool, a trilingual Montessori-inspired presc
 - A trace-and-write page with talk-together questions for every book
 - A one-page parent guide, a five-day classroom plan and a reading certificate
 
-**Free sample & audio:** start reading free with native-sounding Spanish audio at https://YOUR-NEW-SITE/temas/nutricion/, so teachers and families who are still learning Spanish can hear each page.
+**Free sample & audio:** start reading free with native-sounding Spanish audio at https://spanish-books.vercel.app/temas/nutricion/, so teachers and families who are still learning Spanish can hear each page.
 
 **Words taught include:** manzana, roja, dulce, saludable, árboles, como, plátano, amarillo, largo, rico, cáscara, me gusta, zanahoria, naranja, crujiente, nutritiva, tierra, conejos.
 
@@ -227,7 +227,7 @@ Made by Beibei Amigos Language Preschool, a trilingual Montessori-inspired presc
 - A trace-and-write page with talk-together questions for every book
 - A one-page parent guide, a five-day classroom plan and a reading certificate
 
-**Free sample & audio:** start reading free with native-sounding Spanish audio at https://YOUR-NEW-SITE/temas/agua/, so teachers and families who are still learning Spanish can hear each page.
+**Free sample & audio:** start reading free with native-sounding Spanish audio at https://spanish-books.vercel.app/temas/agua/, so teachers and families who are still learning Spanish can hear each page.
 
 **Words taught include:** gota, pequeña, líquida, brilla, cae, lluvia, río, fluye, largo, fresco, peces, mar, lago, tranquilo, grande, azul, patos, pescar.
 
@@ -252,7 +252,7 @@ Made by Beibei Amigos Language Preschool, a trilingual Montessori-inspired presc
 - A trace-and-write page with talk-together questions for every book
 - A one-page parent guide, a five-day classroom plan and a reading certificate
 
-**Free sample & audio:** start reading free with native-sounding Spanish audio at https://YOUR-NEW-SITE/temas/colores/, so teachers and families who are still learning Spanish can hear each page.
+**Free sample & audio:** start reading free with native-sounding Spanish audio at https://spanish-books.vercel.app/temas/colores/, so teachers and families who are still learning Spanish can hear each page.
 
 **Words taught include:** rojo, manzana, corazón, fuego, flores, camión, azul, cielo, océano, pájaro, pelota, amarillo, sol, limón, estrella, pollito, girasol, verde.
 
@@ -277,7 +277,7 @@ Made by Beibei Amigos Language Preschool, a trilingual Montessori-inspired presc
 - A trace-and-write page with talk-together questions for every book
 - A one-page parent guide, a five-day classroom plan and a reading certificate
 
-**Free sample & audio:** start reading free with native-sounding Spanish audio at https://YOUR-NEW-SITE/temas/familia/, so teachers and families who are still learning Spanish can hear each page.
+**Free sample & audio:** start reading free with native-sounding Spanish audio at https://spanish-books.vercel.app/temas/familia/, so teachers and families who are still learning Spanish can hear each page.
 
 **Words taught include:** mamá, amorosa, cuida, cocina, lee, abrazo, papá, fuerte, juega, trabaja, protege, reír, hermana, comparte, ayuda, divertida, amiga, hermano.
 
@@ -302,7 +302,7 @@ Made by Beibei Amigos Language Preschool, a trilingual Montessori-inspired presc
 - A trace-and-write page with talk-together questions for every book
 - A one-page parent guide, a five-day classroom plan and a reading certificate
 
-**Free sample & audio:** start reading free with native-sounding Spanish audio at https://YOUR-NEW-SITE/temas/amigos/, so teachers and families who are still learning Spanish can hear each page.
+**Free sample & audio:** start reading free with native-sounding Spanish audio at https://spanish-books.vercel.app/temas/amigos/, so teachers and families who are still learning Spanish can hear each page.
 
 **Words taught include:** amigo, especial, amable, divertido, escucha, feliz, jugamos, pelota, parque, bloques, escondidas, compartir, juguetes, merienda, felices, importante, ayudar, cargar.
 
@@ -327,7 +327,7 @@ Made by Beibei Amigos Language Preschool, a trilingual Montessori-inspired presc
 - A trace-and-write page with talk-together questions for every book
 - A one-page parent guide, a five-day classroom plan and a reading certificate
 
-**Free sample & audio:** start reading free with native-sounding Spanish audio at https://YOUR-NEW-SITE/temas/naturaleza/, so teachers and families who are still learning Spanish can hear each page.
+**Free sample & audio:** start reading free with native-sounding Spanish audio at https://spanish-books.vercel.app/temas/naturaleza/, so teachers and families who are still learning Spanish can hear each page.
 
 **Words taught include:** sol, brilla, amarillo, calor, temprano, cielo, luna, redonda, noche, blanca, estrellas, brillan, muchas, fugaz, formas, cuento, montaña, alta.
 
@@ -352,7 +352,7 @@ Made by Beibei Amigos Language Preschool, a trilingual Montessori-inspired presc
 - A trace-and-write page with talk-together questions for every book
 - A one-page parent guide, a five-day classroom plan and a reading certificate
 
-**Free sample & audio:** start reading free with native-sounding Spanish audio at https://YOUR-NEW-SITE/temas/cuerpo/, so teachers and families who are still learning Spanish can hear each page.
+**Free sample & audio:** start reading free with native-sounding Spanish audio at https://spanish-books.vercel.app/temas/cuerpo/, so teachers and families who are still learning Spanish can hear each page.
 
 **Words taught include:** manos, dedos, tocar, aplaudir, pintar, abrazar, pies, caminar, correr, saltar, bailar, zapatos, ojos, ver, mirar, colores, estrellas, parpadear.
 
@@ -377,7 +377,7 @@ Made by Beibei Amigos Language Preschool, a trilingual Montessori-inspired presc
 - A trace-and-write page with talk-together questions for every book
 - A one-page parent guide, a five-day classroom plan and a reading certificate
 
-**Free sample & audio:** start reading free with native-sounding Spanish audio at https://YOUR-NEW-SITE/temas/numeros/, so teachers and families who are still learning Spanish can hear each page.
+**Free sample & audio:** start reading free with native-sounding Spanish audio at https://spanish-books.vercel.app/temas/numeros/, so teachers and families who are still learning Spanish can hear each page.
 
 **Words taught include:** uno, manzana, estrella, mariposa, sol, número, dos, manos, pájaros, ojos, pies, caminar, tres, globos, colores, gatitos, flores, crecen.
 
@@ -402,7 +402,7 @@ Made by Beibei Amigos Language Preschool, a trilingual Montessori-inspired presc
 - A trace-and-write page with talk-together questions for every book
 - A one-page parent guide, a five-day classroom plan and a reading certificate
 
-**Free sample & audio:** start reading free with native-sounding Spanish audio at https://YOUR-NEW-SITE/temas/musica/, so teachers and families who are still learning Spanish can hear each page.
+**Free sample & audio:** start reading free with native-sounding Spanish audio at https://spanish-books.vercel.app/temas/musica/, so teachers and families who are still learning Spanish can hear each page.
 
 **Words taught include:** guitarra, cuerdas, toco, suena, canto, madera, tambor, ruido, golpeo, ritmo, redondo, fuerte, cantar, canción, juntos, alegre, mañana, voz.
 
@@ -427,7 +427,7 @@ Made by Beibei Amigos Language Preschool, a trilingual Montessori-inspired presc
 - A trace-and-write page with talk-together questions for every book
 - A one-page parent guide, a five-day classroom plan and a reading certificate
 
-**Free sample & audio:** start reading free with native-sounding Spanish audio at https://YOUR-NEW-SITE/temas/mi-mundo/, so teachers and families who are still learning Spanish can hear each page.
+**Free sample & audio:** start reading free with native-sounding Spanish audio at https://spanish-books.vercel.app/temas/mi-mundo/, so teachers and families who are still learning Spanish can hear each page.
 
 **Words taught include:** casa, puerta, ventana, cuarto, cocina, bonita, escuela, maestra, aprendo, recreo, amigos, libros, parque, columpio, resbaladilla, pasto, corro, flores.
 
@@ -452,7 +452,7 @@ Made by Beibei Amigos Language Preschool, a trilingual Montessori-inspired presc
 - A trace-and-write page with talk-together questions for every book
 - A one-page parent guide, a five-day classroom plan and a reading certificate
 
-**Free sample & audio:** start reading free with native-sounding Spanish audio at https://YOUR-NEW-SITE/temas/transporte/, so teachers and families who are still learning Spanish can hear each page.
+**Free sample & audio:** start reading free with native-sounding Spanish audio at https://spanish-books.vercel.app/temas/transporte/, so teachers and families who are still learning Spanish can hear each page.
 
 **Words taught include:** carro, ruedas, rápido, manejar, luces, paseo, autobús, grande, asientos, escuela, parada, niños, avión, volar, alas, cielo, alto, nubes.
 
@@ -477,7 +477,7 @@ Made by Beibei Amigos Language Preschool, a trilingual Montessori-inspired presc
 - A trace-and-write page with talk-together questions for every book
 - A one-page parent guide, a five-day classroom plan and a reading certificate
 
-**Free sample & audio:** start reading free with native-sounding Spanish audio at https://YOUR-NEW-SITE/temas/estaciones/, so teachers and families who are still learning Spanish can hear each page.
+**Free sample & audio:** start reading free with native-sounding Spanish audio at https://spanish-books.vercel.app/temas/estaciones/, so teachers and families who are still learning Spanish can hear each page.
 
 **Words taught include:** primavera, flores, mariposas, pájaros, lluvia, verde, verano, sol, playa, nadar, helado, calor, otoño, hojas, viento, calabaza, suéter, fresco.
 
@@ -487,19 +487,19 @@ Made by Beibei Amigos Language Preschool, a trilingual Montessori-inspired presc
 
 ---
 
-## Spanish Readers for Preschool: Growing Bundle · 157 Printable Books
+## Spanish Readers for Preschool: Growing Bundle · 164 Printable Books
 
 - **Price:** $129
 - **Cover:** `site/marketing/tpt/library.jpg`
 - **File:** all the PDFs in `site/marketing/pdfs/`, zipped into one file
 
-Every printable pack in one bundle: 157 Spanish readers in 19 themes, from syllables (ma-me-mi-mo-mu) to short stories, with picture vocabulary, flashcards, tracing pages, parent guides and five-day plans. New packs are added to this growing bundle at no extra cost.
+Every printable pack in one bundle: 164 Spanish readers in 19 themes, from syllables (ma-me-mi-mo-mu) to short stories, with picture vocabulary, flashcards, tracing pages, parent guides and five-day plans. New packs are added to this growing bundle at no extra cost.
 
 **Themes:** Syllables, Stories, Animals, Butterflies & Bugs, Ocean Creatures, Plants & Flowers, Food, Healthy Eating, Water, Colors & Shapes, Family, Friends, Nature, My Body, Numbers & Letters, Music & Games, My World, Things That Go, Seasons & Weather.
 
-**Read & listen online:** 25 starter books are free with audio at https://YOUR-NEW-SITE/libros/?gratis=1 (all 157 books + printables are included in Club de Lectura: $9/mo or $79/yr).
+**Read & listen online:** 25 starter books are free with audio at https://spanish-books.vercel.app/libros/?gratis=1 (all 164 books + printables are included in Club de Lectura: $9/mo or $79/yr).
 
-For a whole school, an annual site licence is available for $249/year at https://YOUR-NEW-SITE/escuelas/.
+For a whole school, an annual site licence is available for $249/year at https://spanish-books.vercel.app/escuelas/.
 
 **Tags:** spanish readers bundle, spanish for preschool, spanish kindergarten, dual language, bilingual classroom, spanish flashcards, leveled readers spanish
 

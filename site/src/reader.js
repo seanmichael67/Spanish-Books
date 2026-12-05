@@ -332,6 +332,135 @@
     nextWord();
   });
 
+  /* ---- Interactive Syllable Builder Mini-Game ("Arma la palabra") ---- */
+  var sylGameBtn = reader.querySelector('[data-syl-game]');
+  var sylStage = reader.querySelector('[data-syl-stage]');
+  if (sylGameBtn && sylStage) {
+    var sylQueue = [];
+    var sylIdx = 0;
+    var sylChoices = [];
+    cards.forEach(function (c) {
+      var w = c.getAttribute('data-word') || '';
+      var imgEl = c.querySelector('img');
+      if (w.length >= 3) {
+        var pre = w.slice(0, 2);
+        if (sylChoices.indexOf(pre) < 0) sylChoices.push(pre);
+        sylQueue.push({ word: w, prefix: pre, rest: w.slice(2), img: imgEl ? imgEl.src : '', audio: c.getAttribute('data-word-audio') || '' });
+      }
+    });
+    function renderSylRound() {
+      if (sylIdx >= sylQueue.length) {
+        sylStage.innerHTML = '<p class="syl-done">🎉 ¡Excelente! Built all ' + sylQueue.length + ' words!</p>';
+        sylGameBtn.textContent = '🧩 Play again';
+        sylGameBtn.hidden = false;
+        track('syllable_game_finished');
+        return;
+      }
+      var item = sylQueue[sylIdx];
+      var tiles = sylChoices.slice().sort(function () { return Math.random() - 0.5; });
+      sylStage.innerHTML = (item.img ? '<img class="syl-pic" src="' + item.img + '" alt="">' : '') +
+        '<div class="syl-word"><span class="syl-blank" data-syl-blank>?</span><span>' + item.rest + '</span></div>' +
+        '<div class="syl-tiles">' + tiles.map(function (t) { return '<button type="button" class="btn small alt" data-syl-pick="' + t + '">' + t + '</button>'; }).join('') + '</div>';
+      sylStage.querySelectorAll('[data-syl-pick]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var pick = btn.getAttribute('data-syl-pick');
+          if (pick === item.prefix) {
+            sylStage.querySelector('[data-syl-blank]').textContent = item.prefix;
+            sylStage.querySelector('[data-syl-blank]').classList.add('ok');
+            say(item.audio, item.word);
+            sylIdx++;
+            setTimeout(renderSylRound, 800);
+          } else {
+            btn.classList.add('nope');
+          }
+        });
+      });
+    }
+    sylGameBtn.addEventListener('click', function () {
+      if (!sylQueue.length) return;
+      sylIdx = 0;
+      sylStage.hidden = false;
+      sylGameBtn.hidden = true;
+      renderSylRound();
+      track('syllable_game_start');
+    });
+  }
+
+  /* ---- Talk with Sofia AI Companion on Badge page ---- */
+  var sofiaBox = reader.querySelector('[data-sofia]');
+  if (sofiaBox) {
+    var sofiaLog = sofiaBox.querySelector('[data-sofia-log]');
+    var sofiaForm = sofiaBox.querySelector('[data-sofia-form]');
+    var sofiaInput = sofiaForm.querySelector('input[name="message"]');
+    var sofiaMic = sofiaBox.querySelector('[data-sofia-mic]');
+    var sofiaUpgrade = sofiaBox.querySelector('[data-sofia-upgrade]');
+    var sofiaTurn = 0;
+    var sofiaHistory = [];
+
+    function appendMsg(who, text) {
+      var p = document.createElement('p');
+      p.className = 's-msg ' + who;
+      p.textContent = text;
+      sofiaLog.appendChild(p);
+      sofiaLog.scrollTop = sofiaLog.scrollHeight;
+    }
+
+    function sendToSofia(msg) {
+      var clean = String(msg || '').trim();
+      if (!clean) return;
+      sofiaTurn += 1;
+      appendMsg('kid', clean);
+      sofiaHistory.push({ role: 'user', content: clean });
+      var tok = window.__beibeiAccess && window.__beibeiAccess.sofiaToken ? window.__beibeiAccess.sofiaToken() : '';
+      fetch('/api/sofia', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ slug: slug, message: clean, turn: sofiaTurn, history: sofiaHistory, t: tok }),
+      }).then(function (r) { return r.json(); }).then(function (data) {
+        if (data && data.reply) {
+          appendMsg('bot', data.reply);
+          sofiaHistory.push({ role: 'assistant', content: data.reply });
+          if (window.speechSynthesis && !data.gated) {
+            var u = new SpeechSynthesisUtterance(data.reply);
+            u.lang = 'es-MX';
+            u.rate = 0.88;
+            window.speechSynthesis.speak(u);
+          }
+        }
+        if (data && data.gated) {
+          sofiaUpgrade.hidden = false;
+          sofiaForm.hidden = true;
+        }
+      }).catch(function () {
+        appendMsg('bot', '¡Muy bien! Try saying another word from the book.');
+      });
+    }
+
+    sofiaForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var v = sofiaInput.value;
+      sofiaInput.value = '';
+      sendToSofia(v);
+    });
+    sofiaBox.querySelectorAll('[data-sofia-say]').forEach(function (chip) {
+      chip.addEventListener('click', function () { sendToSofia(chip.getAttribute('data-sofia-say')); });
+    });
+    var Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (Rec && sofiaMic) {
+      sofiaMic.hidden = false;
+      sofiaMic.addEventListener('click', function () {
+        var rec = new Rec();
+        rec.lang = 'es-MX';
+        rec.interimResults = false;
+        rec.onresult = function (ev) {
+          var said = ev.results && ev.results[0] && ev.results[0][0] ? ev.results[0][0].transcript : '';
+          if (said) sendToSofia(said);
+        };
+        rec.start();
+      });
+    }
+  }
+
   reader.addEventListener('click', function (e) {
     var w = e.target.closest('.txt .es .w');
     if (!w || w.hasAttribute('data-word') || w.closest('[data-word]')) return;
