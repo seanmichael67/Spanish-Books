@@ -1,0 +1,37 @@
+name: Verify Spanish Books
+
+# Runs the repository's own checks on every pull request and on main. They only read the
+# files in this repository: no WordPress, no publishing, no outside service.
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile Python tooling
+        run: python -m py_compile tools/*.py tests/*.py
+      - name: Verify book keyword metadata
+        run: python tests/verify_book_keyword_meta.py
+      - name: Verify the keyword transformer
+        run: python tests/verify_book_keyword_transformer.py
+      - name: Verify Sophia is hidden and sharing preserved
+        run: python tests/verify_no_sophia_book_promo.py
+      - name: Verify fail-closed sweep behavior
+        run: python tests/verify_book_sweep_fail_closed.py
+      - name: Verify transformers have nothing left to change
+        run: |
+          python tools/complete_book_metadata.py --check
+          python tools/hide_sophia_book_promo.py --check
+      - name: Verify JavaScript syntax
+        run: node --check server.js
