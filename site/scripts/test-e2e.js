@@ -70,7 +70,7 @@ const mock = http.createServer((req, res) => {
         const subId = 'sub_test_' + (Object.keys(subscriptions).length + 1);
         sessions[id].subscription = subId;
         subscriptions[subId] = { id: subId, status: 'active', customer: 'cus_test_1', interval,livemode:false,
-          latest_invoice:{ id:'in_'+id, customer:'cus_test_1',parent:{subscription_details:{subscription:subId}},billing_reason:'subscription_create',currency:'usd', amount_paid:sessions[id].amount_total, status:'paid' } };
+          latest_invoice:{ id:'in_'+id, created:sessions[id].created, customer:'cus_test_1',parent:{subscription_details:{subscription:subId}},billing_reason:'subscription_create',currency:'usd', amount_paid:sessions[id].amount_total, status:'paid' } };
       }
       return json(200, { id, url: p.get('success_url').replace('{CHECKOUT_SESSION_ID}', id) });
     }
@@ -78,7 +78,7 @@ const mock = http.createServer((req, res) => {
       const pi = url.pathname.split('/').pop();
       const amount = sessions[pi.slice(3)].amount_total;
       return json(200,{id:pi,customer:'cus_test_1',livemode:false,currency:'usd',amount_received:amount,status:'succeeded',
-        latest_charge:{id:'ch_'+pi,amount_captured:amount,currency:'usd',paid:true,disputed:false,payment_intent:pi,amount_refunded:refunded.has(pi) ? amount : 0}});
+        latest_charge:{id:'ch_'+pi,amount_captured:amount,currency:'usd',paid:true,disputed:false,payment_intent:pi,refunded:refunded.has(pi),amount_refunded:refunded.has(pi) ? amount : 0}});
     }
     if (url.pathname === '/v1/refunds') {
       const payment_intent = url.searchParams.get('payment_intent');

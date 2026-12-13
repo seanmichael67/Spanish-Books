@@ -23,6 +23,8 @@ create table libros_private.orders (
   refunded integer not null default 0 check (refunded >= 0),
   refund_ids jsonb not null default '[]'::jsonb check (jsonb_typeof(refund_ids)='array'),
   invoice text,
+  invoice_created bigint check (invoice_created >= purchased),
+  check ((invoice is null) = (invoice_created is null)),
   current_payment text,
   revision bigint not null default 1,
   updated_at timestamptz not null default now()
@@ -124,6 +126,16 @@ begin
     -- A canceled subscription cannot restart. A lower refund balance for
     -- the same payment needs explicit failed IDs, never a missing event.
     if o.state='canceled' and arg->>'state' <> 'canceled' then return to_jsonb(o); end if;
+    if o.invoice is not null then
+      if o.invoice = arg->>'invoice' then
+        if o.invoice_created is distinct from (arg->>'invoice_created')::bigint or
+           o.current_payment is distinct from (arg->>'current_payment') then
+          raise exception 'Invoice identity changed';
+        end if;
+      elsif arg->>'invoice' is null or coalesce((arg->>'invoice_created')::bigint,0) <= o.invoice_created then
+        raise exception 'Unconfirmed invoice order';
+      end if;
+    end if;
     if o.current_payment is not distinct from (arg->>'current_payment') and
        o.refunded > (arg->>'refunded')::integer and
        (coalesce(jsonb_array_length(arg->'reversed'),0) = 0 or not (o.refund_ids @> (arg->'reversed'))) then
@@ -131,7 +143,7 @@ begin
     end if;
     update orders set state=arg->>'state', refunded=(arg->>'refunded')::integer,
       refund_ids=arg->'refund_ids',
-      invoice=arg->>'invoice', current_payment=arg->>'current_payment',
+      invoice=arg->>'invoice', invoice_created=(arg->>'invoice_created')::bigint, current_payment=arg->>'current_payment',
       revision=revision+1,updated_at=now() where id=o.id returning * into o;
     if o.state in ('refunded','canceled') and d.status in ('pending','sending') then
       update deliveries set status='suppressed',lease=null,leased_until=null,updated_at=now() where order_id=o.id;
@@ -143,6 +155,19 @@ begin
        coalesce(o.current_payment,o.payment) is distinct from (arg->>'payment') or
        coalesce(arg->>'operation','') !~ '^[a-f0-9]{64}$' or
        coalesce((arg->>'amount')::integer,0) <= 0 then raise exception 'Stale refund request'; end if;
+    -- The order lock also serializes requests with DIFFERENT operation keys.
+    -- A new balance or another provider refund does not resolve a lost reply.
+    -- Each operator request covers the entire remaining payment. A new one
+    -- requires a confirmed failure or cancellation of every prior attempt.
+    if exists (
+      select 1 from history prev where prev.order_id=o.id and prev.action='refund_requested'
+        and prev.detail->>'payment'=arg->>'payment'
+        and not exists (
+          select 1 from history obs where obs.order_id=o.id and obs.action='refund_observed'
+            and obs.detail->>'operation'=prev.detail->>'operation'
+            and obs.detail->>'status' in ('failed','canceled')
+        )
+    ) then return '{"claimed":false}'::jsonb; end if;
     insert into history values(o.id,clock_timestamp(),'refund_requested',arg - 'id')
       on conflict do nothing;
     return jsonb_build_object('claimed',found);

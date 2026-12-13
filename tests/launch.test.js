@@ -71,6 +71,7 @@ beforeEach(() => {
           amount_captured: 900,
           paid: true,
           disputed: false,
+          refunded: false,
           amount_refunded: 0,
           payment_intent: 'pi_example',
         },
@@ -87,6 +88,7 @@ beforeEach(() => {
           refund_ids: [],
           current_payment: null,
           invoice: null,
+          invoice_created: null,
         };
         return Response.json(row);
       }

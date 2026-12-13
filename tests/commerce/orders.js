@@ -66,7 +66,8 @@ global.fetch = async (url, options) => {
       status: 'succeeded',
       metadata: { libros_refund: params.get('metadata[libros_refund]') },
     };
-    if (pi === 'pi_unknown') throw new Error('Unknown provider result');
+    if (pi === 'pi_unknown' || (pi === 'pi_deferred' && refundCalls.filter((r) => r.pi === pi).length === 1))
+      throw new Error('Unknown provider result');
     (refunds[pi] ||= []).push(receipt);
     intents[pi].latest_charge.refunded = true;
     intents[pi].latest_charge.amount_refunded += amount;
@@ -128,6 +129,7 @@ function fixture(name, product, email = 'Teacher@Example.com') {
       livemode: false,
       latest_invoice: {
         id: 'in_' + name,
+        created: 1700000000,
         customer: 'cus_' + name,
         parent: { subscription_details: { subscription: sub } },
         billing_reason: 'subscription_create',
@@ -287,6 +289,7 @@ test('refund and deletion before checkout suppress delivery, active sibling rema
   assert.deepEqual(await verify(membership), []);
   Object.assign(subscriptions.sub_stay.latest_invoice, {
     id: 'in_renewal',
+    created: 1702592000,
     billing_reason: 'subscription_cycle',
     subtotal: 900,
     total: 900,
@@ -467,7 +470,11 @@ test('pending and failed refunds keep access, a dispute holds it until won', asy
   const charge = refund('dispute');
   refunds.pi_dispute[0].status = 'pending';
   assert.deepEqual(await verify(token), ['pack-animales']);
+  refunds.pi_dispute[0].status = 'requires_action';
+  assert.deepEqual(await verify(token), ['pack-animales']);
   refunds.pi_dispute[0].status = 'failed';
+  charge.amount_refunded = 0;
+  charge.refunded = false;
   assert.deepEqual(await verify(token), ['pack-animales']);
   charge.disputed = true;
   disputes.pi_dispute = [{ payment_intent: 'pi_dispute', status: 'needs_response' }];
@@ -478,6 +485,33 @@ test('pending and failed refunds keep access, a dispute holds it until won', asy
   assert.deepEqual(await verify(token), ['pack-animales']);
   disputes.pi_dispute[0].status = 'lost';
   assert.deepEqual(await verify(token), []);
+});
+
+test('a failed or canceled request cannot account for money missing from the charge', async () => {
+  for (const status of ['failed', 'canceled']) {
+    const name = 'conflict_' + status;
+    const s = fixture(name, 'pack-animales', name + '@example.com');
+    const { token } = (await returnPage(s)).data;
+    const { payment_intent: payment } = s;
+    const charge = refund(name);
+    refunds[payment][0].status = status;
+    const before = messages.length;
+    assert.equal((await webhook(charge, 'charge.refunded')).status, 503);
+    assert.equal((await call('verify', { t: token })).status, 503);
+    assert.equal(await print(token, 'pack-animales'), 503);
+    assert.ok(!(await returnPage(s)).data.token);
+    assert.equal(messages.length, before);
+    // Once the charge also confirms a failure, an unsuccessful attempt
+    // cannot remove the purchase. A later successful refund still can.
+    charge.amount_refunded = 0;
+    charge.refunded = false;
+    assert.deepEqual(await verify(token), ['pack-animales']);
+    refunds[payment].push({ id: 're_final_' + name, amount: 900, payment_intent: payment, status: 'succeeded' });
+    charge.amount_refunded = 900;
+    charge.refunded = true;
+    assert.deepEqual(await verify(token), []);
+    assert.equal(await print(token, 'pack-animales'), 403);
+  }
 });
 
 test('an incomplete list of partial refunds cannot hide a fully refunded charge', async () => {
@@ -492,7 +526,14 @@ test('an incomplete list of partial refunds cannot hide a fully refunded charge'
   assert.equal((await webhook(charge, 'charge.refunded')).status, 503);
   assert.equal(await print(token, 'pack-animales'), 503);
   assert.ok(!(await returnPage(s)).data.token);
+  // A failed attempt for the missing balance also cannot explain the charge.
+  refunds.pi_parts.push({ id: 're_failedpart', amount: 600, payment_intent: 'pi_parts', status: 'failed' });
+  assert.equal((await webhook(charge, 'charge.refunded')).status, 503);
+  assert.equal(await print(token, 'pack-animales'), 503);
   refunds.pi_parts.push({ id: 're_lastpart', amount: 600, payment_intent: 'pi_parts', status: 'succeeded' });
+  refunds.pi_parts.push({ id: 're_over', amount: 1, payment_intent: 'pi_parts', status: 'pending' });
+  assert.equal((await webhook(charge, 'charge.refunded')).status, 503);
+  refunds.pi_parts.pop();
   assert.equal((await webhook(charge, 'charge.refunded')).status, 200);
   assert.deepEqual(await verify(token), []);
   const [row] = await rpc('lookup', { payment: 'pi_parts' });
@@ -616,6 +657,7 @@ test('an old invoice refund leaves the next paid renewal intact', async () => {
   intents.pi_nextbill.customer = s.customer;
   Object.assign(subscriptions.sub_prior.latest_invoice, {
     id: 'in_nextbill',
+    created: 1702592000,
     billing_reason: 'subscription_cycle',
     subtotal: 900,
     total: 900,
@@ -635,6 +677,7 @@ test('a zero-dollar or mismatched cycle cannot erase a refund or revive access',
   const cycle = {
     ...sub.latest_invoice,
     id: 'in_newcycle',
+    created: 1702592000,
     billing_reason: 'subscription_cycle',
     subtotal: 900,
     total: 900,
@@ -664,6 +707,61 @@ test('a zero-dollar or mismatched cycle cannot erase a refund or revive access',
   await webhook(cycle, 'invoice.paid');
   assert.deepEqual(await verify(membership), ['club']);
   assert.equal((await rpc('lookup', { subscription: sub.id }))[0].current_payment, 'pi_newcycle');
+});
+
+test('a stale full-price cycle cannot replace a later refunded invoice', async () => {
+  const s = fixture('sequence', 'club', 'cycles@example.com');
+  const sub = subscriptions.sub_sequence;
+  const { token } = (await returnPage(s)).data;
+  function next(name, month) {
+    fixture(name, 'pack-animales');
+    intents['pi_' + name].customer = s.customer;
+    return {
+      ...sub.latest_invoice,
+      id: 'in_' + name,
+      created: s.created + month * 2592000,
+      billing_reason: 'subscription_cycle',
+      subtotal: 900,
+      total: 900,
+    };
+  }
+  const first = next('cycle1', 1);
+  const second = next('cycle2', 2);
+  const third = next('cycle3', 3);
+  sub.latest_invoice = first;
+  assert.equal((await webhook(first, 'invoice.paid')).status, 200);
+  sub.latest_invoice = second;
+  assert.equal((await webhook(second, 'invoice.paid')).status, 200);
+  await webhook(refund('cycle2'), 'charge.refunded');
+  assert.deepEqual(await verify(token), []);
+  const [prior] = await rpc('lookup', { subscription: sub.id });
+  // A stale writer that bypasses the application check must also fail at
+  // the database boundary, even with the correct current revision.
+  const sync = {
+    id: prior.id,
+    revision: prior.revision,
+    state: 'active',
+    current_payment: 'pi_cycle1',
+    refunded: 0,
+    refund_ids: [],
+  };
+  await assert.rejects(rpc('sync', { ...sync, invoice: first.id, invoice_created: first.created }));
+  await assert.rejects(rpc('sync', { ...sync, invoice: second.id, invoice_created: second.created }));
+  // Even a freshly queried subscription snapshot can lag behind the callback.
+  for (const stale of [first, { ...first, created: second.created }, { ...second, created: first.created }]) {
+    sub.latest_invoice = stale;
+    assert.equal((await webhook(first, 'invoice.paid')).status, 503);
+    assert.equal(await print(token, 'pack-animales'), 503);
+    assert.ok(!(await returnPage(s)).data.token);
+    const [saved] = await rpc('lookup', { subscription: sub.id });
+    assert.equal(saved.state, 'refunded');
+    assert.equal(saved.invoice, second.id);
+    assert.equal(saved.invoice_created, second.created);
+    assert.deepEqual(saved.refund_ids, ['re_cycle2']);
+  }
+  sub.latest_invoice = third;
+  assert.deepEqual(await verify(token), ['club']);
+  assert.equal((await rpc('lookup', { subscription: sub.id }))[0].invoice, third.id);
 });
 
 test('one unverifiable payment cannot strand a separately verified pack on a new device', async () => {
@@ -750,6 +848,8 @@ test('a paid amount must match the offer, customer, capture and subscription inv
     { parent: { subscription_details: { subscription: 'sub_other' } } },
     { billing_reason: 'manual' },
     { amount_paid: 0 },
+    { created: null },
+    { created: sub.created - 1 },
   ]) {
     subscriptions.sub_mismatch.latest_invoice = { ...initial, ...change };
     assert.ok(!(await returnPage(sub)).data.token);
@@ -760,6 +860,7 @@ test('a paid amount must match the offer, customer, capture and subscription inv
     [intents.pi_mismatch, 'customer', 'cus_wrong'],
     [charge, 'currency', 'eur'],
     [charge, 'amount_captured', 1],
+    [charge, 'refunded', undefined],
   ]) {
     const good = record[key];
     record[key] = bad;
@@ -858,6 +959,48 @@ test('a lost or uncertain refund result is recoverable without reposting even af
       } else assert.deepEqual(await verify(token), []);
       assert.equal(refundCalls.length, before + 1);
     }
+  } finally {
+    delete process.env.LIBROS_TEST_REFUNDS;
+  }
+});
+
+test('an unrelated refund cannot unlock an unresolved request on the same payment', async () => {
+  const now = Math.floor(Date.now() / 1000);
+  process.env.LIBROS_TEST_REFUNDS = 'true';
+  try {
+    const s = fixture('deferred', 'pack-animales', 'deferred@example.com');
+    const { token } = (await returnPage(s)).data;
+    const [id] = readToken(token).ids;
+    intents.pi_deferred.latest_charge.created = now - 3600;
+    const submit = async () => {
+      const preview = await support({ action: 'preview', id, requested: now });
+      return support({ action: 'refund', id, requested: now, reference: preview.reference, confirm: 'test-only' });
+    };
+    const calls = () => refundCalls.filter((r) => r.pi === 'pi_deferred');
+    await assert.rejects(submit(), /Unknown provider result/);
+    assert.equal(calls().length, 1);
+    // A provider-side partial refund changes the balance and the idempotency
+    // key. It tells us nothing about the first operator's missing receipt.
+    refund('deferred', 300);
+    assert.equal((await support({ action: 'status', id })).refundAttempts[0].status, 'check_provider');
+    await assert.rejects(submit(), /previous attempt/);
+    assert.equal(calls().length, 1);
+    // Match the original operation before allowing another claim.
+    const operation = calls()[0].key.slice('libros-refund-'.length);
+    refunds.pi_deferred.push({
+      id: 're_deferred_failed',
+      payment_intent: 'pi_deferred',
+      amount: 900,
+      status: 'failed',
+      metadata: { libros_refund: operation },
+    });
+    assert.equal((await support({ action: 'status', id })).refundAttempts[0].status, 'failed');
+    assert.equal((await submit()).order, 'refunded');
+    assert.deepEqual(
+      calls().map((r) => r.amount),
+      [900, 600],
+    );
+    assert.deepEqual(await verify(token), []);
   } finally {
     delete process.env.LIBROS_TEST_REFUNDS;
   }

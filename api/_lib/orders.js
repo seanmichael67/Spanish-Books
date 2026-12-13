@@ -127,6 +127,7 @@ function refundSummary(rows, payment, amount, prior = []) {
   const refund_ids = [];
   const failed = [];
   let refunded = 0;
+  let pending = 0;
   for (const row of rows) {
     if (
       !validId(row.id, 're') ||
@@ -147,13 +148,14 @@ function refundSummary(rows, payment, amount, prior = []) {
       refunded += row.amount;
       refund_ids.push(row.id);
     } else if (row.status === 'failed') failed.push(row.id);
+    else if (row.status === 'pending' || row.status === 'requires_action') pending += row.amount;
   }
-  if (refunded > amount || prior.some((id) => !refund_ids.includes(id) && !failed.includes(id))) {
+  // In-flight amounts can appear on the charge before a refund succeeds.
+  // A failed or canceled attempt cannot explain any part of that balance.
+  const reported = refunded + pending;
+  if (reported > amount || prior.some((id) => !refund_ids.includes(id) && !failed.includes(id))) {
     throw new Error('Unconfirmed refunds');
   }
-  // Overlapping provider pages may repeat the same ID. Count it only once
-  // when checking whether the returned rows can explain the charge total.
-  const reported = [...byId.values()].reduce((sum, row) => sum + row.amount, 0);
   return { refunded, reported, refund_ids: refund_ids.sort(), failed: failed.sort() };
 }
 
@@ -175,6 +177,7 @@ async function paymentState(order, payment, amount) {
     charge.amount_captured !== amount ||
     !cents(charge.amount_refunded) ||
     charge.amount_refunded > amount ||
+    typeof charge.refunded !== 'boolean' ||
     typeof charge.disputed !== 'boolean'
   )
     throw new Error('Payment mismatch');
@@ -222,6 +225,7 @@ async function snapshot(order) {
   const inactive = !['active', 'trialing'].includes(sub.status) || sub.pause_collection;
   const last = {
     invoice: order.invoice,
+    invoice_created: order.invoice_created,
     current_payment: order.current_payment,
     refunded: order.refunded,
     refund_ids: order.refund_ids,
@@ -230,6 +234,8 @@ async function snapshot(order) {
   if (!bill || bill.status !== 'paid') return { ...last, state: canceled ? 'canceled' : 'inactive' };
   if (
     !validId(bill.id, 'in') ||
+    !Number.isSafeInteger(bill.created) ||
+    bill.created < order.purchased ||
     !cents(bill.amount_paid) ||
     bill.currency !== 'usd' ||
     bill.customer !== order.customer ||
@@ -238,6 +244,15 @@ async function snapshot(order) {
     (bill.billing_reason === 'subscription_create' && bill.amount_paid !== order.total)
   )
     throw new Error('Mismatched subscription invoice');
+  // A provider read can lag a notification. An old paid renewal must never
+  // replace the invoice against which a refund was already verified.
+  if (
+    order.invoice &&
+    (order.invoice === bill.id ? bill.created !== order.invoice_created : bill.created <= order.invoice_created)
+  ) {
+    if (canceled) return { ...last, state: 'canceled' };
+    throw new Error('Unconfirmed invoice order');
+  }
   // "paid" can mean a zero balance, including a credit or write-off. Only the
   // first Checkout invoice may use the authorized offer discount. This pilot
   // supports one full-price payment per renewal. A different schedule needs
@@ -253,7 +268,14 @@ async function snapshot(order) {
   ) {
     return { ...last, state: canceled ? 'canceled' : order.state === 'refunded' ? 'refunded' : 'inactive' };
   }
-  const result = { invoice: bill.id, current_payment: null, refunded: 0, refund_ids: [], state: 'active' };
+  const result = {
+    invoice: bill.id,
+    invoice_created: bill.created,
+    current_payment: null,
+    refunded: 0,
+    refund_ids: [],
+    state: 'active',
+  };
   if (bill.amount_paid) {
     const paid = (await list('/v1/invoice_payments', { invoice: bill.id })).filter((p) => p.status === 'paid');
     // This checkout sells one item with one payment. Split or offline payments need reconciliation.
@@ -275,7 +297,7 @@ async function snapshot(order) {
 
 async function reconcile(order) {
   for (let attempt = 0; attempt < 3; attempt++) {
-    const next = { invoice: null, current_payment: null, ...(await snapshot(order)) };
+    const next = { invoice: null, invoice_created: null, current_payment: null, ...(await snapshot(order)) };
     if (Object.entries(next).every(([key, value]) => JSON.stringify(order[key]) === JSON.stringify(value))) {
       // A refund notification may have committed while the provider read was in flight.
       const [current] = await rpc('lookup', { id: order.id });
