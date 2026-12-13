@@ -1,5 +1,46 @@
 {
  "_readme": "Corrections applied on top of the original book text by site/scripts/import-books.js. Page numbers start at 0 (0 = cover). A corrected page loses its old recording (the audio would no longer match the words), so the reader uses the device's Spanish voice until new audio is recorded. Run `node site/scripts/import-books.js` after editing.",
+ "el-oso": {
+  "pages": {
+   "0": {
+    "es": "El Oso",
+    "en": "The Bear",
+    "audio": "page-00-bilingual.mp3",
+    "image": "page-00-wild.webp"
+   },
+   "1": {
+    "es": "El oso es grande.",
+    "en": "The bear is big.",
+    "image": "page-01-wild.webp"
+   },
+   "2": {
+    "es": "El oso es café.",
+    "en": "The bear is brown.",
+    "image": "page-02-wild.webp"
+   },
+   "3": {
+    "es": "El oso es fuerte.",
+    "en": "The bear is strong.",
+    "image": "page-03-fws.webp"
+   },
+   "4": {
+    "es": "El oso camina.",
+    "en": "The bear walks.",
+    "image": "page-04-wild.webp"
+   },
+   "5": {
+    "es": "El oso está en el bosque.",
+    "en": "The bear is in the forest.",
+    "image": "page-05-wild.webp"
+   },
+   "6": {
+    "es": "¡El oso!",
+    "en": "The bear!",
+    "image": "page-06-wild.webp"
+   }
+  },
+  "thumbnail": "thumb-wild.webp"
+ },
  "frutas-y-verduras": {
   "pages": {
    "1": {
@@ -30,6 +71,11 @@
  },
  "el-perro": {
   "pages": {
+   "0": {
+    "es": "El Perro",
+    "en": "The Dog",
+    "audio": "page-00-bilingual.mp3"
+   },
    "1": {
     "es": "El perro es mi amigo.",
     "en": "The dog is my friend."
@@ -38,6 +84,11 @@
  },
  "el-conejo": {
   "pages": {
+   "0": {
+    "es": "El Conejo",
+    "en": "The Rabbit",
+    "audio": "page-00-bilingual.mp3"
+   },
    "3": {
     "es": "El conejo come zanahorias.",
     "en": "The rabbit eats carrots."
@@ -171,6 +222,64 @@
    "caliente": {
     "es": "caluroso",
     "en": "hot"
+   }
+  }
+ },
+ "el-gato": {
+  "pages": {
+   "0": {
+    "es": "El Gato",
+    "en": "The Cat",
+    "audio": "page-00-bilingual.mp3"
+   }
+  }
+ },
+ "el-caballo": {
+  "pages": {
+   "0": {
+    "es": "El Caballo",
+    "en": "The Horse",
+    "audio": "page-00-bilingual.mp3"
+   }
+  }
+ },
+ "la-vaca": {
+  "pages": {
+   "0": {
+    "es": "La Vaca",
+    "en": "The Cow",
+    "audio": "page-00-bilingual.mp3"
+   }
+  }
+ },
+ "el-pato": {
+  "pages": {
+   "0": {
+    "es": "El Pato",
+    "en": "The Duck",
+    "audio": "page-00-bilingual.mp3"
+   },
+   "4": {
+    "es": "El pato come pasto.",
+    "en": "The duck eats grass.",
+    "image": "page-04-grass.webp",
+    "audio": "page-04-fix.mp3"
+   }
+  },
+  "vocab": {
+   "pan": {
+    "es": "pasto",
+    "en": "grass",
+    "emoji": "🌱"
+   }
+  }
+ },
+ "la-oveja": {
+  "pages": {
+   "0": {
+    "es": "La Oveja",
+    "en": "The Sheep",
+    "audio": "page-00-bilingual.mp3"
    }
   }
  }

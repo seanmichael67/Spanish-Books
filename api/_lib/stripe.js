@@ -6,12 +6,16 @@ const BASE = () => process.env.STRIPE_API_BASE || 'https://api.stripe.com';
 
 const configured = () => Boolean(process.env.STRIPE_SECRET_KEY);
 
-async function stripe(method, path, params) {
+async function stripe(method, path, params, idempotencyKey) {
   const qs = params ? new URLSearchParams(params).toString() : '';
   const url = BASE() + path + (method === 'GET' && qs ? `?${qs}` : '');
   const res = await fetch(url, {
     method,
+    redirect: 'error',
+    signal: AbortSignal.timeout(8000),
     headers: {
+      ...(idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : {}),
+      'Stripe-Version': '2025-03-31.basil',
       Authorization: `Bearer ${process.env.STRIPE_SECRET_KEY}`,
       'Content-Type': 'application/x-www-form-urlencoded',
     },
@@ -26,13 +30,4 @@ async function stripe(method, path, params) {
   return data;
 }
 
-/** Is this membership still running? (Stripe statuses "active" and "trialing" count.) */
-async function membershipActive(subscriptionId) {
-  if (!/^sub_[A-Za-z0-9_]+$/.test(subscriptionId || '')) return false;
-  try {
-    const s = await stripe('GET', `/v1/subscriptions/${subscriptionId}`);
-    return s.status === 'active' || s.status === 'trialing';
-  } catch (err) { return false; }
-}
-
-module.exports = { stripe, configured, membershipActive };
+module.exports = { stripe, configured };

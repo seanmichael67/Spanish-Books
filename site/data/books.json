@@ -6489,6 +6489,7 @@
  {
   "slug": "el-oso",
   "folder": "week-01-el-oso",
+  "thumbnail": "thumb-wild.webp",
   "order": 1,
   "theme": "animales",
   "emoji": "🐻",
@@ -6500,9 +6501,9 @@
    {
     "es": "El Oso",
     "en": "The Bear",
-    "image": "page-00.webp",
-    "audio": "page-00.mp3",
-    "ratio": 1,
+    "image": "page-00-wild.webp",
+    "audio": "page-00-bilingual.mp3",
+    "ratio": 1.25,
     "timing": [
      [
       106,
@@ -6517,9 +6518,9 @@
    {
     "es": "El oso es grande.",
     "en": "The bear is big.",
-    "image": "page-01.webp",
+    "image": "page-01-wild.webp",
     "audio": "page-01.mp3",
-    "ratio": 1,
+    "ratio": 1.5,
     "timing": [
      [
       106,
@@ -6542,9 +6543,9 @@
    {
     "es": "El oso es café.",
     "en": "The bear is brown.",
-    "image": "page-02.webp",
+    "image": "page-02-wild.webp",
     "audio": "page-02.mp3",
-    "ratio": 1,
+    "ratio": 0.67,
     "timing": [
      [
       106,
@@ -6567,9 +6568,9 @@
    {
     "es": "El oso es fuerte.",
     "en": "The bear is strong.",
-    "image": "page-03.webp",
+    "image": "page-03-fws.webp",
     "audio": "page-03.mp3",
-    "ratio": 1,
+    "ratio": 1.52,
     "timing": [
      [
       106,
@@ -6592,9 +6593,9 @@
    {
     "es": "El oso camina.",
     "en": "The bear walks.",
-    "image": "page-04.webp",
+    "image": "page-04-wild.webp",
     "audio": "page-04.mp3",
-    "ratio": 1,
+    "ratio": 1.5,
     "timing": [
      [
       106,
@@ -6613,9 +6614,9 @@
    {
     "es": "El oso está en el bosque.",
     "en": "The bear is in the forest.",
-    "image": "page-05.webp",
+    "image": "page-05-wild.webp",
     "audio": "page-05.mp3",
-    "ratio": 1,
+    "ratio": 1.33,
     "timing": [
      [
       106,
@@ -6646,9 +6647,9 @@
    {
     "es": "¡El oso!",
     "en": "The bear!",
-    "image": "page-06.webp",
+    "image": "page-06-wild.webp",
     "audio": "page-06.mp3",
-    "ratio": 1,
+    "ratio": 1.49,
     "timing": [
      [
       106,
@@ -6720,7 +6721,7 @@
     "es": "El Gato",
     "en": "The Cat",
     "image": "page-00.webp",
-    "audio": "page-00.mp3",
+    "audio": "page-00-bilingual.mp3",
     "ratio": 1.59,
     "timing": [
      [
@@ -6927,7 +6928,7 @@
     "es": "El Perro",
     "en": "The Dog",
     "image": "page-00.webp",
-    "audio": "page-00.mp3",
+    "audio": "page-00-bilingual.mp3",
     "ratio": 1.34,
     "timing": [
      [
@@ -7146,7 +7147,7 @@
     "es": "El Conejo",
     "en": "The Rabbit",
     "image": "page-00.webp",
-    "audio": "page-00.mp3",
+    "audio": "page-00-bilingual.mp3",
     "ratio": 1.61,
     "timing": [
      [
@@ -7369,7 +7370,7 @@
     "es": "El Caballo",
     "en": "The Horse",
     "image": "page-00.webp",
-    "audio": "page-00.mp3",
+    "audio": "page-00-bilingual.mp3",
     "ratio": 1.3,
     "timing": [
      [
@@ -7592,7 +7593,7 @@
     "es": "La Vaca",
     "en": "The Cow",
     "image": "page-00.webp",
-    "audio": "page-00.mp3",
+    "audio": "page-00-bilingual.mp3",
     "ratio": 1.5,
     "timing": [
      [
@@ -7815,7 +7816,7 @@
     "es": "El Pato",
     "en": "The Duck",
     "image": "page-00.webp",
-    "audio": "page-00.mp3",
+    "audio": "page-00-bilingual.mp3",
     "ratio": 1.91,
     "timing": [
      [
@@ -7900,11 +7901,11 @@
     ]
    },
    {
-    "es": "El pato come pan.",
-    "en": "The duck eats bread.",
-    "image": "page-04.webp",
-    "audio": "page-04.mp3",
-    "ratio": 1.52,
+    "es": "El pato come pasto.",
+    "en": "The duck eats grass.",
+    "image": "page-04-grass.webp",
+    "audio": "page-04-fix.mp3",
+    "ratio": 1.39,
     "timing": [
      [
       106,
@@ -7916,11 +7917,11 @@
      ],
      [
       717,
-      995
+      1003
      ],
      [
-      1008,
-      1383
+      1017,
+      1503
      ]
     ]
    },
@@ -8001,10 +8002,10 @@
     "audio": "word-cuac.mp3"
    },
    {
-    "es": "pan",
-    "en": "bread",
-    "emoji": "🍞",
-    "audio": "word-pan.mp3"
+    "es": "pasto",
+    "en": "grass",
+    "emoji": "🌱",
+    "audio": "word-pasto.mp3"
    },
    {
     "es": "lago",
@@ -8034,7 +8035,7 @@
     "es": "La Oveja",
     "en": "The Sheep",
     "image": "page-00.webp",
-    "audio": "page-00.mp3",
+    "audio": "page-00-bilingual.mp3",
     "ratio": 1.57,
     "timing": [
      [

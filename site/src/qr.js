@@ -162,4 +162,4 @@
   }
 
   root.makeQrSvg = makeQrSvg;
-})(window);
+})(typeof window === 'undefined' ? module.exports : window);

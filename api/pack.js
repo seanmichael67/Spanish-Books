@@ -4,7 +4,7 @@
  * Only works with a valid access token for that product.
  */
 const { getProduct, getBook, owns, hasSubscription, SCHOOL_ID } = require('./_lib/catalog');
-const { membershipActive } = require('./_lib/stripe');
+const { resolveToken } = require('./_lib/orders');
 const { renderPrintable } = require('./_lib/print');
 const { readToken } = require('./_lib/util');
 
@@ -18,16 +18,20 @@ function deny(res, status, message) {
 }
 
 module.exports = async (req, res) => {
+  res.setHeader('Referrer-Policy', 'no-referrer');
   const q = req.query || {};
   const product = getProduct(String(q.product || ''));
   if (!product || product.kind !== 'pack') return deny(res, 404, 'We could not find that pack.');
 
-  const access = readToken(String(q.t || ''));
-  if (!access) return deny(res, 403, 'This pack needs a purchase to open.');
-  if (!owns(access.products, product.id)) {
-    // Not bought permanently. A recurring member (Club Monthly, Club Annual, or School) may open while active.
-    if (!hasSubscription(access.products)) return deny(res, 403, 'This pack needs a purchase to open.');
-    if (!(await membershipActive(access.subscription))) return deny(res, 402, 'Your membership has ended. Join again to open this pack.');
+  let access;
+  try {
+    access = await resolveToken(q.t);
+  } catch {
+    return deny(res, 503, 'Unable to verify purchases. Please try again.');
+  }
+  if (!access || !(owns(access.products, product.id) || hasSubscription(access.products))) {
+    if (readToken(q.t)?.subscription) return deny(res, 402, 'This membership is not active.');
+    return deny(res, 403, 'This pack needs a purchase to open.');
   }
 
   let books = product.books.map(getBook);
@@ -40,12 +44,16 @@ module.exports = async (req, res) => {
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
   res.setHeader('Cache-Control', 'private, no-store');
   res.setHeader('X-Robots-Tag', 'noindex');
-  res.end(renderPrintable({
-    title: books.length === 1 ? `${books[0].title} · printable book` : product.name,
-    books,
-    note: access.products.includes(SCHOOL_ID)
-      ? `School licence for ${access.email || 'one school'}: all classrooms at one school. Paper: US Letter, landscape.`
-      : access.email ? `For personal and classroom use by ${access.email}. Paper: US Letter, landscape.` : '',
-    backUrl: '/mis-compras/',
-  }));
+  res.end(
+    renderPrintable({
+      title: books.length === 1 ? `${books[0].title} · printable book` : product.name,
+      books,
+      note: access.products.includes(SCHOOL_ID)
+        ? `School licence for ${access.email || 'one school'}: all classrooms at one school. Paper: US Letter, landscape.`
+        : access.email
+          ? `For personal and classroom use by ${access.email}. Paper: US Letter, landscape.`
+          : '',
+      backUrl: '/mis-compras/',
+    }),
+  );
 };

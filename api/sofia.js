@@ -3,9 +3,9 @@
  * Book-aware "Talk with Sofia" AI Spanish companion.
  * Allows 2 free demo turns per book, then requires Club + Sofia AI (or School Licence).
  */
-const { getBook, hasSofiaAccess, CLUB_SOFIA_ID } = require('./_lib/catalog');
-const { configured: stripeConfigured, membershipActive } = require('./_lib/stripe');
-const { send, body, readToken } = require('./_lib/util');
+const { getBook, hasSofiaAccess, CLUB_SOFIA_ID, sofiaEnabled } = require('./_lib/catalog');
+const { resolveToken } = require('./_lib/orders');
+const { send, body } = require('./_lib/util');
 
 function fallbackCoachReply(book, message, turn) {
   const words = book.vocab.map((v) => v.es);
@@ -80,6 +80,7 @@ Rules:
 
 module.exports = async (req, res) => {
   if (req.method !== 'POST') return send(res, 405, { error: 'Use POST' });
+  if (!sofiaEnabled) return send(res, 403, { error: 'Coaching is not available.' });
   const data = body(req);
   const book = getBook(String(data.slug || ''));
   if (!book) return send(res, 404, { error: 'Unknown book' });
@@ -88,11 +89,10 @@ module.exports = async (req, res) => {
   const message = String(data.message || '').trim().slice(0, 240);
 
   if (turn > 2) {
-    const access = readToken(String(data.t || ''));
-    let allowed = Boolean(access && hasSofiaAccess(access.products));
-    if (allowed && stripeConfigured()) {
-      allowed = await membershipActive(access.subscription);
-    }
+    let access;
+    try { access = await resolveToken(data.t); }
+    catch { return send(res,503,{error:'Membership verification unavailable.'}); }
+    const allowed = access && hasSofiaAccess(access.products);
     if (!allowed) {
       return send(res, 200, {
         ok: true,

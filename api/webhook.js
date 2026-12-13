@@ -3,8 +3,10 @@
  * Verifies Stripe-Signature HMAC-SHA256 and syncs entitlements to Supabase.
  */
 const crypto = require('crypto');
-const { configured: sbConfigured, sb, upsertFamily } = require('./_lib/supabase');
+const { setTimeout: wait } = require('node:timers/promises');
+const { enabled, app, rpc } = require('./_lib/orders');
 const { send, rawBody } = require('./_lib/util');
+const { settle, events, syncEvent } = require('./_lib/fulfillment');
 
 function readStreamRaw(req) {
   return new Promise((resolve) => {
@@ -30,7 +32,7 @@ function verifyStripeSignature(payload, header, secret) {
   if (!Number.isFinite(age) || age > 300) return false;
   const expected = crypto.createHmac('sha256', secret).update(`${parts.t}.${payload}`).digest('hex');
   return parts.v1.some((sig) => {
-    if (sig.length !== expected.length) return false;
+    if (!/^[a-f0-9]{64}$/i.test(sig)) return false;
     return crypto.timingSafeEqual(Buffer.from(sig, 'hex'), Buffer.from(expected, 'hex'));
   });
 }
@@ -48,44 +50,41 @@ const handler = async (req, res) => {
   }
 
   let event;
-  try { event = JSON.parse(payload); } catch (e) { return send(res, 400, { error: 'Invalid JSON' }); }
-
-  const obj = (event.data && event.data.object) || {};
-  if (sbConfigured()) {
-    try {
-      if (event.type === 'checkout.session.completed') {
-        const email = (obj.customer_details && obj.customer_details.email) || obj.customer_email || '';
-        const productId = obj.metadata && obj.metadata.product;
-        if (email && productId) {
-          const family = await upsertFamily(email, obj.customer || null);
-          await sb('POST', 'bl_entitlements?on_conflict=family_id,product_id', {
-            family_id: family.id,
-            product_id: productId,
-            stripe_subscription_id: obj.subscription || null,
-            status: 'active',
-            updated_at: new Date().toISOString(),
-          }, { Prefer: 'resolution=merge-duplicates,return=minimal' });
-        }
-      } else if (event.type === 'customer.subscription.updated' || event.type === 'customer.subscription.deleted') {
-        if (obj.id) {
-          await sb('PATCH', `bl_entitlements?stripe_subscription_id=eq.${encodeURIComponent(obj.id)}`, {
-            status: obj.status || (event.type === 'customer.subscription.deleted' ? 'canceled' : 'active'),
-            current_period_end: obj.current_period_end ? new Date(obj.current_period_end * 1000).toISOString() : null,
-            updated_at: new Date().toISOString(),
-          });
-        }
-      } else if (event.type === 'invoice.payment_failed' && obj.subscription) {
-        await sb('PATCH', `bl_entitlements?stripe_subscription_id=eq.${encodeURIComponent(obj.subscription)}`, {
-          status: 'past_due',
-          updated_at: new Date().toISOString(),
-        });
-      }
-    } catch (err) {
-      console.error('webhook sync error:', err.message);
-      return send(res, 500, { error: 'Database sync error' });
-    }
+  try {
+    event = JSON.parse(payload);
+  } catch (e) {
+    return send(res, 400, { error: 'Invalid JSON' });
   }
 
+  const obj = event?.data?.object || {};
+  if (!event?.type) return send(res, 400, { error: 'Missing event type' });
+  if (!events.includes(event.type) || (event.type.startsWith('checkout.') && obj.metadata?.app !== app)) {
+    return send(res, 200, { received: true, handled: false });
+  }
+  if (!enabled() || event.livemode !== false || obj.livemode === true)
+    return send(res, 503, { error: 'Orders unavailable' });
+  try {
+    if (event.type.startsWith('checkout.')) {
+      if (obj.payment_status === 'unpaid') return send(res, 200, { received: true, handled: false });
+      const { order, emailed } = await settle(obj);
+      if (!order) throw new Error('Unverified order');
+      // Give a concurrent sender a short chance to finish. A crashed return
+      // page must not consume the only retryable webhook for an unsent order.
+      if (order.state === 'active' && !emailed) {
+        let delivery = await rpc('delivery', { id: order.id });
+        for (const delay of [30, 100, 300]) {
+          if (delivery.status !== 'sending') break;
+          await wait(delay);
+          delivery = await rpc('delivery', { id: order.id });
+        }
+        if (!['accepted', 'suppressed', 'review'].includes(delivery.status)) throw new Error('Pending');
+      }
+    } else {
+      await syncEvent(event.type, obj);
+    }
+  } catch {
+    return send(res, 503, { error: 'Order reconciliation pending' });
+  }
   return send(res, 200, { received: true, handled: event.type });
 };
 

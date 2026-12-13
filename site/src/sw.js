@@ -1,5 +1,5 @@
 /* Offline PWA Service Worker for Beibei Libros */
-const CACHE = 'beibei-libros-v1';
+const CACHE = 'beibei-libros-v3';
 const CORE = [
   '/assets/styles.css',
   '/assets/site.js',
@@ -18,7 +18,7 @@ self.addEventListener('install', (event) => {
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+    caches.keys().then((keys) => Promise.all(keys.filter((k) => k.startsWith('beibei-libros-') && k !== CACHE).map((k) => caches.delete(k))))
   );
   self.clients.claim();
 });
@@ -27,6 +27,7 @@ self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin || url.pathname.startsWith('/api/')) return;
+  if (['t', 'session', 'session_id', 'token'].some((key) => url.searchParams.has(key))) return;
 
   if (url.pathname.startsWith('/media/') || url.pathname.startsWith('/assets/')) {
     event.respondWith(

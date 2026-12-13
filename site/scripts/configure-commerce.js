@@ -82,6 +82,11 @@ function setVercelEnv(name, value) {
 }
 
 async function main() {
+  // This older helper provisions external services and deploys production.
+  // A test-only ledger must never be cut over by the pre-pilot provisioner.
+  if (require('../../api/_lib/orders').releaseReady !== true) {
+    throw new Error('Production provisioning is on hold. Follow the approved cutover plan.');
+  }
   console.log(`Configuring Beibei Libros commerce for ${SITE_URL}...`);
 
   // 1. Ensure Stripe Billing Portal default config is active
@@ -115,23 +120,21 @@ async function main() {
     console.log('  ✓ Stripe promo code BEIBEIFAMILY already exists');
   }
 
-  // 3. Register Stripe webhook endpoint for /api/webhook
+  // All subscriptions, refunds and disputes used by the order reconciler.
+  const { events } = require('../../api/_lib/fulfillment');
   const webhookUrl = `${SITE_URL}/api/webhook`;
-  const existingHooks = await stripeApi('GET', '/v1/webhook_endpoints', { limit: '20' });
+  const existingHooks = await stripeApi('GET', '/v1/webhook_endpoints', {limit:'100'});
+  if (existingHooks.has_more) throw new Error('Review all webhook pages before proceeding.');
   let whSecret = process.env.STRIPE_WEBHOOK_SECRET || '';
-  const match = (existingHooks.data || []).find((h) => h.url === webhookUrl && h.status === 'enabled');
+  const match = (existingHooks.data || []).find(h => h.url === webhookUrl && h.status === 'enabled');
   if (!match) {
     const hook = await stripeApi('POST', '/v1/webhook_endpoints', {
-      url: webhookUrl,
-      'enabled_events[0]': 'checkout.session.completed',
-      'enabled_events[1]': 'customer.subscription.updated',
-      'enabled_events[2]': 'customer.subscription.deleted',
-      'enabled_events[3]': 'invoice.payment_failed',
+      url:webhookUrl,
+      ...Object.fromEntries(events.map((e,i)=>['enabled_events[' + i + ']',e])),
     });
     whSecret = hook.secret || '';
-    console.log(`  ✓ Registered Stripe webhook at ${webhookUrl}`);
-  } else {
-    console.log(`  ✓ Stripe webhook already registered at ${webhookUrl}`);
+  } else if (!whSecret || !events.every(e=>match.enabled_events?.some(value=>value==='*' || value===e))) {
+    throw new Error('Existing webhook needs a reviewed signing secret and all order events.');
   }
 
   // 4. Ensure Resend Audience exists

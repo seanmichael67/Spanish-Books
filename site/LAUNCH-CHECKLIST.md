@@ -1,5 +1,7 @@
 # Launch checklist: what is still missing
 
+> Historical checklist. Use the [Beibei Libros master build plan](../docs/plans/beibei-libros-master-build-plan.md) for current priorities, counts and release gates. The steps below are not authorization to publish.
+
 Written after building the new site. Items are in the order I would do them.
 "You" means a job only a person can do; the rest can be done in code.
 
@@ -78,7 +80,7 @@ sheet, Teachers Pay Teachers covers and listings, PDFs of every pack, and four w
 
 - Purchases are remembered in the browser and by an emailed link, not by an account with a password.
 - A buyer could share their link. This is normal for low-priced printables; the buyer's email is printed on each pack.
-- Refunds are handled by hand in the Stripe dashboard. A refunded one-time buyer keeps their link.
+- The older reader accepted refunded links. The current [test order service](../docs/plans/libros-orders.md) checks each purchase. Live cutover remains on hold.
 - A club member's link is checked with Stripe each time a pack is opened, so it stops working when they cancel.
 - The Stripe and Resend connections were tested against stand-ins, not the real services.
   Do one real test purchase (see `site/README.md`) before announcing.

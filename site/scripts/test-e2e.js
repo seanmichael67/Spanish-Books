@@ -25,7 +25,10 @@ assert.strictEqual(BOOKS, 164, 'expected 164 books after waiting photos');
 const SITE_PORT = Number(process.env.TEST_PORT || 3210);
 const SITE = `http://localhost:${SITE_PORT}`;
 const SHOTS = process.env.SHOTS_DIR;
+const db = process.env.LIBROS_TEST_REST;
+assert.match(db || '', /^http:\/\/127\.0\.0\.1:\d+$/, 'Use the disposable database test wrapper');
 const sessions = {};
+const refunded = new Set();
 const subscriptions = {};
 const emails = [];
 const contacts = [];
@@ -36,6 +39,12 @@ const mock = http.createServer((req, res) => {
   req.on('end', () => {
     const url = new URL(req.url, 'http://localhost');
     const json = (code, data) => { res.writeHead(code, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(data)); };
+    if (url.pathname === '/rest/v1/rpc/bl_orders') {
+      if (req.headers.authorization !== 'Bearer ' + process.env.LIBROS_TEST_JWT) return json(401, {});
+      fetch(db + '/rpc/bl_orders', { method:'POST', headers:{ authorization:req.headers.authorization, 'Content-Type':'application/json' }, body:raw })
+        .then(async r => json(r.status, await r.json())).catch(() => json(503,{}));
+      return;
+    }
     if (req.headers.authorization !== 'Bearer sk_test_fake' && req.headers.authorization !== 'Bearer re_fake') return json(401, { error: { message: 'bad key' } });
     if (req.method === 'POST' && url.pathname === '/v1/checkout/sessions') {
       const p = new URLSearchParams(raw);
@@ -44,8 +53,13 @@ const mock = http.createServer((req, res) => {
         id,
         payment_status: 'paid',
         status: 'complete',
-        metadata: { product: p.get('metadata[product]') },
-        customer_details: { email: 'parent@example.com' },
+        created: Math.floor(Date.now()/1000), livemode:false, mode:p.get('mode'), currency:'usd',
+        amount_total: Number(p.get('line_items[0][price_data][unit_amount]')),
+        amount_subtotal: Number(p.get('line_items[0][price_data][unit_amount]')),
+        total_details: { amount_discount:0, amount_tax:0, amount_shipping:0 },
+        metadata: { product:p.get('metadata[product]'), app:p.get('metadata[app]'), unit_cents:p.get('metadata[unit_cents]') },
+        payment_intent:p.get('mode') === 'payment' ? 'pi_' + id : null, customer:'cus_test_1',
+        customer_details: { email: p.get('metadata[product]') === 'club-anual' ? 'member@example.com' : 'parent@example.com' },
         amount: p.get('line_items[0][price_data][unit_amount]'),
         cancel_url: p.get('cancel_url'),
         success_url: p.get('success_url'),
@@ -55,9 +69,25 @@ const mock = http.createServer((req, res) => {
         assert.ok(['month', 'year'].includes(interval), `unexpected interval: ${interval}`);
         const subId = 'sub_test_' + (Object.keys(subscriptions).length + 1);
         sessions[id].subscription = subId;
-        subscriptions[subId] = { id: subId, status: 'active', customer: 'cus_test_1', interval };
+        subscriptions[subId] = { id: subId, status: 'active', customer: 'cus_test_1', interval,livemode:false,
+          latest_invoice:{ id:'in_'+id, customer:'cus_test_1',parent:{subscription_details:{subscription:subId}},billing_reason:'subscription_create',currency:'usd', amount_paid:sessions[id].amount_total, status:'paid' } };
       }
       return json(200, { id, url: p.get('success_url').replace('{CHECKOUT_SESSION_ID}', id) });
+    }
+    if (url.pathname.startsWith('/v1/payment_intents/')) {
+      const pi = url.pathname.split('/').pop();
+      const amount = sessions[pi.slice(3)].amount_total;
+      return json(200,{id:pi,customer:'cus_test_1',livemode:false,currency:'usd',amount_received:amount,status:'succeeded',
+        latest_charge:{id:'ch_'+pi,amount_captured:amount,currency:'usd',paid:true,disputed:false,payment_intent:pi,amount_refunded:refunded.has(pi) ? amount : 0}});
+    }
+    if (url.pathname === '/v1/refunds') {
+      const payment_intent = url.searchParams.get('payment_intent');
+      return json(200,{has_more:false,data:[{id:'re_'+payment_intent,status:'succeeded',payment_intent,amount:sessions[payment_intent.slice(3)].amount_total}]});
+    }
+    if (url.pathname === '/v1/invoice_payments') {
+      const invoice = url.searchParams.get('invoice');
+      return json(200,{has_more:false,data:[{status:'paid',invoice,amount_paid:sessions[invoice.slice(3)].amount_total,
+        payment:{type:'payment_intent',payment_intent:'pi_'+invoice.slice(3)}}]});
     }
     if (req.method === 'GET' && url.pathname === '/v1/checkout/sessions') {
       const email = url.searchParams.get('customer_details[email]');
@@ -82,14 +112,14 @@ const mock = http.createServer((req, res) => {
 });
 
 async function main() {
-  await new Promise((r) => mock.listen(0, r));
-  const MOCK = `http://localhost:${mock.address().port}`;
+  await new Promise((r) => mock.listen(0, '127.0.0.1', r));
+  const MOCK = `http://127.0.0.1:${mock.address().port}`;
   const server = spawn('node', [path.join(__dirname, 'dev-server.js')], {
-    env: { ...process.env, PORT: String(SITE_PORT), STRIPE_SECRET_KEY: 'sk_test_fake', STRIPE_API_BASE: MOCK, STRIPE_WEBHOOK_SECRET: 'whsec_test_secret', CRON_SECRET: 'cron_test_secret', RESEND_API_KEY: 're_fake', RESEND_API_BASE: MOCK, RESEND_AUDIENCE_ID: 'aud_1', RESEND_FROM: 'Test <t@example.com>', ACCESS_TOKEN_SECRET: 'test-secret', SITE_URL: '', SUPABASE_URL: '', SUPABASE_SERVICE_ROLE_KEY: '' },
+    env: { PATH:process.env.PATH, HOME:process.env.HOME, PORT: String(SITE_PORT), STRIPE_SECRET_KEY: 'sk_test_fake', STRIPE_API_BASE: MOCK, STRIPE_WEBHOOK_SECRET: 'whsec_test_secret', CRON_SECRET: 'cron_test_secret', RESEND_API_KEY: 're_fake', RESEND_API_BASE: MOCK, RESEND_AUDIENCE_ID: 'aud_1', RESEND_FROM: 'Test <t@example.com>', ACCESS_TOKEN_SECRET: 'test-secret', SITE_URL: SITE, LIBROS_TEST_SUPABASE_URL: MOCK, LIBROS_TEST_SUPABASE_SERVICE_ROLE_KEY: process.env.LIBROS_TEST_JWT, LIBROS_COMMERCE:'test', LIBROS_CHECKOUT:'test', LIBROS_TEST_PROMOS:'true' },
     stdio: 'inherit',
   });
   await new Promise((r) => setTimeout(r, 700));
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({args:['--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost, EXCLUDE 127.0.0.1']});
   const errors = [];
   const shot = async (page, name, full = false) => { if (SHOTS) await page.screenshot({ path: path.join(SHOTS, name + '.png'), fullPage: full }); };
   let passed = 0;
@@ -98,6 +128,7 @@ async function main() {
   try {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 860 } });
     const page = await ctx.newPage();
+    await ctx.route(/^https?:\/\//, route => new URL(route.request().url()).origin === SITE ? route.continue() : route.abort());
     page.on('pageerror', (e) => errors.push(e.message));
     page.on('response', (r) => { if (r.status() >= 400 && r.url().startsWith(SITE) && !r.url().includes('/api/')) errors.push(`${r.status()} ${r.url()}`); });
 
@@ -195,14 +226,18 @@ async function main() {
       assert.ok(await page.locator('[data-next]').isDisabled());
       await shot(page, 'badge');
 
-      // Talk with Sofia on Badge page: 2 free turns work, turn 3 prompts Club + Sofia AI upgrade.
-      await page.click('[data-sofia-say="oso"]');
-      await page.waitForSelector('.s-msg.bot >> nth=1');
-      await page.click('[data-sofia-say="grande"]');
-      await page.waitForSelector('.s-msg.bot >> nth=2');
-      await page.fill('[data-sofia-form] input', 'fuerte');
-      await page.click('[data-sofia-form] button[type="submit"]');
-      await page.waitForSelector('[data-sofia-upgrade]:not([hidden])');
+      if (!catalog.sofiaEnabled) {
+        assert.equal(await page.locator('[data-sofia], [data-sofia-mic]').count(), 0);
+      } else {
+        // Talk with Sofia on Badge page: 2 free turns work, turn 3 prompts Club + Sofia AI upgrade.
+        await page.click('[data-sofia-say="oso"]');
+        await page.waitForSelector('.s-msg.bot >> nth=1');
+        await page.click('[data-sofia-say="grande"]');
+        await page.waitForSelector('.s-msg.bot >> nth=2');
+        await page.fill('[data-sofia-form] input', 'fuerte');
+        await page.click('[data-sofia-form] button[type="submit"]');
+        await page.waitForSelector('[data-sofia-upgrade]:not([hidden])');
+      }
     });
 
     await step('finished books get a star and appear in reading passport', async () => {
@@ -212,6 +247,8 @@ async function main() {
       await page.goto(SITE + '/progreso/');
       assert.strictEqual(await page.textContent('[data-stat-books]'), '1');
       assert.strictEqual(await page.textContent('[data-stat-words]'), '6');
+      assert.match(await page.textContent('[data-cert-stats]'), /1 Spanish read-along/);
+      assert.doesNotMatch(await page.textContent('[data-passport]'), /Words Practiced|Yo puedo leer/i);
       assert.strictEqual(await page.textContent('[data-stat-streak]'), '1');
       await page.fill('[data-child-name]', 'Sofía');
       assert.strictEqual(await page.textContent('[data-cert-name]'), 'Sofía');
@@ -235,6 +272,12 @@ async function main() {
       await page.click('[data-syl-game]');
       assert.ok(await page.locator('[data-syl-stage]').isVisible());
       await page.click('[data-syl-pick="ma"]');
+      await page.goto(SITE + '/libros/silabas-vocales/');
+      for (let i = 0; i < 7; i++) await page.click('[data-next]');
+      await page.click('[data-syl-game]');
+      assert.deepEqual((await page.locator('[data-syl-pick]').allTextContents()).sort(), ['a', 'e', 'i', 'o', 'u']);
+      await page.click('[data-syl-pick="a"]');
+      assert.equal(await page.textContent('.syl-word'), 'avión');
 
       // Newly illustrated books (silabas-f & cuento-el-globo-rojo) load with real images.
       await page.goto(SITE + '/libros/silabas-f/');
@@ -281,8 +324,33 @@ async function main() {
 
     await step('free sample printable has two books, a guide, a plan and a certificate', async () => {
       await page.goto(SITE + '/muestra/');
-      assert.strictEqual(await page.locator('.sheet').count(), 2 * 10 + 3);
+      assert.strictEqual(await page.locator('.sheet').count(), 2 * 10 + 4);
       assert.strictEqual(await page.locator('.sheet .plan tr').count(), 5);
+      assert.equal(await page.locator('.lesson').count(), 1);
+      await page.goto(SITE + '/muestra/el-gato/');
+      assert.equal(await page.locator('.sheet').count(), 1);
+      assert.match(await page.textContent('.lesson'), /¿Cuál juega\?/);
+      assert.equal(await page.locator('.lesson img').count(), 2);
+      await page.goto(SITE + '/muestra/el-oso/');
+      assert.equal(await page.locator('.story img[src$="page-03-fws.webp"]').count(), 1);
+    });
+
+    await step('all Animales lesson links match signed-out reader access and vocabulary', async () => {
+      const visitors = await browser.newContext();
+      const reader = await visitors.newPage();
+      try {
+        for (const book of catalog.booksByTheme('animales')) {
+          await reader.goto(`${SITE}/libros/${book.slug}/`);
+          assert.equal(await reader.locator('meta[name="keywords"]').getAttribute('content'), book.vocab.map(w => w.es).join(', '));
+          assert.equal(await reader.locator('.vcard img').count(), 6, book.slug);
+          assert.equal(await reader.locator('[data-analytics]').count(), 0, book.slug);
+          if (!catalog.sofiaEnabled) assert.equal(await reader.locator('[data-sofia-log]').count(), 0, book.slug);
+          const free = ['el-oso', 'el-gato'].includes(book.slug);
+          for (let i = 0; i < (free ? 7 : 3); i++) await reader.click('[data-next]');
+          assert.equal(await reader.locator('[data-paywall]').isVisible(), !free, book.slug);
+          if (free) assert.equal(await reader.locator('.vcard:visible').count(), 6, book.slug);
+        }
+      } finally { await visitors.close(); }
     });
 
     await step('paid pack is locked without a purchase', async () => {
@@ -301,10 +369,15 @@ async function main() {
       assert.strictEqual(emails.length, 1);
       const href = await page.getAttribute('[data-owned] a.btn', 'href');
       assert.strictEqual((await page.goto(SITE + href)).status(), 200);
-      assert.strictEqual(await page.locator('.sheet').count(), 8 * 10 + 3);
+      assert.strictEqual(await page.locator('.sheet').count(), 8 * 11 + 2);
+      assert.equal(await page.locator('.lesson').count(), 8);
+      assert.equal(await page.locator('.lesson tr').count(), 40);
+      assert.equal(await page.locator('.lesson svg').count(), 8);
+      assert.equal(await page.locator('.cut .card img').count(), 48);
       assert.strictEqual((await page.goto(SITE + href.replace('pack-animales', 'pack-oceano'))).status(), 403);
       assert.strictEqual((await page.goto(SITE + href + '&book=el-gato')).status(), 200);
-      assert.strictEqual(await page.locator('.sheet').count(), 10);
+      assert.strictEqual(await page.locator('.sheet').count(), 11);
+      assert.equal(await page.locator('.lesson').count(), 1);
 
       // Digital unlock scope: animales locked book (el-perro) is unlocked, other theme (el-almuerzo) stays gated.
       await page.goto(SITE + '/libros/el-perro/');
@@ -320,7 +393,9 @@ async function main() {
         id: 'cs_test_promo',
         payment_status: 'no_payment_required',
         status: 'complete',
-        metadata: { product: 'pack-colores' },
+        created:1700000000, livemode:false, mode:'payment', currency:'usd', amount_subtotal:900, amount_total:0,
+        total_details:{amount_discount:900,amount_tax:0,amount_shipping:0},
+        metadata: { product:'pack-colores', app:'beibei-libros', unit_cents:'900', promo:'approved' },
         customer_details: { email: 'family@beibeiamigos.com' },
       };
       const promoCtx = await browser.newContext();
@@ -333,6 +408,7 @@ async function main() {
 
     await step('my purchases remembers the pack and can email a restore link', async () => {
       await page.goto(SITE + '/mis-compras/');
+      await page.waitForSelector('[data-verify-note]', {state:'attached'});
       assert.strictEqual(await page.locator('[data-owned] .box').count(), 1);
       await page.fill('#re-email', 'parent@example.com');
       await page.click('form[data-restore] button');
@@ -340,12 +416,63 @@ async function main() {
       const link = emails[emails.length - 1].html.match(/href="([^"]+)"/)[1];
       const fresh = await (await browser.newContext()).newPage();
       await fresh.goto(link);
+      await fresh.waitForSelector('[data-verify-note]', {state:'attached'});
       assert.strictEqual(await fresh.locator('[data-owned] .box').count(), 1);
       const beforeCount = emails.length;
       await page.fill('#re-email', 'stranger@example.com');
       await page.click('form[data-restore] button');
       await page.waitForTimeout(400);
       assert.strictEqual(emails.length, beforeCount);
+    });
+
+    await step('adult sign-in on a fresh device restores only the purchased pack, not child progress', async () => {
+      const second = await browser.newContext();
+      try {
+        const adult = await second.newPage();
+        await adult.goto(SITE + '/progreso/');
+        await adult.fill('#auth-email', 'parent@example.com');
+        await adult.click('form[data-auth-form] button');
+        await adult.waitForSelector('form[data-auth-form] .msg.ok');
+        const link = emails.at(-1).html.match(/href="([^"]+)"/)[1];
+        await adult.goto(link);
+        await adult.waitForSelector('[data-sync-status]:not([hidden])');
+        assert.equal(adult.url(), SITE + '/progreso/');
+        assert.equal(await adult.inputValue('[data-child-name]'), '');
+        assert.equal(await adult.textContent('[data-stat-books]'), '0');
+        await adult.goto(SITE + '/mis-compras/');
+        await adult.waitForSelector('[data-verify-note]', {state:'attached'});
+        assert.equal(await adult.locator('[data-owned] .box').count(), 1);
+        assert.match(await adult.getAttribute('[data-owned] a.btn', 'href'), /product=pack-animales/);
+        const cached = await adult.evaluate(async () => {
+          await navigator.serviceWorker.ready;
+          const all = await Promise.all((await caches.keys()).map(async (k) => (await caches.open(k)).keys()));
+          return all.flat().map((r) => new URL(r.url).search);
+        });
+        assert.ok(cached.length && cached.every((query) => !query), 'private URLs must not be saved for offline reading');
+        await adult.evaluate(()=>localStorage.setItem('beibei-libros-read','["el-gato"]'));
+        const sibling = await second.newPage();
+        await sibling.goto(SITE + '/mis-compras/');
+        await sibling.waitForSelector('[data-owned] a.btn');
+        await adult.click('[data-forget]');
+        for (const view of [adult,sibling]) {
+          await view.waitForSelector('[data-none]:not([hidden])');
+          assert.equal(await view.locator('[data-owned] .box').count(),0);
+          assert.deepEqual(await view.evaluate(()=>['access','session','read'].map(k=>localStorage.getItem('beibei-libros-'+k))),[null,null,'["el-gato"]']);
+        }
+      } finally { await second.close(); }
+    });
+
+    await step('a refund locks the saved browser link and the corresponding printable', async () => {
+      const old = emails.find(m => m.key?.startsWith('purchase-')).html.match(/href="([^"]+)"/)[1];
+      const t = new URL(old).searchParams.get('t');
+      refunded.add('pi_cs_test_0');
+      await page.goto(SITE + '/mis-compras/');
+      await page.waitForSelector('[data-verify-note]', {state:'attached'});
+      assert.equal(await page.locator('[data-owned] .box').count(),0);
+      assert.equal((await page.request.get(SITE+'/api/pack?product=pack-animales&t='+encodeURIComponent(t))).status(),403);
+      await page.goto(SITE+'/libros/el-perro/');
+      for (let i=0;i<3;i++) await page.click('[data-next]');
+      assert.ok(await page.locator('[data-paywall]').isVisible());
     });
 
     await step('lifetime biblioteca unlocks every pack', async () => {
@@ -391,6 +518,14 @@ async function main() {
       // Member reaches Stripe portal.
       await member.goto(SITE + '/mis-compras/');
       await member.click('[data-portal]');
+      await member.waitForSelector('[data-portal-msg].bad');
+      await member.click('[data-billing-login]');
+      await member.fill('#auth-email','member@example.com');
+      await member.click('form[data-auth-form] button');
+      await member.waitForSelector('form[data-auth-form] .msg.ok');
+      await member.goto(emails.at(-1).html.match(/href="([^"]+)"/)[1]);
+      await member.click('[data-signed-in] a');
+      await member.click('[data-portal]');
       await member.waitForURL(/portal=1/);
 
       // After cancelling, /api/pack returns 402, /api/verify returns expired, and reader re-gates.
@@ -435,7 +570,11 @@ async function main() {
       await page.waitForSelector('form[data-auth-form] .msg.ok');
       assert.strictEqual(emails.length, beforeAuthEmails + 1);
       const authLink = emails[emails.length - 1].html.match(/href="([^"]+)"/)[1];
+      const sync = page.waitForRequest((r) => r.url() === SITE + '/api/sync');
       await page.goto(authLink);
+      assert.deepStrictEqual(Object.keys((await sync).postDataJSON()), ['session']);
+      assert.equal(await page.locator('script[src*="googletagmanager"]').count(), 0);
+      assert.equal(await page.inputValue('[data-child-name]'), 'Sofía');
       await page.waitForSelector('[data-sync-status]:not([hidden])');
       assert.match(await page.textContent('[data-sync-status]'), /mama@example\.com/);
 
@@ -452,22 +591,27 @@ async function main() {
       assert.strictEqual((await fetch(SITE + '/api/cron-digest')).status, 401);
       assert.strictEqual((await fetch(SITE + '/api/cron-digest', { headers: { Authorization: 'Bearer cron_test_secret' } })).status, 200);
 
-      // Buying club-sofia unlocks turn 3+ with Sofia
-      const sofiaCtx = await browser.newContext();
-      const sp = await sofiaCtx.newPage();
-      await sp.goto(SITE + '/packs/');
-      await sp.click('#club-sofia [data-buy]');
-      await sp.waitForSelector('[data-status].ok');
-      await sp.goto(SITE + '/libros/el-oso/');
-      for (let i = 0; i < 8; i++) await sp.click('[data-next]');
-      await sp.click('[data-sofia-say="oso"]');
-      await sp.waitForSelector('.s-msg.bot >> nth=1');
-      await sp.click('[data-sofia-say="grande"]');
-      await sp.waitForSelector('.s-msg.bot >> nth=2');
-      await sp.click('[data-sofia-say="fuerte"]');
-      await sp.waitForSelector('.s-msg.bot >> nth=3');
-      assert.ok(await sp.locator('[data-sofia-upgrade]').isHidden());
-      await sofiaCtx.close();
+      if (!catalog.sofiaEnabled) {
+        await page.goto(SITE + '/packs/');
+        assert.equal(await page.locator('[data-buy="club-sofia"]').count(), 0);
+      } else {
+        // Buying club-sofia unlocks turn 3+ with Sofia
+        const sofiaCtx = await browser.newContext();
+        const sp = await sofiaCtx.newPage();
+        await sp.goto(SITE + '/packs/');
+        await sp.click('#club-sofia [data-buy]');
+        await sp.waitForSelector('[data-status].ok');
+        await sp.goto(SITE + '/libros/el-oso/');
+        for (let i = 0; i < 8; i++) await sp.click('[data-next]');
+        await sp.click('[data-sofia-say="oso"]');
+        await sp.waitForSelector('.s-msg.bot >> nth=1');
+        await sp.click('[data-sofia-say="grande"]');
+        await sp.waitForSelector('.s-msg.bot >> nth=2');
+        await sp.click('[data-sofia-say="fuerte"]');
+        await sp.waitForSelector('.s-msg.bot >> nth=3');
+        assert.ok(await sp.locator('[data-sofia-upgrade]').isHidden());
+        await sofiaCtx.close();
+      }
     });
 
     await step('phone layout has zero horizontal overflow', async () => {
@@ -484,6 +628,9 @@ async function main() {
       assert.strictEqual(await m.evaluate(() => document.documentElement.scrollWidth > window.innerWidth), false);
       await m.goto(SITE + '/');
       assert.strictEqual(await m.evaluate(() => document.documentElement.scrollWidth > window.innerWidth), false);
+      await m.goto(SITE + '/muestra/el-gato/');
+      assert.ok(await m.evaluate(() => document.documentElement.scrollWidth <= 390), 'lesson must fit without zoom');
+      assert.equal(await m.locator('.lesson tr:visible').count(), 5);
       await phone.close();
     });
 

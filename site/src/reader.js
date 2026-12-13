@@ -342,10 +342,10 @@
     cards.forEach(function (c) {
       var w = c.getAttribute('data-word') || '';
       var imgEl = c.querySelector('img');
-      if (w.length >= 3) {
-        var pre = w.slice(0, 2);
+      var pre = c.getAttribute('data-prefix');
+      if (pre && w.indexOf(pre) === 0 && w.length > pre.length) {
         if (sylChoices.indexOf(pre) < 0) sylChoices.push(pre);
-        sylQueue.push({ word: w, prefix: pre, rest: w.slice(2), img: imgEl ? imgEl.src : '', audio: c.getAttribute('data-word-audio') || '' });
+        sylQueue.push({ word: w, prefix: pre, rest: w.slice(pre.length), img: imgEl ? imgEl.src : '', audio: c.getAttribute('data-word-audio') || '' });
       }
     });
     function renderSylRound() {

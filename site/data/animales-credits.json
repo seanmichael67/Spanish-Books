@@ -1,0 +1,65 @@
+{
+  "el-oso": {
+    "page-00-wild.webp": {
+      "source": "https://commons.wikimedia.org/wiki/File:A_grizzly_bear_eats_berries_north_of_the_park_road%2C_near_mile_19%2C_on_August_23%2C_2019._%288bf62414-bbe9-47c2-ab9a-fa861689ea29%29.JPG",
+      "credit": "National Park Service, Denali",
+      "license": "Public domain (US)",
+      "originalSha256": "5da90631e0072b402260a974c94ffd470a20dd95f35f98489f0b306f9008a2f0",
+      "sha256": "5ce4ec698d8233d4960f9afaa5dbafe7708fbe2f6e2e9bbe802459a5eea38172"
+    },
+    "page-01-wild.webp": {
+      "source": "https://www.fws.gov/media/grizzly-bears",
+      "credit": "Grizzly Bears, Servheen, Chris",
+      "license": "Public domain (US)",
+      "originalSha256": "c592ccd0316ee18962deec3d818bbf867b5b25e69bd23d6065e08dfe85f04f9f",
+      "sha256": "c21130d1473234a7cff2e1816b3b4f94dedbec2629d1788fa8b11d02448ea64d"
+    },
+    "page-02-wild.webp": {
+      "source": "https://commons.wikimedia.org/wiki/File:Grizzly_bear_brown_bear.jpg",
+      "credit": "Steve Hillebrand, USFWS",
+      "license": "Public domain (US)",
+      "originalSha256": "67e008b357b338de290f4a3c2a64d4a2c14967b183d15fca7776697c9d67b773",
+      "sha256": "c77f15f8741f9fdb9ea868b60333fb948567e63820b2f7fa8d8f3cfa1505f442"
+    },
+    "page-03-fws.webp": {
+      "source": "https://www.fws.gov/media/brown-bear",
+      "credit": "Brown bear, Hillebrand, Steve/USFWS",
+      "license": "Public domain (US)",
+      "originalSha256": "6b6e63b0072f0a2190aaba322e384e8de222d4aea0ce438367ef82bfb34f0dc1",
+      "sha256": "8cd9af7b3229b4ebdffab2760846257444c4149d068f90d1c2c8a2e8665f7e13"
+    },
+    "page-04-wild.webp": {
+      "source": "https://commons.wikimedia.org/wiki/File:Grizzly_bear_cub_walking_brown_bear.jpg",
+      "credit": "Steve Hillebrand, USFWS",
+      "license": "Public domain (US)",
+      "originalSha256": "53e6c1800af8be44e3ef4fe7ba20186a3e8bc2a02d3569356f38fd2323eaba95",
+      "sha256": "28aa784685e809d52a1832af30026de528e9310955fd20ab26970d4aa0573cc8"
+    },
+    "page-05-wild.webp": {
+      "source": "https://commons.wikimedia.org/wiki/File:20230729-FS-JK-Tongass-Anan-BrownBearinForest-0018_%2853328478022%29.jpg",
+      "credit": "Jennifer Kardiak, USDA Forest Service",
+      "license": "Public domain (US)",
+      "originalSha256": "d344d0a6b805e1d772120c0af4aa96b00c541672be8afb44dd4392568ad049d3",
+      "sha256": "e4a13b2dbb8160d127c4af0b4a96fe080cfe508e35e8067a05b6d96f86e73325"
+    },
+    "page-06-wild.webp": {
+      "source": "https://www.fws.gov/media/brown-bear-creek",
+      "credit": "Brown bear in creek, USFWS",
+      "license": "Public domain (US)",
+      "originalSha256": "37479b4782f72982ccf386c7657543119ac8328ed24b1aa04298a3f5ab295b26",
+      "sha256": "0af3fb97b2f6d6bcec09cf6457c5cf06724f15fb61749d58783b9314a514e6db"
+    }
+  },
+  "el-pato": {
+    "page-04-grass.webp": {
+      "source": "https://commons.wikimedia.org/wiki/File:Yellow-billed_Duck_(Anas_undulata)_eating_grass_..._(31775296053).jpg",
+      "credit": "Bernard DUPONT",
+      "title": "Yellow-billed Duck (Anas undulata) eating grass ...",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+      "changes": "Resized to WebP · print shows detail",
+      "originalSha256": "726b3d1b0ba43e4fbb5be3ec1cbd36cb9716f044dc497aaf44b28b58df4861f1",
+      "sha256": "4d67b58f2a90bf42da8b17b69afa8e5500c14a52413613ef8be5a81284c8115f"
+    }
+  }
+}

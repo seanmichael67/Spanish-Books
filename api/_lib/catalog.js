@@ -12,6 +12,7 @@ const SCHOOL_ID = 'escuela';
 const CLUB_ID = 'club';
 const CLUB_ANNUAL_ID = 'club-anual';
 const CLUB_SOFIA_ID = 'club-sofia';
+const sofiaEnabled = process.env.ENABLE_SOFIA === 'true';
 
 const ALL_ACCESS_IDS = [LIBRARY_ID, SCHOOL_ID, CLUB_ID, CLUB_ANNUAL_ID, CLUB_SOFIA_ID];
 const RECURRING_IDS = [CLUB_ID, CLUB_ANNUAL_ID, CLUB_SOFIA_ID, SCHOOL_ID];
@@ -47,7 +48,7 @@ const school = {
   recurring: 'year',
   includesSofia: true,
   name: 'School Licence: all interactive & printable books for one school (1 year)',
-  description: `All ${books.length} interactive books, Sofia AI classroom companion, and ${packs.length} printable packs for every classroom, teacher, and enrolled family at one school site.`,
+  description: `All ${books.length} interactive books, ${sofiaEnabled ? 'Sofia AI classroom companion, ' : ''}and ${packs.length} printable packs for every classroom, teacher, and enrolled family at one school site.`,
   priceCents: config.schoolPriceCents,
   books: library.books,
 };
@@ -124,6 +125,7 @@ const hasSofiaAccess = (purchased) => purchased.includes(CLUB_SOFIA_ID) || purch
 const hasPackOrAll = (purchased, productId) => owns(purchased, productId) || hasSubscription(purchased);
 
 module.exports = {
+  sofiaEnabled,
   books,
   themes,
   config,

@@ -11,10 +11,25 @@
   if (notice) {
     var chosen = null;
     try { chosen = localStorage.getItem('beibei-libros-consent'); } catch (e) {}
+    function startAnalytics() {
+      if (location.search || location.hash || window.gtag) return;
+      var id = notice.getAttribute('data-analytics');
+      if (!id) return;
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function () { window.dataLayer.push(arguments); };
+      window.gtag('consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'granted' });
+      window.gtag('js', new Date());
+      window.gtag('config', id, { page_location: location.origin + location.pathname, page_referrer: '' });
+      var script = document.createElement('script');
+      script.async = true;
+      script.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(id);
+      document.head.appendChild(script);
+    }
+    if (chosen === 'yes') startAnalytics();
     if (!chosen) notice.hidden = false;
     var decide = function (yes) {
       try { localStorage.setItem('beibei-libros-consent', yes ? 'yes' : 'no'); } catch (e) {}
-      if (window.gtag) window.gtag('consent', 'update', { analytics_storage: yes ? 'granted' : 'denied' });
+      if (yes) startAnalytics();
       notice.hidden = true;
     };
     $('[data-consent-yes]', notice).addEventListener('click', function () { decide(true); });
@@ -41,31 +56,56 @@
 
   /* ---- Access tokens & membership verification ---- */
   var KEY = 'beibei-libros-access';
-  var VERIFY_KEY = 'beibei-libros-verified';
+  var confirmed = Object.create(null);
+  var verification = 0;
+  var billingLinks = Object.create(null);
+  try { sessionStorage.removeItem('beibei-libros-verified'); } catch (e) {}
   var SESSION_KEY = 'beibei-libros-session';
-  var RECURRING = ['club', 'club-anual', 'club-sofia', 'escuela'];
+  var BILLING_KEY = 'beibei-libros-billing';
+  function savedValue(key, tabOnly) {
+    try { return (tabOnly ? sessionStorage : localStorage).getItem(key) || ''; } catch (e) { return ''; }
+  }
+  function refreshForgetButton() {
+    var box = $('[data-forget-box]');
+    if (box) box.hidden = !tokens().length && !savedValue(SESSION_KEY) && !savedValue(BILLING_KEY, true);
+  }
+  function clearLinks() {
+    verification++;
+    confirmed = Object.create(null);
+    billingLinks = Object.create(null);
+    try {
+      localStorage.removeItem(KEY);
+      localStorage.removeItem(SESSION_KEY);
+      sessionStorage.removeItem(BILLING_KEY);
+    } catch (e) {}
+  }
+  var forget = $('[data-forget]');
+  if (forget) forget.addEventListener('click', function () {
+    clearLinks();
+    location.replace(location.pathname);
+  });
   var ALL_ACCESS = ['biblioteca', 'escuela', 'club', 'club-anual', 'club-sofia'];
 
-  function tokens() { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { return []; } }
+  function tokens() {
+    try {
+      var list = JSON.parse(savedValue(KEY) || '[]');
+      return Array.isArray(list) ? list.filter(function (t) { return typeof t === 'string'; }) : [];
+    } catch (e) { return []; }
+  }
   function saveTokens(list) { try { localStorage.setItem(KEY, JSON.stringify(list)); } catch (e) {} }
-  function clearVerifyCache() { try { sessionStorage.removeItem(VERIFY_KEY); } catch (e) {} }
   function saveToken(t) {
     var all = tokens();
     if (t && all.indexOf(t) < 0) {
       all.push(t);
       saveTokens(all);
     }
-    clearVerifyCache();
   }
   function removeToken(t) {
     saveTokens(tokens().filter(function (x) { return x !== t; }));
   }
-  function productsIn(token) {
-    try {
-      var b = token.split('.')[0].replace(/-/g, '+').replace(/_/g, '/');
-      return JSON.parse(decodeURIComponent(escape(atob(b)))).p || [];
-    } catch (e) { return []; }
-  }
+  // Never decode product grants in the browser. A stored link can survive an
+  // outage, but only the server's current subset may unlock a reader or print.
+  function productsIn(token) { return confirmed[token] || []; }
   function accessMap() {
     var map = {};
     tokens().forEach(function (t) {
@@ -82,13 +122,6 @@
     var pid = packId || (themeId ? 'pack-' + themeId : '');
     return Boolean(pid && map[pid]);
   }
-  function firstSubscriptionToken(map) {
-    for (var i = 0; i < RECURRING.length; i++) {
-      if (map[RECURRING[i]]) return map[RECURRING[i]];
-    }
-    return '';
-  }
-
   function refreshLockTags() {
     $$('.book[data-free="0"]').forEach(function (b) {
       var tag = $('[data-lock-tag]', b);
@@ -108,32 +141,49 @@
     }
   }
 
-  function verify(force) {
-    var subTokens = tokens().filter(function (t) {
-      return productsIn(t).some(function (p) { return RECURRING.indexOf(p) >= 0; });
-    });
-    if (!subTokens.length) return Promise.resolve();
-    if (!force) {
-      try {
-        var cached = JSON.parse(sessionStorage.getItem(VERIFY_KEY) || '{}');
-        if (cached.checked && subTokens.every(function (t) { return cached.tokens && cached.tokens.indexOf(t) >= 0; })) {
-          return Promise.resolve();
-        }
-      } catch (e) {}
-    }
-    return Promise.all(subTokens.map(function (t) {
+  function verify() {
+    var run = ++verification;
+    var current = Object.create(null);
+    var plans = Object.create(null);
+    var unavailable = false;
+    return Promise.all(tokens().map(function (t) {
       return post('/api/verify', { t: t }).then(function (r) {
-        if (r.ok && r.data && r.data.valid && r.data.expired) {
-          removeToken(t);
-          return true;
-        }
-        return false;
+        if (run !== verification) return;
+        if (!r.ok) { unavailable = true; return; }
+        if (!r.data.valid) { removeToken(t); return; }
+        current[t] = r.data.products;
+        (r.data.billing || []).forEach(function (plan) { plans[plan.id] = {plan:plan, token:t}; });
       });
-    })).then(function (changedList) {
-      try { sessionStorage.setItem(VERIFY_KEY, JSON.stringify({ checked: true, tokens: tokens() })); } catch (e) {}
-      if (changedList.some(Boolean)) {
-        refreshLockTags();
-        window.dispatchEvent(new CustomEvent('beibei-access-change'));
+    })).then(function () {
+      if (run !== verification) return;
+      confirmed = current;
+      refreshForgetButton();
+      if (thanks) renderOwned($('[data-owned]', thanks));
+      refreshLockTags();
+      window.dispatchEvent(new CustomEvent('beibei-access-change'));
+      if (mine) {
+        var any = renderOwned($('[data-owned]', mine));
+        billingLinks = plans;
+        var select = $('[data-billing]', mine);
+        var previous = select.value;
+        select.replaceChildren();
+        Object.keys(plans).sort().forEach(function (id) {
+          var plan = plans[id].plan;
+          var label = plan.product + ' · ' + new Date(plan.created * 1000).toLocaleDateString() + ' · ' +
+            id.slice(0, 6) + (plan.active ? ' · active' : ' · access paused');
+          select.add(new Option(label, id));
+        });
+        if (plans[previous]) select.value = previous;
+        $('[data-none]', mine).hidden = any || !!select.length || unavailable;
+        $('[data-member]', mine).hidden = !select.length;
+        var note = $('[data-verify-note]', mine);
+        if (!note) {
+          note = document.createElement('p');
+          note.setAttribute('data-verify-note', '');
+          note.setAttribute('role', 'status');
+          mine.prepend(note);
+        }
+        note.textContent = unavailable ? 'We could not confirm every purchase. Reconnect and reload. Your links are saved.' : '';
       }
     });
   }
@@ -156,7 +206,16 @@
   };
 
   refreshLockTags();
-  verify(false);
+  if (!$('[data-mine]') && !$('[data-thanks]')) verify();
+  window.addEventListener('pageshow', function (e) { if (e.persisted) verify(); });
+  window.addEventListener('storage', function (e) {
+    if (!e.key || e.key === SESSION_KEY || (e.key === KEY && !e.newValue)) {
+      try { sessionStorage.removeItem(BILLING_KEY); } catch (err) {}
+      if (passport || thanks) { location.replace(location.pathname); return; }
+    }
+    if (!e.key || e.key === KEY || e.key === SESSION_KEY) verify();
+  });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) verify(); });
 
   /* ---- Email sign-up ---- */
   $$('form[data-signup]').forEach(function (form) {
@@ -252,7 +311,7 @@
     var pData = JSON.parse($('#passport-data').textContent);
     var bySlug = {};
     pData.books.forEach(function (b) { bySlug[b.slug] = b; });
-    var wordsPracticed = read.reduce(function (sum, s) { return sum + (bySlug[s] ? bySlug[s].vocabCount : 0); }, 0);
+    var wordCards = read.reduce(function (sum, s) { return sum + (bySlug[s] ? bySlug[s].vocabCount : 0); }, 0);
     var streakObj = {};
     try { streakObj = JSON.parse(localStorage.getItem('beibei-libros-streak') || '{}'); } catch (e) {}
     var streakCount = Number(streakObj.count || (read.length ? 1 : 0));
@@ -265,7 +324,7 @@
     var themesStarted = Object.keys(themeCounts).length;
 
     $('[data-stat-books]', passport).textContent = read.length;
-    $('[data-stat-words]', passport).textContent = wordsPracticed;
+    $('[data-stat-words]', passport).textContent = wordCards;
     $('[data-stat-streak]', passport).textContent = streakCount;
     $('[data-stat-themes]', passport).textContent = themesStarted + ' / ' + pData.themes.length;
 
@@ -299,7 +358,7 @@
     var updateCert = function () {
       var nm = nameInput.value.trim() || 'Little Reader';
       certName.textContent = nm;
-      certStats.textContent = 'has read ' + read.length + (read.length === 1 ? ' Spanish book' : ' Spanish books') + ' and practiced ' + wordsPracticed + ' Spanish words.';
+      certStats.textContent = 'has finished ' + read.length + (read.length === 1 ? ' Spanish read-along.' : ' Spanish read-alongs.');
       certDate.textContent = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
     };
     nameInput.addEventListener('input', function () {
@@ -309,32 +368,31 @@
     $('[data-cert-print]', passport).addEventListener('click', function () { window.print(); });
     updateCert();
 
-    /* Cloud magic-link sync on /progreso/ */
-    var urlParams = new URLSearchParams(location.search);
+    /* Adult sign-in restores purchases, not a child profile. */
+    var urlParams = new URLSearchParams(location.hash.slice(1));
+    if (!urlParams.has('session')) urlParams = new URLSearchParams(location.search);
     var ses = urlParams.get('session');
     var tok = urlParams.get('t');
-    if (tok) saveToken(tok);
-    if (ses) {
-      try { localStorage.setItem(SESSION_KEY, ses); } catch (e) {}
-      history.replaceState(null, '', location.pathname);
-    }
-    var savedSession = '';
-    try { savedSession = localStorage.getItem(SESSION_KEY) || ''; } catch (e) {}
+    var proof = urlParams.get('billing');
+    if (ses || tok || proof) history.replaceState(null, '', location.pathname);
+    var savedSession = ses || savedValue(SESSION_KEY);
     var syncStatus = $('[data-sync-status]', passport);
     if (savedSession) {
-      post('/api/sync', { session: savedSession, read: read, streak: streakObj, childName: nameInput.value.trim() }).then(function (r) {
-        if (!syncStatus) return;
-        syncStatus.hidden = false;
-        if (r.ok && r.data) {
-          syncStatus.textContent = r.data.synced
-            ? '☁️ Cloud sync active for ' + r.data.email
-            : '☁️ Signed in as ' + r.data.email + ' (progress saved in this browser)';
-          if (Array.isArray(r.data.read)) {
-            r.data.read.forEach(function (s) { if (read.indexOf(s) < 0) read.push(s); });
-            try { localStorage.setItem('beibei-libros-read', JSON.stringify(read)); } catch (e) {}
-            updateCert();
-          }
+      post('/api/sync', { session: savedSession }).then(function (r) {
+        if (!syncStatus || !r.ok) return;
+        if (ses) {
+          clearLinks();
+          if (tok) saveToken(tok);
+          try {
+            localStorage.setItem(SESSION_KEY, ses);
+            if (proof) sessionStorage.setItem(BILLING_KEY, proof);
+          } catch (e) {}
+          verify();
         }
+        refreshForgetButton();
+        syncStatus.hidden = false;
+        $('[data-signed-in]', passport).hidden = false;
+        syncStatus.textContent = 'Signed in as ' + r.data.email + '. Reading progress stays in this browser.';
       });
     }
   }
@@ -410,16 +468,19 @@
     else fetch('/api/access?session_id=' + encodeURIComponent(id)).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, data: j }; }); }).then(function (r) {
       if (!r.ok) { status.className = 'msg bad'; status.textContent = r.data.error || 'We could not confirm the payment.'; return; }
       saveToken(r.data.token);
+      confirmed[r.data.token] = [r.data.product];
       history.replaceState(null, '', location.pathname);
       status.className = 'msg ok';
-      status.textContent = '¡Gracias! Your access is unlocked.' + (r.data.emailed ? ' We also emailed your link to ' + r.data.email + '.' : '');
+      status.textContent = '¡Gracias! Your access is unlocked.' + (r.data.emailed
+        ? ' We also emailed your link to ' + r.data.email + '.'
+        : ' We could not confirm email delivery. Save your materials now, or use My purchases to recover access.');
       var nextCta = $('[data-next-cta]', thanks);
       if (nextCta && safeNext) {
         nextCta.hidden = false;
         nextCta.innerHTML = '<a class="btn" href="' + safeNext + '">📖 Continue reading your book →</a>';
       }
       renderOwned($('[data-owned]', thanks));
-      track('purchase', { transaction_id: id, items: [{ item_id: r.data.product }] });
+      verify().then(function () { renderOwned($('[data-owned]', thanks)); });
     }).catch(function () { status.className = 'msg bad'; status.textContent = 'No connection. Refresh this page to try again.'; });
   }
 
@@ -428,22 +489,17 @@
   if (mine) {
     var t = new URLSearchParams(location.search).get('t');
     if (t) { saveToken(t); history.replaceState(null, '', location.pathname); }
-    verify(true).then(function () {
-      var any = renderOwned($('[data-owned]', mine));
-      var clubToken = firstSubscriptionToken(accessMap());
-      if (clubToken) {
-        $('[data-member]', mine).hidden = false;
-        $('[data-portal]', mine).addEventListener('click', function () {
-          var note = $('[data-portal-msg]', mine);
-          note.textContent = 'Un momento…';
-          post('/api/portal', { t: clubToken }).then(function (r) {
-            if (r.ok && r.data.url) { window.location.href = r.data.url; return; }
-            note.className = 'msg bad';
-            note.textContent = r.data.error || 'Please try again.';
-          });
-        });
-      }
-      $('[data-none]', mine).hidden = any;
+    verify();
+    $('[data-portal]', mine).addEventListener('click', function () {
+      var note = $('[data-portal-msg]', mine);
+      note.textContent = 'Un momento…';
+      var choice = $('[data-billing]', mine).value;
+      if (!billingLinks[choice]) return;
+      post('/api/portal', { t: billingLinks[choice].token, order: choice, billing: savedValue(BILLING_KEY, true) }).then(function (r) {
+        if (r.ok && r.data.url) { window.location.href = r.data.url; return; }
+        note.className = 'msg bad';
+        note.textContent = r.data.error || 'Please try again.';
+      });
     });
     var form = $('form[data-restore]');
     form.addEventListener('submit', function (e) {
