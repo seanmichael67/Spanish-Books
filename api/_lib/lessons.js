@@ -1,4 +1,5 @@
 const { esc } = require('./text');
+const { attribution } = require('./photo-credits');
 const { isFreeBook, config } = require('./catalog');
 const { makeQrSvg } = require('../../site/src/qr');
 const lessons = require('../../site/data/lessons.json');
@@ -21,7 +22,8 @@ function lessonSheet(book) {
   const pictures = lesson.targets.map(([word, index]) => {
     const page = book.pages[index];
     return `<figure><img src="/media/${esc(book.slug)}/${esc(page.image)}" alt="${esc(page.en)}">
-      <figcaption><small>p. ${index} · ${esc(word)}</small><b lang="es">${esc(page.es)}</b>${esc(page.en)}</figcaption></figure>`;
+      <figcaption><small>p. ${index} · ${esc(word)}</small><b lang="es">${esc(page.es)}</b>${esc(page.en)}
+        ${attribution(book, page.image, true)}</figcaption></figure>`;
   }).join('');
   const rows = lesson.days.map(([cue, translation, action], i) => `<tr>
     <th scope="row"><b lang="es">${days[i]}</b>${moves[i]}</th>
@@ -41,7 +43,7 @@ function quickStart(books) {
   const first = books.find((book) => book.slug === config.freeSampleBook) || books[0];
   return `<section class="sheet start" lang="en"><small>${esc(config.name)} &nbsp; / &nbsp; Teacher quick start</small>
     <h1>One book. Five minutes a day.</h1>
-    <p>Try ${esc(first.title)} first. Print one lesson and show the two pictures, or use the matching cut-out cards. Cover the labels and switch sides so children listen for the word, not the position.</p>
+    <p>Try ${esc(first.title)} first. Cut out the picture pair or use the matching cards. Hide the labels and switch sides. The animals can change from page to page. Ask what looks different.</p>
     <ol>${books.map((book, i) => `<li><span>Sheet ${i + 2}</span><b lang="es">${esc(book.title)}</b>${esc(lessons[book.slug].goal)}</li>`).join('')}</ol>
     <div class="practice"><div><b>Read, pause, listen</b>Read the Spanish aloud or scan to listen. Use real objects for colors in grayscale. Use English for your own reference. Wait five seconds. Accept a look or gesture at 2–3, a word at 3–4 or a phrase at 4–5. Follow the child’s lead.</div>
     <div><b>Try it somewhere new</b>On Friday, try a different toy or picture. Notice: independently, with a cue, or not yet. Revisit next week. No names or scores needed. Share the home prompt, never a private purchase link.</div></div>

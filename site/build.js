@@ -245,7 +245,7 @@ function home() {
   };
   write('index.html', layout({
     title: `${config.name}: Spanish read-along books for kids ages 2–6`,
-    description: `${books.length} Spanish read-along books for toddlers and preschoolers (${freeCount} free today) with real photos, audio on every page and vocabulary games. Club membership and printable packs for parents and teachers.`,
+    description: `${books.length} Spanish read-along books for toddlers and preschoolers (${freeCount} free today) with pictures, read-aloud audio and vocabulary games. Club membership and printable packs for parents and teachers.`,
     urlPath: '/',
     body,
     head: `<script type="application/ld+json">${JSON.stringify(ld)}</script>${pinMeta('library')}`,
@@ -402,8 +402,8 @@ function bookPage(book) {
       </ol>
     </div>
     <div class="box"><h2>Words in this book</h2>
-      ${book.pages.map(p => attribution(book, p.image)).join('')}
       <ul>${book.vocab.map((w) => `<li><b lang="es">${esc(w.es)}</b> <i>· ${esc(w.en)}</i></li>`).join('')}</ul>
+      ${book.pages.some(p => attribution(book, p.image)) ? `<details><summary>Photo credits</summary>${book.pages.map(p => attribution(book, p.image)).join('')}</details>` : ''}
       <p style="margin:14px 0 0"><a class="btn small sun" href="${sampleUrl || (pack ? `/packs/#${pack.id}` : '/packs/')}">🖨 ${sampleUrl ? 'Print this book free' : 'Get the printable'}</a></p>
     </div>
   </div>
@@ -481,7 +481,7 @@ function packsPage() {
   <p class="sub">Unlock all ${books.length} interactive read-along books, word games, audio helpers, and all ${packs.length} printable packs for home or classroom.</p>
   <div class="inside">
     <div><span>🎧</span><b>${books.length} interactive books</b><p>Full-screen reader, word-by-word highlighting, slower voice and “Mi turno” echo mode.</p></div>
-    <div><span>📖</span><b>8 or more books per pack</b><p>One big sentence and one photo per page, ready to print on US Letter paper.</p></div>
+    <div><span>📖</span><b>8 or more books per pack</b><p>Large print and picture cues on US Letter paper.</p></div>
     <div><span>✂️</span><b>Cut-out flashcards</b><p>Six picture cards per book for memory games and word hunts.</p></div>
     <div><span>✏️</span><b>Trace and write</b><p>A writing page for each book, plus talk-together questions.</p></div>
     <div><span>🏅</span><b>Guides &amp; certificates</b><p>A parent guide, a five-day classroom plan, and a reading certificate.</p></div>
@@ -686,7 +686,7 @@ function schoolsPage() {
   <h2>How the books are built</h2>
   <ul>
     <li><b>A clear path.</b> Sílabas, then Nivel 1 (two or three words), Nivel 2 (four words) and Nivel 3 (longer sentences and stories).</li>
-    <li><b>Real photographs</b> in most books, so a word is tied to the real thing.</li>
+    <li><b>Picture cues.</b> Animales uses photographs. Other collections include illustrations and AI-generated pictures.</li>
     <li><b>Six key words per book</b>, shown in colour in the story and reviewed with pictures at the end.</li>
     <li><b>English on every page</b>, small, so families and new teachers can follow along.</li>
   </ul>
@@ -815,7 +815,7 @@ function textPages() {
     <p class="sub">You do not need to be fluent. You need ten minutes, one book, and a child on your lap.</p>
     <h2>Why these books look the way they do</h2>
     <ul>
-      <li><b>Real photographs.</b> Following the Montessori idea that young children learn best from the real world, most of our books use photos so a child links <span lang="es">«el oso»</span> to a real bear.</li>
+      <li><b>Look together.</b> Animales uses photographs of different animals. Find a bear’s raised paw and try walking like <span lang="es">el oso</span>. Other collections include illustrations and AI-generated pictures.</li>
       <li><b>One sentence per page.</b> A short, repeated pattern (<span lang="es">«El oso es grande. El oso es fuerte.»</span>) lets children predict the next word. Predicting is the first step of reading.</li>
       <li><b>Six key words.</b> Every book teaches six words, shows them in colour in the story, and brings them back at the end with pictures.</li>
       <li><b>Sound first.</b> Spanish is read almost exactly as it is written. Hearing each page read slowly helps children connect letters to sounds.</li>

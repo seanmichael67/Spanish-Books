@@ -85,8 +85,11 @@ python3 site/scripts/verify-proofs.py "$root/teacher" --teacher
 ```
 
 Open the listening HTML locally. All 56 pictures and 104 recordings are embedded.
+Choose **Try the two pictures** in any title, switch sides and reveal the captions. This rehearsal never records a child response.
 Teachers can save draft notes as a local JSON file and open it in a fresh tab of the same edition. No notes are uploaded or treated as approval. Keep the rights checklist with the internal reviewer. Do a physical
 grayscale and color print check. See the [teacher procedure](../docs/plans/animales-review.md).
+
+Check the photograph and recording manifests in `site/data/animales-credits.json` and `site/data/animales-audio.json` against selected files. A source record is separate from human clearance.
 
 For **every new title**, add its lesson using `site/data/lessons.json` as the
 model. Don't add to `legacy-review-queue.json`. Remove an existing exception

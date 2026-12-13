@@ -142,8 +142,8 @@ for t in themes:
 
 # The whole library and the free sample
 mix = [by_theme[k][0] for k in ("animales", "oceano", "silabas", "cuentos") if k in by_theme]
-save(card((1000, 1500), (31, 42, 68), mix, "Free read-along books", f"{len(books)} Spanish books for kids",
-          None, "Real photos, audio on every page, and the words light up as they are read.", f"{brand} · free to read"), "pins", "library")
+save(card((1000, 1500), (31, 42, 68), mix, "Spanish read-alongs", f"{len(books)} Spanish books for kids",
+          None, "Read along with pictures and audio. The words light up as you listen.", f"{brand} · try the free books"), "pins", "library")
 save(card((1000, 1000), (31, 42, 68), mix, "Every printable pack", "Biblioteca Completa", None,
           f"{len(books)} printable Spanish books with flashcards and tracing pages.", brand), "tpt", "library")
 sample = [b for b in books if b["slug"] in (config.get("freeSampleBook"), config.get("freeSyllableSample"))]

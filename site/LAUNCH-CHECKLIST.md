@@ -33,9 +33,9 @@ S, L, T, N, D, B, C, G, R, H) and 8 story books for Nivel 3. 157 books and 19 pa
 - [ ] **Still to write:** syllables Ñ and Z and the harder pairs (que/qui, gue/gui, ce/ci, ge/gi, ll, ch).
 - [ ] **Native-speaker review of every book.** I corrected the mistakes I found
       (see `site/data/text-fixes.json`), but a teacher should read each book once before it is sold.
-- [ ] **Pick one art style.** The 30 newest books and most older ones are photos. About 30 older
-      books (body, nature, numbers) are watercolour illustrations. Either is fine within a pack,
-      but the brand promise says "real photos". New pictures cost about half a Higgsfield credit each.
+- [ ] **Verify picture origins before making claims.** The legacy “photo” tag describes a style.
+      It includes AI-generated pictures. Check the selected files against the source manifest,
+      review credits in the reader and on paper, and obtain rights sign-off for each edition.
 - [ ] **Print quality of older books.** New pictures are 1600 pixels wide (good for printing).
       The first 106 books are 1024 pixels: fine at home, soft for a print shop or Amazon KDP.
 - [ ] **Listen to the word highlighting on a few old books.** Words now light up as they are

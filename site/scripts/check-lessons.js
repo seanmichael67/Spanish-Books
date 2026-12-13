@@ -3,6 +3,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const credits = require('../data/animales-credits.json');
+const audio = require('../data/animales-audio.json');
 const { books, isFreeBook, config, packs } = require('../../api/_lib/catalog');
 const { readerUrl } = require('../../api/_lib/lessons');
 const { vocabImages } = require('../../api/_lib/text');
@@ -78,6 +79,7 @@ function validateBook(book, lesson) {
         book,
         lesson,
         credits[book.slug],
+        audio.books[book.slug] && [audio.books[book.slug], audio.voices, audio.method, audio.sources],
       ]),
     );
   function media(dir, name) {
@@ -89,12 +91,46 @@ function validateBook(book, lesson) {
     check(fs.existsSync(file) && fs.statSync(file).size > 0, `missing ${name}`);
     const bytes = fs.readFileSync(file);
     hash.update(bytes);
+    if (dir === 'audio') {
+      if (book.theme === 'animales') {
+        const clip = audio.books[book.slug]?.[name];
+        check(
+          clip &&
+            Object.hasOwn(audio.sources, clip.source) &&
+            clip.sha256 === crypto.createHash('sha256').update(bytes).digest('hex'),
+          'recording needs a source review: ' + name,
+        );
+      }
+      return;
+    }
+    // A photographic style tag alone cannot establish where the picture came from.
     const proof = credits[book.slug]?.[name];
-    if (proof)
+    check(
+      proof &&
+        [proof.credit, proof.license, proof.source].every(text) &&
+        /^https:\/\//.test(proof.source) &&
+        /^[a-f0-9]{64}$/.test(proof.originalSha256),
+      'missing photograph source: ' + name,
+    );
+    check(
+      proof.sha256 === crypto.createHash('sha256').update(bytes).digest('hex'),
+      'picture changed since source review: ' + name,
+    );
+    if (/^CC BY/.test(proof.license)) {
+      const licensePath = proof.license.toLowerCase().replace(/^cc /, '').replace(' ', '/');
       check(
-        proof.sha256 === crypto.createHash('sha256').update(bytes).digest('hex'),
-        'picture changed since source review: ' + name,
+        [proof.title, proof.changes].every(text) &&
+          Number.isSafeInteger(proof.commonsId) &&
+          proof.commonsId > 0 &&
+          proof.licenseUrl === 'https://creativecommons.org/licenses/' + licensePath + '/',
+        'incomplete attribution: ' + name,
       );
+    } else {
+      check(
+        ['Public domain', 'Public domain (US)', 'CC0'].includes(proof.license),
+        'review photograph terms: ' + name,
+      );
+    }
   }
   media('images', book.thumbnail || 'thumb.webp');
   book.pages.forEach((page, i) => {
@@ -123,7 +159,7 @@ function validateBook(book, lesson) {
   });
   for (const name of Object.keys(credits[book.slug] || {})) {
     check(
-      book.pages.some((p) => p.image === name),
+      name === (book.thumbnail || 'thumb.webp') || book.pages.some((p) => p.image === name),
       'credited picture no longer selected: ' + name,
     );
   }

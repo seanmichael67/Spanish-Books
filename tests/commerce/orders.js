@@ -285,7 +285,12 @@ test('refund and deletion before checkout suppress delivery, active sibling rema
   const membership = link();
   await webhook(refund('stay'), 'charge.refunded');
   assert.deepEqual(await verify(membership), []);
-  subscriptions.sub_stay.latest_invoice.id = 'in_renewal';
+  Object.assign(subscriptions.sub_stay.latest_invoice, {
+    id: 'in_renewal',
+    billing_reason: 'subscription_cycle',
+    subtotal: 900,
+    total: 900,
+  });
   fixture('renewal', 'pack-animales', 'other@example.com');
   intents.pi_renewal.customer = active.customer;
   await webhook(
@@ -589,10 +594,56 @@ test('an old invoice refund leaves the next paid renewal intact', async () => {
   const t = (await returnPage(s)).data.token;
   fixture('nextbill', 'pack-animales');
   intents.pi_nextbill.customer = s.customer;
-  subscriptions.sub_prior.latest_invoice.id = 'in_nextbill';
+  Object.assign(subscriptions.sub_prior.latest_invoice, {
+    id: 'in_nextbill',
+    billing_reason: 'subscription_cycle',
+    subtotal: 900,
+    total: 900,
+  });
   await webhook(refund('prior'), 'charge.refunded');
   assert.deepEqual(await verify(t), ['club']);
   assert.equal((await rpc('lookup', { subscription: 'sub_prior' }))[0].current_payment, 'pi_nextbill');
+});
+
+test('a zero-dollar or mismatched cycle cannot erase a refund or revive access', async () => {
+  const s = fixture('refundedplan', 'club', 'renewal-check@example.com');
+  const membership = (await returnPage(s)).data.token;
+  assert.deepEqual(await verify(membership), ['club']);
+  await webhook(refund('refundedplan'), 'charge.refunded');
+  assert.deepEqual(await verify(membership), []);
+  const sub = subscriptions.sub_refundedplan;
+  const cycle = {
+    ...sub.latest_invoice,
+    id: 'in_newcycle',
+    billing_reason: 'subscription_cycle',
+    subtotal: 900,
+    total: 900,
+  };
+  fixture('newcycle', 'pack-animales');
+  intents.pi_newcycle.customer = s.customer;
+  const before = messages.length;
+  for (const change of [
+    { amount_paid: 0, total: 0 },
+    { amount_paid: 0 },
+    { amount_paid: 900, subtotal: 1200 },
+    { amount_paid: 900, total: 1200 },
+    { amount_paid: 900, billing_reason: 'subscription_create' },
+  ]) {
+    sub.latest_invoice = { ...cycle, ...change };
+    assert.equal((await webhook(sub.latest_invoice, 'invoice.paid')).status, 200);
+    assert.deepEqual(await verify(membership), [], JSON.stringify(change));
+    assert.equal(await print(membership, 'pack-animales'), 402);
+    assert.equal((await returnPage(s)).data.token, undefined);
+    const [row] = await rpc('lookup', { subscription: sub.id });
+    assert.equal(row.current_payment, 'pi_refundedplan');
+    assert.deepEqual(row.refund_ids, ['re_refundedplan']);
+    assert.equal(row.refunded, 900);
+  }
+  assert.equal(messages.length, before);
+  sub.latest_invoice = cycle;
+  await webhook(cycle, 'invoice.paid');
+  assert.deepEqual(await verify(membership), ['club']);
+  assert.equal((await rpc('lookup', { subscription: sub.id }))[0].current_payment, 'pi_newcycle');
 });
 
 test('temporary billing-only recovery never embeds a paid grant, cancellation remains available', async () => {

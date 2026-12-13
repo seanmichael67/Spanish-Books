@@ -27,6 +27,7 @@ books = {b['slug']: b for b in json.loads((SITE / 'data/books.json').read_text()
 if set(versions) != set(books) or len(books) != 8:
     raise SystemExit('Check the listening edition first.')
 credits = json.loads((SITE / 'data/animales-credits.json').read_text())
+audio = json.loads((SITE / 'data/animales-audio.json').read_text())
 fonts = SITE / 'marketing/fonts'
 for name, file in [('display', 'Fredoka-SemiBold.ttf'), ('body', 'Andika-Regular.ttf')]:
     pdfmetrics.registerFont(TTFont(name, str(fonts / file)))
@@ -72,11 +73,17 @@ for i, page in enumerate([4, 5]):
     pdf.drawImage(image, x, 480, 261, 168, preserveAspectRatio=True, anchor='c')
     text(x, 457, item['es'], 17, 'display', green)
     text(x, 439, item['en'], 10, 'body', muted)
+    source = credits[book['slug']][item['image']]
+    if source['license'].startswith('CC BY'):
+        credit = f"{source['title']} · {source['credit']} · {source['license']} · resized"
+        text(x, 427, credit, 8, 'body', muted, 261)
+        text(x, 417, f"commons.wikimedia.org/?curid={source['commonsId']}", 8, 'body', muted, 261)
+        text(x, 406, source['licenseUrl'], 8, 'body', muted, 261)
 for i, (mins, task, detail) in enumerate([
-    ('0-1 min', 'Start with two pictures.', 'Open El-Gato.pdf. Hide the captions. Ask “¿Cuál juega?” and wait five seconds.'),
+    ('0-1 min', 'Choose “Try the two pictures” or cut out the pair.', 'Hide both captions. Ask “¿Cuál juega?” and wait five seconds.'),
     ('1-3 min', 'Switch sides and ask “¿Cuál duerme?”', 'A look or point counts. Let your partner show you without saying a word.'),
     ('3-5 min', 'Put the pictures away.', 'Use a toy or your hands. Ask “Haz que el gato juegue.” Then try sleeping.')]):
-    y = 393 - 59 * i
+    y = 375 - 55 * i
     rule(40, y + 22, 532)
     text(40, y, mins, 12, 'display', green)
     text(120, y, task, 14, 'display')
@@ -85,7 +92,7 @@ pdf.setFillColor(HexColor(pale))
 pdf.roundRect(40, 122, 532, 104, 9, fill=1, stroke=0)
 text(55, 200, 'Listen to this edition offline', 16, 'display', green)
 for i, value in enumerate([
-    'Open animales-review.html in a browser. Pick a title, play the page, then play its word.',
+    'Open animales-review.html. Choose El Gato for the pair. Play a page, then its word.',
     'Mark unclear language, timing or pictures. Choose “Save review notes” before closing.',
     'To resume, select “Open saved notes” in a fresh tab. The file stays on your device.']):
     text(55, 177 - i*19, value, 10.6, 'body', ink, 502)
@@ -100,7 +107,7 @@ items = [
     ('el-conejo','Do the jump and carrot pictures support different actions?'),
     ('el-caballo','Can you locate the mane before showing the close-up?'),
     ('la-vaca','Can you show spots without suggesting every cow has them?'),
-    ('el-pato','On page 74, check pasto, grass, the photo and both voices.'),
+    ('el-pato','Can you find the open bill? Check pasto and both voices on p. 74.'),
     ('la-oveja','Is a single sheep easy to distinguish from a flock?'),
     ('el-oso','Check the raised paw and fur. Use brown cloth in grayscale.')]
 for i, (slug, cue) in enumerate(items):
@@ -129,25 +136,42 @@ pdf.save()
 with (out / 'Rights-review.csv').open('x', newline='', encoding='utf-8-sig') as handle:
     writer = csv.writer(handle)
     writer.writerow(['Book', 'Edition', 'Use', 'File', 'SHA256', 'Creator or source', 'Source URL',
-                     'Declared terms', 'License URL', 'Rights review', 'Evidence ID'])
+                     'Declared terms', 'License URL', 'Source title or revision', 'Original SHA256',
+                     'Conversion or recording notes', 'Rights review', 'Evidence ID'])
 
     def add(title, version, use, file, entry):
         digest = hashlib.sha256(file.read_bytes()).hexdigest()
         if entry.get('sha256', digest) != digest:
             raise ValueError(file)
-        writer.writerow([title, version, use, file.name, digest, entry.get('credit', 'Verify origin'),
-                         entry.get('source', ''), entry.get('license', 'Verify terms'),
-                         entry.get('licenseUrl', ''), 'Pending', ''])
+        row = [title, version, use, file.name, digest, entry['credit'],
+               entry.get('source', ''), entry.get('license', 'Verify commercial voice and redistribution terms'),
+               entry.get('licenseUrl', ''), entry.get('title', ''), entry.get('originalSha256', ''),
+               entry.get('changes', 'Resized to WebP'), 'Pending', '']
+        writer.writerow(["'" + v if v.lstrip().startswith(('=', '+', '-', '@')) else v for v in row])
+
+    def recording(slug, name, bilingual):
+        clip = audio['books'][slug][name]
+        source = audio['sources'][clip['source']]
+        voices = audio['voices']['es'] + (' + ' + audio['voices']['en'] if bilingual else '')
+        origin = 'Source commit ' + source['derivedFrom'] if 'derivedFrom' in source else source['generator']
+        return dict(sha256=clip['sha256'], credit=voices + ' · ' + audio['method'],
+                    title=source['commit'], changes=source['notes'] + ' · ' + origin)
 
     for slug, b in books.items():
         folder = ROOT / 'books' / b['folder']
         for i, page in enumerate(b['pages']):
             desc = f'Page {i}' if i else 'Cover'
             add(b['title'], versions[slug], desc, folder / 'images' / page['image'],
-                credits.get(slug, {}).get(page['image'], {}))
-            add(b['title'], versions[slug], desc + ' audio', folder / 'audio' / page['audio'], {})
+                credits[slug][page['image']])
+            add(b['title'], versions[slug], desc + ' audio', folder / 'audio' / page['audio'],
+                recording(slug, page['audio'], True))
         for card in b['vocab']:
-            add(b['title'], versions[slug], card['es'], folder / 'audio' / card['audio'], {})
-        add(b['title'], versions[slug], 'Thumbnail', folder / 'images' / b.get('thumbnail','thumb.webp'), {})
+            add(b['title'], versions[slug], card['es'], folder / 'audio' / card['audio'],
+                recording(slug, card['audio'], False))
+        thumb = b.get('thumbnail', 'thumb.webp')
+        add(b['title'], versions[slug], 'Thumbnail', folder / 'images' / thumb, credits[slug][thumb])
     for file in sorted(fonts.glob('*.ttf')):
-        add('All titles', '', 'Print font', file, {'credit':'Google Fonts', 'license':'SIL OFL 1.1 per repository notes'})
+        name = file.name.split('-')[0]
+        add('All titles', '', 'Print font', file, dict(credit=name, license='SIL OFL 1.1 per repository notes',
+            source='https://fonts.google.com/specimen/' + name, licenseUrl='https://openfontlicense.org/',
+            changes='Embedded in print proofs'))

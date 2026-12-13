@@ -18,7 +18,7 @@ Prices below match the website. TpT takes a fee per sale, so some sellers price 
 - **Cover:** `site/marketing/tpt/pack-silabas.jpg`
 - **File:** `site/marketing/pdfs/pack-silabas.pdf`
 
-16 simple Spanish readers about syllables for ages 2–6, ready to print. Each book has one short sentence and one real photo per page, so new readers can focus on the words.
+16 simple Spanish readers about syllables for ages 2–6, ready to print. Large type and picture cues help new readers focus on the words.
 
 **Inside:**
 - 16 books (cover + 6 story pages each): Las Vocales, Sílabas con M, Sílabas con P, Sílabas con S, Sílabas con L, Sílabas con T, Sílabas con N, Sílabas con D, Sílabas con B, Sílabas con C, Sílabas con G, Sílabas con R, Sílabas con H, Sílabas con F, Sílabas con J, Sílabas con V
@@ -43,7 +43,7 @@ Made by Beibei Amigos Language Preschool, a trilingual Montessori-inspired presc
 - **Cover:** `site/marketing/tpt/pack-cuentos.jpg`
 - **File:** `site/marketing/pdfs/pack-cuentos.pdf`
 
-12 simple Spanish readers about stories for ages 2–6, ready to print. Each book has one short sentence and one real photo per page, so new readers can focus on the words.
+12 simple Spanish readers about stories for ages 2–6, ready to print. Large type and picture cues help new readers focus on the words.
 
 **Inside:**
 - 12 books (cover + 6 story pages each): Vamos a la playa, ¿Dónde está mi zapato?, El cumpleaños de Tomás, El globo rojo, La tortuga y el conejo, Buenas noches, osito, La sopa de la abuela, El pajarito aprende a volar, Un día de lluvia, El perro y su pelota, La semilla de Ana, El gatito tiene hambre
@@ -68,7 +68,7 @@ Made by Beibei Amigos Language Preschool, a trilingual Montessori-inspired presc
 - **Cover:** `site/marketing/tpt/pack-animales.jpg`
 - **File:** `site/marketing/pdfs/pack-animales.pdf`
 
-8 simple Spanish readers about animals for ages 2–6, ready to print. Each book has one short sentence and one real photo per page, so new readers can focus on the words.
+8 simple Spanish readers about animals for ages 2–6, ready to print. Large type and picture cues help new readers focus on the words.
 
 **Inside:**
 - 8 books (cover + 6 story pages each): El Oso, El Gato, El Perro, El Conejo, El Caballo, La Vaca, El Pato, La Oveja
@@ -93,7 +93,7 @@ Made by Beibei Amigos Language Preschool, a trilingual Montessori-inspired presc
 - **Cover:** `site/marketing/tpt/pack-mariposas.jpg`
 - **File:** `site/marketing/pdfs/pack-mariposas.pdf`
 
-8 simple Spanish readers about butterflies & bugs for ages 2–6, ready to print. Each book has one short sentence and one real photo per page, so new readers can focus on the words.
+8 simple Spanish readers about butterflies & bugs for ages 2–6, ready to print. Large type and picture cues help new readers focus on the words.
 
 **Inside:**
 - 8 books (cover + 6 story pages each): La Mariposa, La Abeja, La Catarina, La Hormiga, El Grillo, La Libélula, La Oruga, El Escarabajo
@@ -118,7 +118,7 @@ Made by Beibei Amigos Language Preschool, a trilingual Montessori-inspired presc
 - **Cover:** `site/marketing/tpt/pack-oceano.jpg`
 - **File:** `site/marketing/pdfs/pack-oceano.pdf`
 
-8 simple Spanish readers about ocean creatures for ages 2–6, ready to print. Each book has one short sentence and one real photo per page, so new readers can focus on the words.
+8 simple Spanish readers about ocean creatures for ages 2–6, ready to print. Large type and picture cues help new readers focus on the words.
 
 **Inside:**
 - 8 books (cover + 6 story pages each): El Pulpo, La Tortuga Marina, El Delfín, El Pez Payaso, La Ballena, El Caballito de Mar, La Estrella de Mar, La Medusa
@@ -143,7 +143,7 @@ Made by Beibei Amigos Language Preschool, a trilingual Montessori-inspired presc
 - **Cover:** `site/marketing/tpt/pack-plantas.jpg`
 - **File:** `site/marketing/pdfs/pack-plantas.pdf`
 
-8 simple Spanish readers about plants & flowers for ages 2–6, ready to print. Each book has one short sentence and one real photo per page, so new readers can focus on the words.
+8 simple Spanish readers about plants & flowers for ages 2–6, ready to print. Large type and picture cues help new readers focus on the words.
 
 **Inside:**
 - 8 books (cover + 6 story pages each): La Rosa, El Girasol, El Árbol, El Cactus, La Semilla, La Margarita, El Tulipán, El Hongo
@@ -168,7 +168,7 @@ Made by Beibei Amigos Language Preschool, a trilingual Montessori-inspired presc
 - **Cover:** `site/marketing/tpt/pack-comida.jpg`
 - **File:** `site/marketing/pdfs/pack-comida.pdf`
 
-8 simple Spanish readers about food for ages 2–6, ready to print. Each book has one short sentence and one real photo per page, so new readers can focus on the words.
+8 simple Spanish readers about food for ages 2–6, ready to print. Large type and picture cues help new readers focus on the words.
 
 **Inside:**
 - 8 books (cover + 6 story pages each): Mis Frutas y Verduras, El Desayuno, El Almuerzo, La Cena, Las Bebidas, Los Postres, En la Cocina, La Merienda
@@ -193,7 +193,7 @@ Made by Beibei Amigos Language Preschool, a trilingual Montessori-inspired presc
 - **Cover:** `site/marketing/tpt/pack-nutricion.jpg`
 - **File:** `site/marketing/pdfs/pack-nutricion.pdf`
 
-8 simple Spanish readers about healthy eating for ages 2–6, ready to print. Each book has one short sentence and one real photo per page, so new readers can focus on the words.
+8 simple Spanish readers about healthy eating for ages 2–6, ready to print. Large type and picture cues help new readers focus on the words.
 
 **Inside:**
 - 8 books (cover + 6 story pages each): La Manzana, El Plátano, La Zanahoria, El Brócoli, El Huevo, La Leche, El Pan, El Yogur
@@ -218,7 +218,7 @@ Made by Beibei Amigos Language Preschool, a trilingual Montessori-inspired presc
 - **Cover:** `site/marketing/tpt/pack-agua.jpg`
 - **File:** `site/marketing/pdfs/pack-agua.pdf`
 
-8 simple Spanish readers about water for ages 2–6, ready to print. Each book has one short sentence and one real photo per page, so new readers can focus on the words.
+8 simple Spanish readers about water for ages 2–6, ready to print. Large type and picture cues help new readers focus on the words.
 
 **Inside:**
 - 8 books (cover + 6 story pages each): La Gota, El Río, El Lago, La Lluvia, El Hielo, La Nieve, El Vapor, El Océano
@@ -243,7 +243,7 @@ Made by Beibei Amigos Language Preschool, a trilingual Montessori-inspired presc
 - **Cover:** `site/marketing/tpt/pack-colores.jpg`
 - **File:** `site/marketing/pdfs/pack-colores.pdf`
 
-8 simple Spanish readers about colors & shapes for ages 2–6, ready to print. Each book has one short sentence and one real photo per page, so new readers can focus on the words.
+8 simple Spanish readers about colors & shapes for ages 2–6, ready to print. Large type and picture cues help new readers focus on the words.
 
 **Inside:**
 - 8 books (cover + 6 story pages each): El Rojo, El Azul, El Amarillo, El Verde, El Círculo, El Cuadrado, El Triángulo, El Arcoíris
@@ -268,7 +268,7 @@ Made by Beibei Amigos Language Preschool, a trilingual Montessori-inspired presc
 - **Cover:** `site/marketing/tpt/pack-familia.jpg`
 - **File:** `site/marketing/pdfs/pack-familia.pdf`
 
-8 simple Spanish readers about family for ages 2–6, ready to print. Each book has one short sentence and one real photo per page, so new readers can focus on the words.
+8 simple Spanish readers about family for ages 2–6, ready to print. Large type and picture cues help new readers focus on the words.
 
 **Inside:**
 - 8 books (cover + 6 story pages each): La Mamá, El Papá, La Hermana, El Hermano, La Abuela, El Abuelo, El Bebé, La Familia
@@ -293,7 +293,7 @@ Made by Beibei Amigos Language Preschool, a trilingual Montessori-inspired presc
 - **Cover:** `site/marketing/tpt/pack-amigos.jpg`
 - **File:** `site/marketing/pdfs/pack-amigos.pdf`
 
-8 simple Spanish readers about friends for ages 2–6, ready to print. Each book has one short sentence and one real photo per page, so new readers can focus on the words.
+8 simple Spanish readers about friends for ages 2–6, ready to print. Large type and picture cues help new readers focus on the words.
 
 **Inside:**
 - 8 books (cover + 6 story pages each): Mi Amigo, Jugamos, Compartir, Ayudar, Escuchar, Reír, Perdonar, Juntos
@@ -318,7 +318,7 @@ Made by Beibei Amigos Language Preschool, a trilingual Montessori-inspired presc
 - **Cover:** `site/marketing/tpt/pack-naturaleza.jpg`
 - **File:** `site/marketing/pdfs/pack-naturaleza.pdf`
 
-8 simple Spanish readers about nature for ages 2–6, ready to print. Each book has one short sentence and one real photo per page, so new readers can focus on the words.
+8 simple Spanish readers about nature for ages 2–6, ready to print. Large type and picture cues help new readers focus on the words.
 
 **Inside:**
 - 8 books (cover + 6 story pages each): El Sol, La Luna, Las Estrellas, La Montaña, El Bosque, El Desierto, La Cascada, El Volcán
@@ -343,7 +343,7 @@ Made by Beibei Amigos Language Preschool, a trilingual Montessori-inspired presc
 - **Cover:** `site/marketing/tpt/pack-cuerpo.jpg`
 - **File:** `site/marketing/pdfs/pack-cuerpo.pdf`
 
-8 simple Spanish readers about my body for ages 2–6, ready to print. Each book has one short sentence and one real photo per page, so new readers can focus on the words.
+8 simple Spanish readers about my body for ages 2–6, ready to print. Large type and picture cues help new readers focus on the words.
 
 **Inside:**
 - 8 books (cover + 6 story pages each): Las Manos, Los Pies, Los Ojos, La Boca, La Nariz, Las Orejas, El Corazón, El Cuerpo
@@ -368,7 +368,7 @@ Made by Beibei Amigos Language Preschool, a trilingual Montessori-inspired presc
 - **Cover:** `site/marketing/tpt/pack-numeros.jpg`
 - **File:** `site/marketing/pdfs/pack-numeros.pdf`
 
-8 simple Spanish readers about numbers & letters for ages 2–6, ready to print. Each book has one short sentence and one real photo per page, so new readers can focus on the words.
+8 simple Spanish readers about numbers & letters for ages 2–6, ready to print. Large type and picture cues help new readers focus on the words.
 
 **Inside:**
 - 8 books (cover + 6 story pages each): El Uno, El Dos, El Tres, El Cuatro, El Cinco, Las Letras, El Abecedario, Contar
@@ -393,7 +393,7 @@ Made by Beibei Amigos Language Preschool, a trilingual Montessori-inspired presc
 - **Cover:** `site/marketing/tpt/pack-musica.jpg`
 - **File:** `site/marketing/pdfs/pack-musica.pdf`
 
-8 simple Spanish readers about music & games for ages 2–6, ready to print. Each book has one short sentence and one real photo per page, so new readers can focus on the words.
+8 simple Spanish readers about music & games for ages 2–6, ready to print. Large type and picture cues help new readers focus on the words.
 
 **Inside:**
 - 8 books (cover + 6 story pages each): La Guitarra, El Tambor, Cantar, Bailar, El Piano, La Flauta, La Música, Los Juegos
@@ -418,7 +418,7 @@ Made by Beibei Amigos Language Preschool, a trilingual Montessori-inspired presc
 - **Cover:** `site/marketing/tpt/pack-mi-mundo.jpg`
 - **File:** `site/marketing/pdfs/pack-mi-mundo.pdf`
 
-8 simple Spanish readers about my world for ages 2–6, ready to print. Each book has one short sentence and one real photo per page, so new readers can focus on the words.
+8 simple Spanish readers about my world for ages 2–6, ready to print. Large type and picture cues help new readers focus on the words.
 
 **Inside:**
 - 8 books (cover + 6 story pages each): Mi Casa, Mi Escuela, Mi Parque, Mi Jardín, Mi Tienda, Mi Biblioteca, Mi Iglesia, Mi Ciudad
@@ -443,7 +443,7 @@ Made by Beibei Amigos Language Preschool, a trilingual Montessori-inspired presc
 - **Cover:** `site/marketing/tpt/pack-transporte.jpg`
 - **File:** `site/marketing/pdfs/pack-transporte.pdf`
 
-8 simple Spanish readers about things that go for ages 2–6, ready to print. Each book has one short sentence and one real photo per page, so new readers can focus on the words.
+8 simple Spanish readers about things that go for ages 2–6, ready to print. Large type and picture cues help new readers focus on the words.
 
 **Inside:**
 - 8 books (cover + 6 story pages each): El Carro, El Autobús, El Avión, El Tren, La Bicicleta, El Barco, El Cohete, El Helicóptero
@@ -468,7 +468,7 @@ Made by Beibei Amigos Language Preschool, a trilingual Montessori-inspired presc
 - **Cover:** `site/marketing/tpt/pack-estaciones.jpg`
 - **File:** `site/marketing/pdfs/pack-estaciones.pdf`
 
-8 simple Spanish readers about seasons & weather for ages 2–6, ready to print. Each book has one short sentence and one real photo per page, so new readers can focus on the words.
+8 simple Spanish readers about seasons & weather for ages 2–6, ready to print. Large type and picture cues help new readers focus on the words.
 
 **Inside:**
 - 8 books (cover + 6 story pages each): La Primavera, El Verano, El Otoño, El Invierno, El Arcoíris, El Trueno, El Viento, El Clima

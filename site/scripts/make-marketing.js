@@ -32,7 +32,7 @@ for (const p of packs) {
     `${SITE}/pins/${p.id}.jpg`,
     BOARD,
     '',
-    `${p.books.length} Spanish read-along books about ${t.en.toLowerCase()} for ages 2–6, with real photos and audio on every page (first book free!). ` +
+    `${p.books.length} Spanish read-along books about ${t.en.toLowerCase()} for ages 2–6, with picture cues and read-aloud audio. Try the first book free. ` +
       `Words like ${words.slice(0, 5).join(', ')}. Interactive + printable pack with flashcards and tracing pages.`,
     `${SITE}/temas/${p.theme}/`,
     '',
@@ -40,7 +40,7 @@ for (const p of packs) {
   ]);
 }
 rows.push([`${FREE_BOOK_SLUGS.length} free Spanish books for kids with audio (${books.length} total)`, `${SITE}/pins/library.jpg`, BOARD, '',
-  `Spanish read-along books for toddlers and preschoolers. Real photos, audio on every page, and word-by-word highlighting.`,
+  `Spanish read-along books for toddlers and preschoolers. Picture cues, read-aloud audio and word-by-word highlighting.`,
   `${SITE}/libros/?gratis=1`, '', 'spanish books for kids, learn spanish preschool, bilingual books, spanish read along']);
 rows.push(['Free printable Spanish books for preschool', `${SITE}/pins/free-sample.jpg`, BOARD, '',
   'Two free printable Spanish books with picture vocabulary, cut-out flashcards and tracing pages. Print today.',
@@ -83,7 +83,7 @@ for (const p of packs) {
     money(p.priceCents),
     p.id,
     p.id,
-    `${list.length} simple Spanish readers about ${t.en.toLowerCase()} for ages 2–6, ready to print. Each book has one short sentence and one real photo per page, so new readers can focus on the words.
+    `${list.length} simple Spanish readers about ${t.en.toLowerCase()} for ages 2–6, ready to print. Large type and picture cues help new readers focus on the words.
 
 **Inside:**
 - ${list.length} books (cover + 6 story pages each): ${list.map((b) => b.title).join(', ')}

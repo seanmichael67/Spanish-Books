@@ -42,10 +42,12 @@ h1, h2, h3 { font-family: 'Fredoka', 'Trebuchet MS', sans-serif; margin: 0; }
 .photo-credit a { color:inherit; }
 .story > .photo-credit { position:absolute; left:.5in; right:.5in; bottom:.56in; padding-bottom:4px; }
 .pic img[src$="/page-04-grass.webp"] { transform:scale(2); transform-origin:30% 51%; }
-.card .pic img[src$="/page-02-wild.webp"] { object-fit:contain; }
-.card .photo-credit { font-size:7.5pt; }
+.card .pic img:is([src$="/page-02-wild.webp"], [src$="-field.webp"]) { object-fit:contain; }
+.photo-credit span { display:block; }
+.card .photo-credit, .lesson small.photo-credit { font: 7.5pt/1.14 sans-serif; letter-spacing:normal; text-transform:none; overflow-wrap:anywhere; }
+.lesson small.photo-credit { margin-top:.04in; color:#344d58; text-align:left; }
 @media print {
-  .photo-credit a:last-child::after { content:" " attr(href); display:block; }
+  .photo-credit a:last-of-type::after { content:" " attr(href); display:block; }
 }
 .card .w { font-size: 24pt; font-weight: 700; line-height: 1.1; }
 .card .t { font-size: 11pt; color: #6b728c; }
@@ -96,7 +98,7 @@ h1, h2, h3 { font-family: 'Fredoka', 'Trebuchet MS', sans-serif; margin: 0; }
 .lesson th { background: #eff6f1; font-weight: 400; width: 1.27in; font-size: 9.5pt; }
 .lesson td:first-of-type { width: 3.17in; font-size: 10pt; }
 .lesson td b { color: #19374a; }
-.practice { align-items: stretch; font-size: 10.5pt; }
+.practice { align-items: stretch; font-size: 10.5pt; padding-bottom: .04in; }
 .practice > div { width: 50%; padding-left: .14in; border-left: 4px solid #e6ac39; }
 .lesson .foot, .start .foot { left: .52in; color: #415b68; }
 .start { font-size: 13pt; }

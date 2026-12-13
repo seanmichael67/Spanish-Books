@@ -196,15 +196,38 @@ test('Animales keeps the corrected feeding example, wildlife plates, captions an
   const bear = getBook('el-oso');
   assert.equal(bear.thumbnail, 'thumb-wild.webp');
   assert.equal(bear.pages[4].image, 'page-04-wild.webp');
+});
+
+test('all selected photographs, thumbnails and recordings match their sources and printed credits', () => {
   const credits = require('../site/data/animales-credits.json');
-  for (const b of [duck, bear]) {
-    for (const p of b === duck ? [page] : b.pages) {
-      const entry = credits[b.slug][p.image];
-      assert.ok(entry?.credit && entry.source.startsWith('https://') && entry.license);
-      const bytes = fs.readFileSync(path.join(__dirname, '../books', b.folder, 'images', p.image));
-      assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'), entry.sha256);
+  const audio = require('../site/data/animales-audio.json');
+  const { lessons } = require('../api/_lib/lessons');
+  const { validateBook } = require('../site/scripts/check-lessons');
+  const originals = new Set();
+  for (const b of animals) {
+    const images = credits[b.slug];
+    assert.equal(Object.keys(images).length, 8);
+    assert.equal(Object.keys(audio.books[b.slug]).length, 13);
+    assert.equal(images[b.thumbnail].originalSha256, images[b.pages[0].image].originalSha256);
+    const html = renderPrintable({ title: b.title, books: [b] });
+    for (const [i, page] of b.pages.entries()) {
+      const entry = images[page.image];
+      assert.ok(entry.credit && entry.source.startsWith('https://') && entry.license);
+      originals.add(entry.originalSha256);
+      if (!entry.license.startsWith('CC BY')) continue;
+      const copies = 3 + Number(lessons[b.slug].targets.some(([, p]) => p === i));
+      assert.equal(html.split('commons.wikimedia.org/?curid=' + entry.commonsId).length - 1, copies);
+      assert.ok(html.includes(entry.licenseUrl));
     }
+    // Falling back to a real file from a retired edition must still stop this build.
+    const book = structuredClone(b);
+    book.pages[1].image = 'page-01.webp';
+    assert.throws(() => validateBook(book, lessons[b.slug]), /missing photograph source/);
+    book.pages[1].image = b.pages[1].image;
+    book.pages[0].audio = 'page-00.mp3';
+    assert.throws(() => validateBook(book, lessons[b.slug]), /recording needs a source review/);
   }
+  assert.equal(originals.size, 56);
 });
 
 test('review requires two different reviewers and a nonfuture date', () => {

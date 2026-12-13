@@ -1,0 +1,468 @@
+{
+  "voices": {
+    "es": "es-MX-DaliaNeural",
+    "en": "en-US-JennyNeural"
+  },
+  "method": "edge-tts (per repository generation records)",
+  "sources": {
+    "library": {
+      "commit": "22f4b86e808f60c55a2c01f8340a6d89f0e238d8",
+      "generator": "scripts/gen_audio_edge.py",
+      "notes": "Existing narration and Spanish words"
+    },
+    "correction": {
+      "commit": "85531c6a1b07688fa66a701b9ef62b25b7336b72",
+      "generator": "site/scripts/make-audio.py",
+      "notes": "Corrected El Perro and El Conejo clips"
+    },
+    "cover": {
+      "commit": "132d5345bfd62ca56f5afc9906864e76e04077fc",
+      "derivedFrom": "22f4b86e808f60c55a2c01f8340a6d89f0e238d8",
+      "notes": "Spanish page-00 through 1.4 s, then English page-06 from 1.4 s"
+    },
+    "grass": {
+      "commit": "132d5345bfd62ca56f5afc9906864e76e04077fc",
+      "derivedFrom": "22f4b86e808f60c55a2c01f8340a6d89f0e238d8",
+      "notes": "Duck page-04 to 0.815 s, horse page-04 [0.973,2.500), duck [2.340,3.615), horse from 3.925 s"
+    },
+    "word": {
+      "commit": "132d5345bfd62ca56f5afc9906864e76e04077fc",
+      "derivedFrom": "22f4b86e808f60c55a2c01f8340a6d89f0e238d8",
+      "notes": "Copy of El Caballo word-pasto.mp3"
+    }
+  },
+  "books": {
+    "el-oso": {
+      "page-00-bilingual.mp3": {
+        "sha256": "d5d4d987718607dc76b435cb6dd4f5919d8295f10c0fac06312bb5ee869d7fd6",
+        "source": "cover"
+      },
+      "page-01.mp3": {
+        "sha256": "825084699bde866031f92616341d8ce7b262ef6822fe2de3b4de897edaffca81",
+        "source": "library"
+      },
+      "page-02.mp3": {
+        "sha256": "8fbb3e9c4284208dce1a27ddc1500f2b1e4770b4c339983da1380a7a2a11d6b4",
+        "source": "library"
+      },
+      "page-03.mp3": {
+        "sha256": "9d43486d70f7b7b2457918a5c579510624478f5b34681cc5b6b78b45403fbf8c",
+        "source": "library"
+      },
+      "page-04.mp3": {
+        "sha256": "8f20a9960d2e5e844f14a910a006f4bdc6ff76771188125420e988d1a25fcb3b",
+        "source": "library"
+      },
+      "page-05.mp3": {
+        "sha256": "f44c3768da3409c31487a6c7d1cac1b83776f3a642f4a835712b30157b13ca52",
+        "source": "library"
+      },
+      "page-06.mp3": {
+        "sha256": "b2c13f4f3c3de33fb4c27b590d5e55599a6fee54fe2ea7a5f5d684e8d51c4087",
+        "source": "library"
+      },
+      "word-oso.mp3": {
+        "sha256": "7a97dbc2ac6a174b36507775f8d2241b46f88207c63d040d869cd332cec850dd",
+        "source": "library"
+      },
+      "word-grande.mp3": {
+        "sha256": "e8b0388baa10470b3993edae1650d2a341d1bdde6d0bf04a7cd640ce2a7e5d4c",
+        "source": "library"
+      },
+      "word-cafe.mp3": {
+        "sha256": "88afca4da9f01c795f23d830bdd7f425135db59ab16a4fd396f7da7c89508bf1",
+        "source": "library"
+      },
+      "word-fuerte.mp3": {
+        "sha256": "72a2b5dec984e41052faa97a5c60c478590a86451e590caebed4d9f6445de2e9",
+        "source": "library"
+      },
+      "word-camina.mp3": {
+        "sha256": "6406525507aa4aea29384eeac104bcd3cc9236b73befcd8d555318c1fcd49a71",
+        "source": "library"
+      },
+      "word-bosque.mp3": {
+        "sha256": "45ba5f6df16db2dba14577dc1da4ec8b3e0e693d798f78e5c98cce2bb135f450",
+        "source": "library"
+      }
+    },
+    "el-gato": {
+      "page-00-bilingual.mp3": {
+        "sha256": "3b28e1d347d9e8a8f2aee6c4b705435ef8a074e42fc85b34478397fb9d89a6df",
+        "source": "cover"
+      },
+      "page-01.mp3": {
+        "sha256": "c741f8e9b217d3b13723d1868b9fc2cfe4d76004efbec3046807af7ab7b870dc",
+        "source": "library"
+      },
+      "page-02.mp3": {
+        "sha256": "fc6885e49af760ddf7aa42a7ba7d0c4a3434890bbbd348c2ff339b92a44340ff",
+        "source": "library"
+      },
+      "page-03.mp3": {
+        "sha256": "0b8abd0fb65e48f635211d219cb89289114a2a19aea80492e2622d56c351a116",
+        "source": "library"
+      },
+      "page-04.mp3": {
+        "sha256": "9c4c2490fbef902045d8f08e500bdb4f1f924253cc4addb8f78f7cf66504304c",
+        "source": "library"
+      },
+      "page-05.mp3": {
+        "sha256": "74f3f08bf919ab86cbf45ac292dfade50005e1b0fe56167489eeba2fd48f14a9",
+        "source": "library"
+      },
+      "page-06.mp3": {
+        "sha256": "07c717090748a8a0f439f4acea6128ae22e1524513b37a7a872c765c56e077e8",
+        "source": "library"
+      },
+      "word-gato.mp3": {
+        "sha256": "d19ceb26989912635eb586abf4602264e4a06045a6d05c1aa9abd38a3246385d",
+        "source": "library"
+      },
+      "word-pequeno.mp3": {
+        "sha256": "e0266585499da7235ed76327fe0d7fe5b62ffef4bdbf23a00cc6aa5d29e3afb8",
+        "source": "library"
+      },
+      "word-suave.mp3": {
+        "sha256": "47a7b23a33c7edf8cc5fe999e4e3f79e9de99a2c69397cb22e05b20116884623",
+        "source": "library"
+      },
+      "word-bigotes.mp3": {
+        "sha256": "375aaf19e48abd7f1c15a10e1272571efbcfd0ebf779919972cd94b6356ef54a",
+        "source": "library"
+      },
+      "word-juega.mp3": {
+        "sha256": "55160dea886b917e6a1cc54f00ab4a095d3fcd645e6f88fab2db1e6a4db615b7",
+        "source": "library"
+      },
+      "word-duerme.mp3": {
+        "sha256": "ac149cd4410c541942ac7d6f1c9ea3f566931ffb47a000358e11f79dd699ebaf",
+        "source": "library"
+      }
+    },
+    "el-perro": {
+      "page-00-bilingual.mp3": {
+        "sha256": "b2037175b3048fd0b45b1d6f63ffc2434c6ff2f32330c791ea4924340083b5ae",
+        "source": "cover"
+      },
+      "page-01-fix.mp3": {
+        "sha256": "9d2fa8b6cb75831c3bfb4cc424558eb1c845b9219b3b8043d23ee7ef2d024e80",
+        "source": "correction"
+      },
+      "page-02.mp3": {
+        "sha256": "bc5ab163c8429fd3717bbb5c9d9db8e7ad379e2f5d66808b31f9f41851c63c7b",
+        "source": "library"
+      },
+      "page-03.mp3": {
+        "sha256": "01aeb1a80b4712a075a8368a33e44d1c3163c60ab720172ad814773b453f5270",
+        "source": "library"
+      },
+      "page-04.mp3": {
+        "sha256": "23c58ecad4f6f1730d7ae636e3a11862bad732284564b2dd563847c61e2ff9d7",
+        "source": "library"
+      },
+      "page-05.mp3": {
+        "sha256": "7cb335516c1c5d5206ad715fa75a48c1877cb06c97922e492a0cd11abe707b2d",
+        "source": "library"
+      },
+      "page-06.mp3": {
+        "sha256": "ba246bf6b85358be6e5e63d8a5f21cebd86043371eb53398fc5967a6d3d8d01d",
+        "source": "library"
+      },
+      "word-perro.mp3": {
+        "sha256": "dcae6a5c29355e9c213ebd6bb71d24b80f7aeca9506eb3f98828af466198300d",
+        "source": "library"
+      },
+      "word-amigo.mp3": {
+        "sha256": "e2cc0a08bf9a8f6dd5b4eda9d16bcde0d7fe4c5ff3ce87c98b40790a260ab556",
+        "source": "library"
+      },
+      "word-corre.mp3": {
+        "sha256": "8ddf2c615e2be414de6121d14fef07a75c1072c73fe21504dd022cdf751514f1",
+        "source": "library"
+      },
+      "word-cola.mp3": {
+        "sha256": "013b6fa3f93b85e6fc5e634cb26987f2acee477b7c2f83a1ab4f8395d61ccec1",
+        "source": "library"
+      },
+      "word-ladra.mp3": {
+        "sha256": "6a6223d414a69df03e5ca856e2bf7815a2b0c5bdac0f0b0fd0ca5f54557dfe81",
+        "source": "library"
+      },
+      "word-parque.mp3": {
+        "sha256": "26be11fe6c33b26f4b8623360417a75184c9f821dd296d273e429a2f8e6e314c",
+        "source": "library"
+      }
+    },
+    "el-conejo": {
+      "page-00-bilingual.mp3": {
+        "sha256": "a0fff2f8435b3d7a0ff5238ac8df64d45d8ef6ecd6a3a4f5188e69bc5ba5f56a",
+        "source": "cover"
+      },
+      "page-01.mp3": {
+        "sha256": "e1257955c16f1843b66a56eddc01c065d260f907f6fa2837754c600e05795e91",
+        "source": "library"
+      },
+      "page-02.mp3": {
+        "sha256": "ed167ac28d63be398e1e6749016a4c64d0a84a2e0f37c9bf5410d79d1e11cd88",
+        "source": "library"
+      },
+      "page-03-fix.mp3": {
+        "sha256": "274bdffbdb4626c47c5a33c201f629afeaf872c738470013d642e704d6778fb2",
+        "source": "correction"
+      },
+      "page-04.mp3": {
+        "sha256": "d642aec90db2ff8224d71f41db8d60777709c3a42a8d29302eaa483eb0686229",
+        "source": "library"
+      },
+      "page-05.mp3": {
+        "sha256": "2738277d526b52b86396b57be9ade603ad8d303ed455f8f36a35dbed18789498",
+        "source": "library"
+      },
+      "page-06.mp3": {
+        "sha256": "86d1c5d6957a7b9336f72669026df0ea09fb0f63d0a0eda937e5f50f15281192",
+        "source": "library"
+      },
+      "word-conejo.mp3": {
+        "sha256": "178aea124410f1d1b2a2f6ecfe4f4178136704c16162608e6c3921800afa8514",
+        "source": "library"
+      },
+      "word-salta.mp3": {
+        "sha256": "4fe6fb7599d96a530f1a218c0d238d81a32a90840b6f1ced05611530f240f616",
+        "source": "library"
+      },
+      "word-orejas.mp3": {
+        "sha256": "55ff6f5b04e65b642dad8a46f5bab76c91e8124cef1c27e94dbd5e62a2203001",
+        "source": "library"
+      },
+      "word-zanahorias.mp3": {
+        "sha256": "547c1defb8c8b7a765a7bf4a1f847aae26226f5f41c8341918375e2765a9e9b3",
+        "source": "correction"
+      },
+      "word-blanco.mp3": {
+        "sha256": "130b3c361445387d8b81f395f6d1a8648399ae564c1d1dd29a355e1d97f92e08",
+        "source": "library"
+      },
+      "word-jardin.mp3": {
+        "sha256": "63bc9d048bfc128726fad477ad0f33e395cf4776151906b56447385b7f60ab46",
+        "source": "library"
+      }
+    },
+    "el-caballo": {
+      "page-00-bilingual.mp3": {
+        "sha256": "a8e8e30eca69e050143df8742288ab6eaa538976a8f99578f62a96cca3b53a4a",
+        "source": "cover"
+      },
+      "page-01.mp3": {
+        "sha256": "52ef073d42831254828eacc01fb67671a06ad0de649a9435514eb425333704fa",
+        "source": "library"
+      },
+      "page-02.mp3": {
+        "sha256": "0359315964c70cff401133d50a6b7f39330b535b093c6e83ef296b3a0d3f0fb7",
+        "source": "library"
+      },
+      "page-03.mp3": {
+        "sha256": "72581636013edf0dea2a89733e9bb5e275f1012600503935a0964ace5d5e7071",
+        "source": "library"
+      },
+      "page-04.mp3": {
+        "sha256": "7714a0a7bc13940619c644ff913fbfd21cce3cac463c56c9cd7d65065a8cee6b",
+        "source": "library"
+      },
+      "page-05.mp3": {
+        "sha256": "6620c7f2fa07194249c2d66484ee2a1b23af4452cf9bf1fb87314ff1dd0c72d1",
+        "source": "library"
+      },
+      "page-06.mp3": {
+        "sha256": "98ee23359608b9e17c28ab42761889c466d8f0904e971f7221e1cb74ff81c594",
+        "source": "library"
+      },
+      "word-caballo.mp3": {
+        "sha256": "837c514ff39a4902bfc550386aaa8b9ba31d58f582af5fe51e69512adbfb3e4a",
+        "source": "library"
+      },
+      "word-rapido.mp3": {
+        "sha256": "752d6993f7c664bb808ba1af4bca3df710850ffd29dbd1fbe08e69b2cb2b0638",
+        "source": "library"
+      },
+      "word-fuerte.mp3": {
+        "sha256": "72a2b5dec984e41052faa97a5c60c478590a86451e590caebed4d9f6445de2e9",
+        "source": "library"
+      },
+      "word-crin.mp3": {
+        "sha256": "dd7400e9810eb734353d89d7d38330f3482fdb44b61f286fbaa1333ed58aaad1",
+        "source": "library"
+      },
+      "word-pasto.mp3": {
+        "sha256": "3678a3a8ff1bd4bcfe0adb6fcb701c94998f58ed791d50a1b0a6c94bc3973632",
+        "source": "library"
+      },
+      "word-granja.mp3": {
+        "sha256": "ffcf2cc962780abe0112acf6c47fa6af1debe40921ebe1de3c2de85ef280e3b3",
+        "source": "library"
+      }
+    },
+    "la-vaca": {
+      "page-00-bilingual.mp3": {
+        "sha256": "972b38de13c0e614904c0004e0069909ff8c0a7e1596dcb724e297f8240333d4",
+        "source": "cover"
+      },
+      "page-01.mp3": {
+        "sha256": "647ed0e999691e2daf0e6385a27249fb0bab0bd94326ec7524b04028e3a4a583",
+        "source": "library"
+      },
+      "page-02.mp3": {
+        "sha256": "33e165f77c337f51bfd9cf2a8a56440c28831c4c6a32e81ddf39beeda3dc18ac",
+        "source": "library"
+      },
+      "page-03.mp3": {
+        "sha256": "5077b4378a9b6d9bcce48bd3ce260ebd78a27e8643b9bffa30973f5a2d6779f9",
+        "source": "library"
+      },
+      "page-04.mp3": {
+        "sha256": "37669927ab8a5ab5a1341bdef8362b92d8ba56e6b7f7050995f0e7cd9d90e444",
+        "source": "library"
+      },
+      "page-05.mp3": {
+        "sha256": "90fa5bcbb9beea206099630a17a63e5f0e7590af6e038e36fabc2eea6f08cb73",
+        "source": "library"
+      },
+      "page-06.mp3": {
+        "sha256": "2911710fd21e79cda54c37817090ecda8d7efd02aa59c183f5ad65a216320e1f",
+        "source": "library"
+      },
+      "word-vaca.mp3": {
+        "sha256": "93e3db4070d598f21f2297cdde3f87b7e6b6c5738ac89945773a9542c027c7bb",
+        "source": "library"
+      },
+      "word-leche.mp3": {
+        "sha256": "f21d287dc704176c778bc52c23acab7add3c53a41acae62e8376ce3a2bc5c83a",
+        "source": "library"
+      },
+      "word-grande.mp3": {
+        "sha256": "e8b0388baa10470b3993edae1650d2a341d1bdde6d0bf04a7cd640ce2a7e5d4c",
+        "source": "library"
+      },
+      "word-manchas.mp3": {
+        "sha256": "735ac46e2ab054e6d62acf12d664be0510bb54ba607b1de10ecadca25e5123f1",
+        "source": "library"
+      },
+      "word-mu.mp3": {
+        "sha256": "895911b766589494a4df94fb07a63bb0de929f2146127d7bb88a427b1e995d09",
+        "source": "library"
+      },
+      "word-campo.mp3": {
+        "sha256": "8133dcea1bed5c7d3cb738baf2ccf5973f0243bc03ebf1d20915162f36d3daf8",
+        "source": "library"
+      }
+    },
+    "el-pato": {
+      "page-00-bilingual.mp3": {
+        "sha256": "f1341f508985ee4a7b4b39d103aa0a19ceded330edc00c76e31e0b194b701add",
+        "source": "cover"
+      },
+      "page-01.mp3": {
+        "sha256": "cfc34a3c31b8ecaa9c42019d127a0eff4b8448729069dd1f85651a917affece8",
+        "source": "library"
+      },
+      "page-02.mp3": {
+        "sha256": "779cf302a6f31ff39f088bff8b3902e6ca408725c8fc0e2f6f1809a3cc49f36a",
+        "source": "library"
+      },
+      "page-03.mp3": {
+        "sha256": "d42d8c4fd518aa7835ad112c6586e99d56c07f59aa471e9785dd1fa8306130fc",
+        "source": "library"
+      },
+      "page-04-fix.mp3": {
+        "sha256": "69850af4f2736d7addec78bdd5ff4e29eeddfe338e21b4c0ebf3aead2227f3b0",
+        "source": "grass"
+      },
+      "page-05.mp3": {
+        "sha256": "b13a76b13f6b06edff457cecdeae458d4259d5de29794dc02bf6c47624a0247d",
+        "source": "library"
+      },
+      "page-06.mp3": {
+        "sha256": "d58ae9c2ce97ff26047b000be4bd832592806b39abbf217f6d4721c6b9f2fbfc",
+        "source": "library"
+      },
+      "word-pato.mp3": {
+        "sha256": "fa37bed66c355d3459190fa46b476c4d7274172ca0bc2e2febe942096609d9bc",
+        "source": "library"
+      },
+      "word-nada.mp3": {
+        "sha256": "f9f9d4751034ccc797421c8ce8bca2eaef0ad7f6afd9dd29a476f1346be57ef0",
+        "source": "library"
+      },
+      "word-plumas.mp3": {
+        "sha256": "3dd74ce4d777f3b4bfd434c858ac6086e9327b578d7051e0ddb08edfaccc121d",
+        "source": "library"
+      },
+      "word-cuac.mp3": {
+        "sha256": "ac281922cbe61fff316b7b8ba80a5a7c38b9c9031a49f7639e44ca0f4a0bc7d2",
+        "source": "library"
+      },
+      "word-pasto.mp3": {
+        "sha256": "3678a3a8ff1bd4bcfe0adb6fcb701c94998f58ed791d50a1b0a6c94bc3973632",
+        "source": "word"
+      },
+      "word-lago.mp3": {
+        "sha256": "6471c4282107da4ceca4184ddec400e3d9319b7e5265142c3965ba570895ee60",
+        "source": "library"
+      }
+    },
+    "la-oveja": {
+      "page-00-bilingual.mp3": {
+        "sha256": "332621e8945b14d41f3a67fb73a6c5b2f488ef89d6dfd340eb993614326e4497",
+        "source": "cover"
+      },
+      "page-01.mp3": {
+        "sha256": "5f3b89878f851261136f556c6b610b8d4b0b216f1d8fefe3b44516d25640b58d",
+        "source": "library"
+      },
+      "page-02.mp3": {
+        "sha256": "62308684f119502dfd1365d12673201585430f538047c6a6b27c9c02e3162cba",
+        "source": "library"
+      },
+      "page-03.mp3": {
+        "sha256": "cced9180bfa7c0af12e421c74bb2312068ed00ae8facf206e8ca3f868f217682",
+        "source": "library"
+      },
+      "page-04.mp3": {
+        "sha256": "a330f98e8fe25203c8f0185880560d6c3f52f61a11021adb5ad4ca34cbd4871c",
+        "source": "library"
+      },
+      "page-05.mp3": {
+        "sha256": "617012f015b56029221b7463c1ca4fb8ec5bb456489628e3f05dc677c12dc525",
+        "source": "library"
+      },
+      "page-06.mp3": {
+        "sha256": "9aaaa9254836256fd9b5580a2e150b810f8eae2b616919cdd49cfb7ae6df47cf",
+        "source": "library"
+      },
+      "word-oveja.mp3": {
+        "sha256": "71c488df7533988433745f3edd70844ac88a36d25760e8bdb7db367fb231975d",
+        "source": "library"
+      },
+      "word-lana.mp3": {
+        "sha256": "c22fc72731b32810c4f051e9f785aa1a7a0d71694537fc8638ee944c5f68f2c1",
+        "source": "library"
+      },
+      "word-suave.mp3": {
+        "sha256": "3ae0e33351c29e6304de78d11e7e4494df197fda2eb86bc463621534f8ff8f15",
+        "source": "library"
+      },
+      "word-bee.mp3": {
+        "sha256": "82e40b687cfaca3be465ea5e3699e34807d24f736cad24d54308d82711b03cec",
+        "source": "library"
+      },
+      "word-pasto.mp3": {
+        "sha256": "3678a3a8ff1bd4bcfe0adb6fcb701c94998f58ed791d50a1b0a6c94bc3973632",
+        "source": "library"
+      },
+      "word-rebano.mp3": {
+        "sha256": "711c64ffeae7e235eea85b693f293931d9eacd9caf94283286f1922a247136a5",
+        "source": "library"
+      }
+    }
+  }
+}

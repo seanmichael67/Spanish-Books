@@ -74,24 +74,79 @@
    "0": {
     "es": "El Perro",
     "en": "The Dog",
-    "audio": "page-00-bilingual.mp3"
+    "audio": "page-00-bilingual.mp3",
+    "image": "page-00-field.webp"
    },
    "1": {
     "es": "El perro es mi amigo.",
-    "en": "The dog is my friend."
+    "en": "The dog is my friend.",
+    "image": "page-01-field.webp"
+   },
+   "2": {
+    "es": "El perro corre.",
+    "en": "The dog runs.",
+    "image": "page-02-field.webp"
+   },
+   "3": {
+    "es": "El perro tiene cola.",
+    "en": "The dog has a tail.",
+    "image": "page-03-field.webp"
+   },
+   "4": {
+    "es": "El perro ladra.",
+    "en": "The dog barks.",
+    "image": "page-04-field.webp"
+   },
+   "5": {
+    "es": "El perro está en el parque.",
+    "en": "The dog is in the park.",
+    "image": "page-05-field.webp"
+   },
+   "6": {
+    "es": "¡El perro!",
+    "en": "The dog!",
+    "image": "page-06-field.webp"
    }
-  }
+  },
+  "thumbnail": "thumb-field.webp"
  },
  "el-conejo": {
   "pages": {
    "0": {
     "es": "El Conejo",
     "en": "The Rabbit",
-    "audio": "page-00-bilingual.mp3"
+    "audio": "page-00-bilingual.mp3",
+    "image": "page-00-field.webp"
    },
    "3": {
     "es": "El conejo come zanahorias.",
-    "en": "The rabbit eats carrots."
+    "en": "The rabbit eats carrots.",
+    "image": "page-03-field.webp"
+   },
+   "1": {
+    "es": "El conejo salta.",
+    "en": "The rabbit jumps.",
+    "image": "page-01-field.webp"
+   },
+   "2": {
+    "es": "El conejo tiene orejas largas.",
+    "en": "The rabbit has long ears.",
+    "image": "page-02-field.webp"
+   },
+   "4": {
+    "es": "El conejo es blanco.",
+    "en": "The rabbit is white.",
+    "image": "page-04-field.webp"
+   },
+   "5": {
+    "es": "El conejo está en el jardín.",
+    "en": "The rabbit is in the garden.",
+    "image": "page-05-field.webp"
+   },
+   "6": {
+    "es": "¡El conejo!",
+    "en": "The rabbit!",
+    "image": "page-06-field.webp"
    }
   },
   "vocab": {
@@ -99,7 +154,8 @@
     "es": "zanahorias",
     "en": "carrots"
    }
-  }
+  },
+  "thumbnail": "thumb-field.webp"
  },
  "el-desayuno": {
   "pages": {
@@ -230,40 +286,162 @@
    "0": {
     "es": "El Gato",
     "en": "The Cat",
-    "audio": "page-00-bilingual.mp3"
+    "audio": "page-00-bilingual.mp3",
+    "image": "page-00-field.webp"
+   },
+   "1": {
+    "es": "El gato es pequeño.",
+    "en": "The cat is small.",
+    "image": "page-01-field.webp"
+   },
+   "2": {
+    "es": "El gato es suave.",
+    "en": "The cat is soft.",
+    "image": "page-02-field.webp"
+   },
+   "3": {
+    "es": "El gato tiene bigotes.",
+    "en": "The cat has whiskers.",
+    "image": "page-03-field.webp"
+   },
+   "4": {
+    "es": "El gato juega.",
+    "en": "The cat plays.",
+    "image": "page-04-field.webp"
+   },
+   "5": {
+    "es": "El gato duerme.",
+    "en": "The cat sleeps.",
+    "image": "page-05-field.webp"
+   },
+   "6": {
+    "es": "¡El gato!",
+    "en": "The cat!",
+    "image": "page-06-field.webp"
    }
-  }
+  },
+  "thumbnail": "thumb-field.webp"
  },
  "el-caballo": {
   "pages": {
    "0": {
     "es": "El Caballo",
     "en": "The Horse",
-    "audio": "page-00-bilingual.mp3"
+    "audio": "page-00-bilingual.mp3",
+    "image": "page-00-field.webp"
+   },
+   "1": {
+    "es": "El caballo es rápido.",
+    "en": "The horse is fast.",
+    "image": "page-01-field.webp"
+   },
+   "2": {
+    "es": "El caballo es fuerte.",
+    "en": "The horse is strong.",
+    "image": "page-02-field.webp"
+   },
+   "3": {
+    "es": "El caballo tiene crin.",
+    "en": "The horse has a mane.",
+    "image": "page-03-field.webp"
+   },
+   "4": {
+    "es": "El caballo come pasto.",
+    "en": "The horse eats grass.",
+    "image": "page-04-field.webp"
+   },
+   "5": {
+    "es": "El caballo está en la granja.",
+    "en": "The horse is on the farm.",
+    "image": "page-05-field.webp"
+   },
+   "6": {
+    "es": "¡El caballo!",
+    "en": "The horse!",
+    "image": "page-06-field.webp"
    }
-  }
+  },
+  "thumbnail": "thumb-field.webp"
  },
  "la-vaca": {
   "pages": {
    "0": {
     "es": "La Vaca",
     "en": "The Cow",
-    "audio": "page-00-bilingual.mp3"
+    "audio": "page-00-bilingual.mp3",
+    "image": "page-00-field.webp"
+   },
+   "1": {
+    "es": "La vaca da leche.",
+    "en": "The cow gives milk.",
+    "image": "page-01-field.webp"
+   },
+   "2": {
+    "es": "La vaca es grande.",
+    "en": "The cow is big.",
+    "image": "page-02-field.webp"
+   },
+   "3": {
+    "es": "La vaca tiene manchas.",
+    "en": "The cow has spots.",
+    "image": "page-03-field.webp"
+   },
+   "4": {
+    "es": "La vaca dice mu.",
+    "en": "The cow says moo.",
+    "image": "page-04-field.webp"
+   },
+   "5": {
+    "es": "La vaca está en el campo.",
+    "en": "The cow is in the field.",
+    "image": "page-05-field.webp"
+   },
+   "6": {
+    "es": "¡La vaca!",
+    "en": "The cow!",
+    "image": "page-06-field.webp"
    }
-  }
+  },
+  "thumbnail": "thumb-field.webp"
  },
  "el-pato": {
   "pages": {
    "0": {
     "es": "El Pato",
     "en": "The Duck",
-    "audio": "page-00-bilingual.mp3"
+    "audio": "page-00-bilingual.mp3",
+    "image": "page-00-field.webp"
    },
    "4": {
     "es": "El pato come pasto.",
     "en": "The duck eats grass.",
     "image": "page-04-grass.webp",
     "audio": "page-04-fix.mp3"
+   },
+   "1": {
+    "es": "El pato nada.",
+    "en": "The duck swims.",
+    "image": "page-01-field.webp"
+   },
+   "2": {
+    "es": "El pato tiene plumas.",
+    "en": "The duck has feathers.",
+    "image": "page-02-field.webp"
+   },
+   "3": {
+    "es": "El pato dice cuac.",
+    "en": "The duck says quack.",
+    "image": "page-03-field.webp"
+   },
+   "5": {
+    "es": "El pato está en el lago.",
+    "en": "The duck is in the lake.",
+    "image": "page-05-field.webp"
+   },
+   "6": {
+    "es": "¡El pato!",
+    "en": "The duck!",
+    "image": "page-06-field.webp"
    }
   },
   "vocab": {
@@ -272,15 +450,48 @@
     "en": "grass",
     "emoji": "🌱"
    }
-  }
+  },
+  "thumbnail": "thumb-field.webp"
  },
  "la-oveja": {
   "pages": {
    "0": {
     "es": "La Oveja",
     "en": "The Sheep",
-    "audio": "page-00-bilingual.mp3"
+    "audio": "page-00-bilingual.mp3",
+    "image": "page-00-field.webp"
+   },
+   "1": {
+    "es": "La oveja tiene lana.",
+    "en": "The sheep has wool.",
+    "image": "page-01-field.webp"
+   },
+   "2": {
+    "es": "La oveja es suave.",
+    "en": "The sheep is soft.",
+    "image": "page-02-field.webp"
+   },
+   "3": {
+    "es": "La oveja dice bee.",
+    "en": "The sheep says baa.",
+    "image": "page-03-field.webp"
+   },
+   "4": {
+    "es": "La oveja come pasto.",
+    "en": "The sheep eats grass.",
+    "image": "page-04-field.webp"
+   },
+   "5": {
+    "es": "La oveja está en el rebaño.",
+    "en": "The sheep is in the flock.",
+    "image": "page-05-field.webp"
+   },
+   "6": {
+    "es": "¡La oveja!",
+    "en": "The sheep!",
+    "image": "page-06-field.webp"
    }
-  }
+  },
+  "thumbnail": "thumb-field.webp"
  }
 }

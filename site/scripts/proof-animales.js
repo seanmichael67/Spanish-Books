@@ -133,19 +133,22 @@ async function proof() {
       const cropped = await page.locator('.sheet:visible').evaluateAll((sheets) =>
         sheets.flatMap((sheet, i) => {
           const bounds = sheet.getBoundingClientRect();
-          const overflow = [
+          return [
             ...sheet.querySelectorAll('.photo-credit, .words, .card, .practice, .foot, .pair, .trace, .stars'),
-          ].some((el) => {
+          ].flatMap((el) => {
             const r = el.getBoundingClientRect();
-            return (
+            const overflow =
               r.left < bounds.left ||
               r.right > bounds.right + 1 ||
               r.bottom > bounds.bottom + 1 ||
               el.scrollWidth > el.clientWidth + 1 ||
-              el.scrollHeight > el.clientHeight + 1
-            );
+              el.scrollHeight > el.clientHeight + 1;
+            return overflow
+              ? [
+                  `${i + 1}/${el.className} (${el.scrollWidth}×${el.scrollHeight} in ${el.clientWidth}×${el.clientHeight}): ${el.textContent.trim().slice(0, 32)}`,
+                ]
+              : [];
           });
-          return overflow ? [i + 1] : [];
         }),
       );
       assert.deepEqual(cropped, [], 'Printed content exceeds sheet bounds on ' + cropped.join(', '));

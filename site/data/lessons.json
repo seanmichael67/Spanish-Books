@@ -3,7 +3,7 @@
     "goal": "Show which cat is playing and which is sleeping.",
     "targets": [["juega", 4], ["duerme", 5]],
     "days": [
-      ["¿Dónde está el gato?", "Where is the cat?", "Read aloud. Pause at the toy under its paw and wait for a look or point."],
+      ["¿Dónde está el gato?", "Where is the cat?", "Read aloud. Pause at the toy between its paws and wait for a look or point."],
       ["Juega. Ahora duerme.", "Play. Now sleep.", "Bat a pretend toy, then rest your cheek on your hands. Switch roles."],
       ["¿Cuál juega?", "Which one is playing?", "Show both pictures. Wait. Swap the cards and ask which cat sleeps."],
       ["El gato…", "The cat…", "Let the child act or finish the line. Expand a gesture into “El gato duerme.”"],
@@ -18,11 +18,11 @@
     "days": [
       ["Mira al perro.", "Look at the dog.", "Read the book. Pause on the running dog. Follow its path with a finger."],
       ["El perro corre.", "The dog runs.", "Run two fingers across the table. Wiggle one finger for the tail."],
-      ["¿Dónde está la cola?", "Where is the tail?", "Offer both photos. Wait for a point to the white tip. Switch sides."],
+      ["¿Dónde está la cola?", "Where is the tail?", "Offer both photos. Invite a point to any tail. Switch sides and find the white tip."],
       ["¿Qué hace el perro?", "What is the dog doing?", "Accept finger running or “corre.” Add the full sentence together."],
       ["Haz correr al perro.", "Make the dog run.", "Put the photos away. Offer a toy dog. Ask for a run, then a tail point."]
     ],
-    "home": "¿Dónde está la cola? · Where is the tail? Find it on a stuffed dog, not a live one.",
+    "home": "¿Dónde está la cola? · Where is the tail? Point to it on a stuffed dog.",
     "revisit": "Show a new dog photo. Ask for the tail before giving a clue."
   },
   "el-conejo": {
@@ -44,7 +44,7 @@
     "days": [
       ["Mira la crin.", "Look at the mane.", "Show the whole horse first. Trace its neck, then show the close-up."],
       ["El caballo come pasto.", "The horse eats grass.", "Let a hand be the horse. Lower it to the grass and pretend to chew."],
-      ["¿Dónde está el pasto?", "Where is the grass?", "Offer both pictures. Wait for a look or point. Swap them and ask for crin."],
+      ["¿Cuál come pasto?", "Which one is eating grass?", "Wait for a point to the lowered head. Swap sides and find the mane."],
       ["El caballo tiene…", "The horse has…", "Trace the mane in the air. Accept a gesture, then model “Tiene crin.”"],
       ["Muéstrame la crin.", "Show me the mane.", "Hide the photos. Offer a toy horse. Find the mane, then act out grazing."]
     ],
@@ -70,7 +70,7 @@
     "days": [
       ["Mira cómo nada.", "Look how it swims.", "Read the swimming page. Trace the ripples behind the duck together."],
       ["El pato dice cuac.", "The duck says quack.", "Open and close a hand like a bill. Invite a silent gesture or a quack."],
-      ["¿Cuál dice cuac?", "Which one is quacking?", "Show both photos. Wait for the open bill. Swap the cards and repeat."],
+      ["¿Cuál dice cuac?", "Which one is quacking?", "Both ducks swim. Wait for a point to the open bill. Swap sides and repeat."],
       ["El pato…", "The duck…", "Glide a hand across the table. Invite “nada” or the movement, then echo."],
       ["Haz que el pato nade.", "Make the duck swim.", "Hide the photos. Offer a toy duck and a blue cloth. Now ask for “cuac.”"]
     ],
@@ -81,7 +81,7 @@
     "goal": "Find wool on one sheep and recognize a flock.",
     "targets": [["lana", 1], ["rebaño", 5]],
     "days": [
-      ["Mira la lana.", "Look at the wool.", "Read the close-up page. Trace a curl above the sheep’s face."],
+      ["Mira la lana.", "Look at the wool.", "Read the close-up page. Trace a curl beside the sheep’s neck."],
       ["¡Un rebaño!", "A flock!", "Bring your fingertips together like sheep. Let the child gather them."],
       ["¿Dónde está el rebaño?", "Where is the flock?", "Offer both pictures. Wait for a choice. Swap sides and ask again."],
       ["La oveja tiene…", "The sheep has…", "Accept a curl gesture or “lana.” Model the whole line without testing."],

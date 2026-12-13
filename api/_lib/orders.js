@@ -228,6 +228,21 @@ async function snapshot(order) {
     (bill.billing_reason === 'subscription_create' && bill.amount_paid !== order.total)
   )
     throw new Error('Mismatched subscription invoice');
+  // "paid" can mean a zero balance, including a credit or write-off. Only the
+  // first Checkout invoice may use the authorized offer discount. This pilot
+  // supports one full-price payment per renewal. A different schedule needs
+  // reconciliation, with billing access and the last refund evidence intact.
+  const renewal = bill.billing_reason === 'subscription_cycle';
+  if (
+    (renewal &&
+      (!bill.amount_paid ||
+        bill.subtotal !== order.subtotal ||
+        bill.total !== order.subtotal ||
+        bill.amount_paid !== bill.total)) ||
+    (!renewal && order.invoice && order.invoice !== bill.id)
+  ) {
+    return { ...last, state: canceled ? 'canceled' : order.state === 'refunded' ? 'refunded' : 'inactive' };
+  }
   const result = { invoice: bill.id, current_payment: null, refunded: 0, refund_ids: [], state: 'active' };
   if (bill.amount_paid) {
     const paid = (await list('/v1/invoice_payments', { invoice: bill.id })).filter((p) => p.status === 'paid');

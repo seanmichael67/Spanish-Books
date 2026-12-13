@@ -40,6 +40,48 @@ async function verify() {
       const section = page.locator('#' + book.slug);
       versions[book.slug] = validateBook(book, lessons[book.slug]);
       assert.equal(await section.getAttribute('data-version'), versions[book.slug]);
+      const lesson = lessons[book.slug];
+      const targetPages = lesson.targets.map(([, i]) => i);
+      const dialog = section.locator('dialog');
+      const order = () =>
+        dialog.locator('figure').evaluateAll((cards) => cards.map((card) => Number(card.dataset.photo)));
+      assert.equal(await section.locator('.sources p').count(), 7);
+      await section.locator('.rehearse').click();
+      assert.equal(await dialog.locator('h2').textContent(), lesson.days[2][0]);
+      assert.deepEqual(await order(), targetPages);
+      assert.equal(await dialog.locator('figcaption:visible').count(), 0);
+      assert.ok(
+        await dialog.evaluate(async (d) => {
+          const images = [...d.querySelectorAll('img')];
+          await Promise.all(images.map((image) => image.decode()));
+          return (
+            images.length === 2 &&
+            images.every((im, ix) => {
+              const n = im.closest('figure').dataset.photo;
+              const original = d.closest('section').querySelector('article[data-page="' + n + '"] img');
+              return im.alt === ['Picture one', 'Picture two'][ix] && im.src === original.src;
+            })
+          );
+        }),
+      );
+      await dialog.locator('.reveal').click();
+      assert.deepEqual(
+        await dialog.locator('figcaption:visible b').allTextContents(),
+        targetPages.map((i) => book.pages[i].es),
+      );
+      for (const width of [320, 390, 768, 1024, 1440]) {
+        await page.setViewportSize({ width, height: 850 });
+        assert.ok(await dialog.evaluate((d) => d.scrollWidth <= d.clientWidth), book.slug + ' pair at ' + width);
+      }
+      await dialog.locator('.switch').click();
+      assert.deepEqual(await order(), [...targetPages].reverse());
+      assert.equal(await dialog.locator('figcaption:visible').count(), 0);
+      await dialog.locator('.done').click();
+      await section.locator('.rehearse').click();
+      assert.deepEqual(await order(), targetPages);
+      await page.keyboard.press('Escape');
+      await dialog.waitFor({ state: 'hidden' });
+      assert.equal(await page.locator('output').textContent(), '0 of 56 checked');
       const map = vocabImages(book);
       for (const [i, p] of book.pages.entries()) {
         const row = section.locator('article').nth(i);
@@ -138,7 +180,7 @@ async function verify() {
     assert.equal(await page.locator('output').textContent(), '1 of 56 checked');
     assert.deepEqual(errors, []);
     console.log(
-      'Offline proof verified: 8 editions, 56 images, 104 recordings, 5 widths, highlight, note export, safe resume and stale edition rejection.',
+      'Offline proof verified: 8 editions and picture pairs, 56 images, 104 recordings, 5 widths, highlight, note export, safe resume and stale edition rejection.',
     );
   } finally {
     await browser.close();

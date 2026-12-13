@@ -6709,6 +6709,7 @@
  {
   "slug": "el-gato",
   "folder": "week-02-el-gato",
+  "thumbnail": "thumb-field.webp",
   "order": 2,
   "theme": "animales",
   "emoji": "🐱",
@@ -6720,9 +6721,9 @@
    {
     "es": "El Gato",
     "en": "The Cat",
-    "image": "page-00.webp",
+    "image": "page-00-field.webp",
     "audio": "page-00-bilingual.mp3",
-    "ratio": 1.59,
+    "ratio": 1.5,
     "timing": [
      [
       106,
@@ -6737,9 +6738,9 @@
    {
     "es": "El gato es pequeño.",
     "en": "The cat is small.",
-    "image": "page-01.webp",
+    "image": "page-01-field.webp",
     "audio": "page-01.mp3",
-    "ratio": 1.64,
+    "ratio": 1.5,
     "timing": [
      [
       106,
@@ -6762,9 +6763,9 @@
    {
     "es": "El gato es suave.",
     "en": "The cat is soft.",
-    "image": "page-02.webp",
+    "image": "page-02-field.webp",
     "audio": "page-02.mp3",
-    "ratio": 1.36,
+    "ratio": 1.49,
     "timing": [
      [
       106,
@@ -6787,9 +6788,9 @@
    {
     "es": "El gato tiene bigotes.",
     "en": "The cat has whiskers.",
-    "image": "page-03.webp",
+    "image": "page-03-field.webp",
     "audio": "page-03.mp3",
-    "ratio": 1.78,
+    "ratio": 1.61,
     "timing": [
      [
       106,
@@ -6812,7 +6813,7 @@
    {
     "es": "El gato juega.",
     "en": "The cat plays.",
-    "image": "page-04.webp",
+    "image": "page-04-field.webp",
     "audio": "page-04.mp3",
     "ratio": 1.5,
     "timing": [
@@ -6833,9 +6834,9 @@
    {
     "es": "El gato duerme.",
     "en": "The cat sleeps.",
-    "image": "page-05.webp",
+    "image": "page-05-field.webp",
     "audio": "page-05.mp3",
-    "ratio": 1.51,
+    "ratio": 1.5,
     "timing": [
      [
       106,
@@ -6854,9 +6855,9 @@
    {
     "es": "¡El gato!",
     "en": "The cat!",
-    "image": "page-06.webp",
+    "image": "page-06-field.webp",
     "audio": "page-06.mp3",
-    "ratio": 1.5,
+    "ratio": 1.48,
     "timing": [
      [
       106,
@@ -6916,6 +6917,7 @@
  {
   "slug": "el-perro",
   "folder": "week-03-el-perro",
+  "thumbnail": "thumb-field.webp",
   "order": 3,
   "theme": "animales",
   "emoji": "🐶",
@@ -6927,9 +6929,9 @@
    {
     "es": "El Perro",
     "en": "The Dog",
-    "image": "page-00.webp",
+    "image": "page-00-field.webp",
     "audio": "page-00-bilingual.mp3",
-    "ratio": 1.34,
+    "ratio": 1.5,
     "timing": [
      [
       106,
@@ -6944,9 +6946,9 @@
    {
     "es": "El perro es mi amigo.",
     "en": "The dog is my friend.",
-    "image": "page-01.webp",
+    "image": "page-01-field.webp",
     "audio": "page-01-fix.mp3",
-    "ratio": 1.51,
+    "ratio": 1.33,
     "timing": [
      [
       106,
@@ -6973,9 +6975,9 @@
    {
     "es": "El perro corre.",
     "en": "The dog runs.",
-    "image": "page-02.webp",
+    "image": "page-02-field.webp",
     "audio": "page-02.mp3",
-    "ratio": 1.51,
+    "ratio": 1.5,
     "timing": [
      [
       106,
@@ -6994,9 +6996,9 @@
    {
     "es": "El perro tiene cola.",
     "en": "The dog has a tail.",
-    "image": "page-03.webp",
+    "image": "page-03-field.webp",
     "audio": "page-03.mp3",
-    "ratio": 1.13,
+    "ratio": 1.33,
     "timing": [
      [
       106,
@@ -7019,9 +7021,9 @@
    {
     "es": "El perro ladra.",
     "en": "The dog barks.",
-    "image": "page-04.webp",
+    "image": "page-04-field.webp",
     "audio": "page-04.mp3",
-    "ratio": 1,
+    "ratio": 1.5,
     "timing": [
      [
       106,
@@ -7040,9 +7042,9 @@
    {
     "es": "El perro está en el parque.",
     "en": "The dog is in the park.",
-    "image": "page-05.webp",
+    "image": "page-05-field.webp",
     "audio": "page-05.mp3",
-    "ratio": 1.34,
+    "ratio": 1.25,
     "timing": [
      [
       106,
@@ -7073,9 +7075,9 @@
    {
     "es": "¡El perro!",
     "en": "The dog!",
-    "image": "page-06.webp",
+    "image": "page-06-field.webp",
     "audio": "page-06.mp3",
-    "ratio": 1.34,
+    "ratio": 1.5,
     "timing": [
      [
       106,
@@ -7135,6 +7137,7 @@
  {
   "slug": "el-conejo",
   "folder": "week-04-el-conejo",
+  "thumbnail": "thumb-field.webp",
   "order": 4,
   "theme": "animales",
   "emoji": "🐰",
@@ -7146,9 +7149,9 @@
    {
     "es": "El Conejo",
     "en": "The Rabbit",
-    "image": "page-00.webp",
+    "image": "page-00-field.webp",
     "audio": "page-00-bilingual.mp3",
-    "ratio": 1.61,
+    "ratio": 1.5,
     "timing": [
      [
       106,
@@ -7163,9 +7166,9 @@
    {
     "es": "El conejo salta.",
     "en": "The rabbit jumps.",
-    "image": "page-01.webp",
+    "image": "page-01-field.webp",
     "audio": "page-01.mp3",
-    "ratio": 1.51,
+    "ratio": 1.5,
     "timing": [
      [
       106,
@@ -7184,9 +7187,9 @@
    {
     "es": "El conejo tiene orejas largas.",
     "en": "The rabbit has long ears.",
-    "image": "page-02.webp",
+    "image": "page-02-field.webp",
     "audio": "page-02.mp3",
-    "ratio": 1.51,
+    "ratio": 1,
     "timing": [
      [
       106,
@@ -7213,9 +7216,9 @@
    {
     "es": "El conejo come zanahorias.",
     "en": "The rabbit eats carrots.",
-    "image": "page-03.webp",
+    "image": "page-03-field.webp",
     "audio": "page-03-fix.mp3",
-    "ratio": 1.51,
+    "ratio": 1.33,
     "timing": [
      [
       106,
@@ -7238,9 +7241,9 @@
    {
     "es": "El conejo es blanco.",
     "en": "The rabbit is white.",
-    "image": "page-04.webp",
+    "image": "page-04-field.webp",
     "audio": "page-04.mp3",
-    "ratio": 1.34,
+    "ratio": 1.33,
     "timing": [
      [
       106,
@@ -7263,9 +7266,9 @@
    {
     "es": "El conejo está en el jardín.",
     "en": "The rabbit is in the garden.",
-    "image": "page-05.webp",
+    "image": "page-05-field.webp",
     "audio": "page-05.mp3",
-    "ratio": 1.51,
+    "ratio": 1.78,
     "timing": [
      [
       106,
@@ -7296,9 +7299,9 @@
    {
     "es": "¡El conejo!",
     "en": "The rabbit!",
-    "image": "page-06.webp",
+    "image": "page-06-field.webp",
     "audio": "page-06.mp3",
-    "ratio": 1.51,
+    "ratio": 1.5,
     "timing": [
      [
       106,
@@ -7358,6 +7361,7 @@
  {
   "slug": "el-caballo",
   "folder": "week-05-el-caballo",
+  "thumbnail": "thumb-field.webp",
   "order": 5,
   "theme": "animales",
   "emoji": "🐴",
@@ -7369,9 +7373,9 @@
    {
     "es": "El Caballo",
     "en": "The Horse",
-    "image": "page-00.webp",
+    "image": "page-00-field.webp",
     "audio": "page-00-bilingual.mp3",
-    "ratio": 1.3,
+    "ratio": 1.5,
     "timing": [
      [
       106,
@@ -7386,9 +7390,9 @@
    {
     "es": "El caballo es rápido.",
     "en": "The horse is fast.",
-    "image": "page-01.webp",
+    "image": "page-01-field.webp",
     "audio": "page-01.mp3",
-    "ratio": 1.34,
+    "ratio": 0.64,
     "timing": [
      [
       106,
@@ -7411,9 +7415,9 @@
    {
     "es": "El caballo es fuerte.",
     "en": "The horse is strong.",
-    "image": "page-02.webp",
+    "image": "page-02-field.webp",
     "audio": "page-02.mp3",
-    "ratio": 1.61,
+    "ratio": 1.33,
     "timing": [
      [
       106,
@@ -7436,9 +7440,9 @@
    {
     "es": "El caballo tiene crin.",
     "en": "The horse has a mane.",
-    "image": "page-03.webp",
+    "image": "page-03-field.webp",
     "audio": "page-03.mp3",
-    "ratio": 1.61,
+    "ratio": 1.33,
     "timing": [
      [
       106,
@@ -7461,9 +7465,9 @@
    {
     "es": "El caballo come pasto.",
     "en": "The horse eats grass.",
-    "image": "page-04.webp",
+    "image": "page-04-field.webp",
     "audio": "page-04.mp3",
-    "ratio": 1.78,
+    "ratio": 1.46,
     "timing": [
      [
       106,
@@ -7486,9 +7490,9 @@
    {
     "es": "El caballo está en la granja.",
     "en": "The horse is on the farm.",
-    "image": "page-05.webp",
+    "image": "page-05-field.webp",
     "audio": "page-05.mp3",
-    "ratio": 1.6,
+    "ratio": 1.5,
     "timing": [
      [
       106,
@@ -7519,7 +7523,7 @@
    {
     "es": "¡El caballo!",
     "en": "The horse!",
-    "image": "page-06.webp",
+    "image": "page-06-field.webp",
     "audio": "page-06.mp3",
     "ratio": 1.5,
     "timing": [
@@ -7581,6 +7585,7 @@
  {
   "slug": "la-vaca",
   "folder": "week-06-la-vaca",
+  "thumbnail": "thumb-field.webp",
   "order": 6,
   "theme": "animales",
   "emoji": "🐄",
@@ -7592,7 +7597,7 @@
    {
     "es": "La Vaca",
     "en": "The Cow",
-    "image": "page-00.webp",
+    "image": "page-00-field.webp",
     "audio": "page-00-bilingual.mp3",
     "ratio": 1.5,
     "timing": [
@@ -7609,9 +7614,9 @@
    {
     "es": "La vaca da leche.",
     "en": "The cow gives milk.",
-    "image": "page-01.webp",
+    "image": "page-01-field.webp",
     "audio": "page-01.mp3",
-    "ratio": 1.74,
+    "ratio": 1.35,
     "timing": [
      [
       106,
@@ -7634,9 +7639,9 @@
    {
     "es": "La vaca es grande.",
     "en": "The cow is big.",
-    "image": "page-02.webp",
+    "image": "page-02-field.webp",
     "audio": "page-02.mp3",
-    "ratio": 1.59,
+    "ratio": 1.33,
     "timing": [
      [
       106,
@@ -7659,9 +7664,9 @@
    {
     "es": "La vaca tiene manchas.",
     "en": "The cow has spots.",
-    "image": "page-03.webp",
+    "image": "page-03-field.webp",
     "audio": "page-03.mp3",
-    "ratio": 1.76,
+    "ratio": 1.5,
     "timing": [
      [
       106,
@@ -7684,9 +7689,9 @@
    {
     "es": "La vaca dice mu.",
     "en": "The cow says moo.",
-    "image": "page-04.webp",
+    "image": "page-04-field.webp",
     "audio": "page-04.mp3",
-    "ratio": 1.49,
+    "ratio": 1.37,
     "timing": [
      [
       106,
@@ -7709,9 +7714,9 @@
    {
     "es": "La vaca está en el campo.",
     "en": "The cow is in the field.",
-    "image": "page-05.webp",
+    "image": "page-05-field.webp",
     "audio": "page-05.mp3",
-    "ratio": 1.61,
+    "ratio": 1.33,
     "timing": [
      [
       106,
@@ -7742,9 +7747,9 @@
    {
     "es": "¡La vaca!",
     "en": "The cow!",
-    "image": "page-06.webp",
+    "image": "page-06-field.webp",
     "audio": "page-06.mp3",
-    "ratio": 1.41,
+    "ratio": 1.36,
     "timing": [
      [
       106,
@@ -7804,6 +7809,7 @@
  {
   "slug": "el-pato",
   "folder": "week-07-el-pato",
+  "thumbnail": "thumb-field.webp",
   "order": 7,
   "theme": "animales",
   "emoji": "🦆",
@@ -7815,9 +7821,9 @@
    {
     "es": "El Pato",
     "en": "The Duck",
-    "image": "page-00.webp",
+    "image": "page-00-field.webp",
     "audio": "page-00-bilingual.mp3",
-    "ratio": 1.91,
+    "ratio": 1.5,
     "timing": [
      [
       106,
@@ -7832,9 +7838,9 @@
    {
     "es": "El pato nada.",
     "en": "The duck swims.",
-    "image": "page-01.webp",
+    "image": "page-01-field.webp",
     "audio": "page-01.mp3",
-    "ratio": 1.79,
+    "ratio": 1.5,
     "timing": [
      [
       106,
@@ -7853,9 +7859,9 @@
    {
     "es": "El pato tiene plumas.",
     "en": "The duck has feathers.",
-    "image": "page-02.webp",
+    "image": "page-02-field.webp",
     "audio": "page-02.mp3",
-    "ratio": 1.51,
+    "ratio": 1.49,
     "timing": [
      [
       106,
@@ -7878,9 +7884,9 @@
    {
     "es": "El pato dice cuac.",
     "en": "The duck says quack.",
-    "image": "page-03.webp",
+    "image": "page-03-field.webp",
     "audio": "page-03.mp3",
-    "ratio": 1.51,
+    "ratio": 1.78,
     "timing": [
      [
       106,
@@ -7928,9 +7934,9 @@
    {
     "es": "El pato está en el lago.",
     "en": "The duck is in the lake.",
-    "image": "page-05.webp",
+    "image": "page-05-field.webp",
     "audio": "page-05.mp3",
-    "ratio": 1.51,
+    "ratio": 1.42,
     "timing": [
      [
       106,
@@ -7961,9 +7967,9 @@
    {
     "es": "¡El pato!",
     "en": "The duck!",
-    "image": "page-06.webp",
+    "image": "page-06-field.webp",
     "audio": "page-06.mp3",
-    "ratio": 1.61,
+    "ratio": 1.49,
     "timing": [
      [
       106,
@@ -8023,6 +8029,7 @@
  {
   "slug": "la-oveja",
   "folder": "week-08-la-oveja",
+  "thumbnail": "thumb-field.webp",
   "order": 8,
   "theme": "animales",
   "emoji": "🐑",
@@ -8034,9 +8041,9 @@
    {
     "es": "La Oveja",
     "en": "The Sheep",
-    "image": "page-00.webp",
+    "image": "page-00-field.webp",
     "audio": "page-00-bilingual.mp3",
-    "ratio": 1.57,
+    "ratio": 1.4,
     "timing": [
      [
       106,
@@ -8051,9 +8058,9 @@
    {
     "es": "La oveja tiene lana.",
     "en": "The sheep has wool.",
-    "image": "page-01.webp",
+    "image": "page-01-field.webp",
     "audio": "page-01.mp3",
-    "ratio": 1.51,
+    "ratio": 1.5,
     "timing": [
      [
       106,
@@ -8076,9 +8083,9 @@
    {
     "es": "La oveja es suave.",
     "en": "The sheep is soft.",
-    "image": "page-02.webp",
+    "image": "page-02-field.webp",
     "audio": "page-02.mp3",
-    "ratio": 1.25,
+    "ratio": 1.33,
     "timing": [
      [
       106,
@@ -8101,9 +8108,9 @@
    {
     "es": "La oveja dice bee.",
     "en": "The sheep says baa.",
-    "image": "page-03.webp",
+    "image": "page-03-field.webp",
     "audio": "page-03.mp3",
-    "ratio": 1.51,
+    "ratio": 1.33,
     "timing": [
      [
       106,
@@ -8126,9 +8133,9 @@
    {
     "es": "La oveja come pasto.",
     "en": "The sheep eats grass.",
-    "image": "page-04.webp",
+    "image": "page-04-field.webp",
     "audio": "page-04.mp3",
-    "ratio": 1.39,
+    "ratio": 1.5,
     "timing": [
      [
       106,
@@ -8151,9 +8158,9 @@
    {
     "es": "La oveja está en el rebaño.",
     "en": "The sheep is in the flock.",
-    "image": "page-05.webp",
+    "image": "page-05-field.webp",
     "audio": "page-05.mp3",
-    "ratio": 1.75,
+    "ratio": 1.34,
     "timing": [
      [
       106,
@@ -8184,9 +8191,9 @@
    {
     "es": "¡La oveja!",
     "en": "The sheep!",
-    "image": "page-06.webp",
+    "image": "page-06-field.webp",
     "audio": "page-06.mp3",
-    "ratio": 1.61,
+    "ratio": 1.51,
     "timing": [
      [
       106,
