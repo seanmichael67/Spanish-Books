@@ -8,6 +8,7 @@
 const { esc, vocabImages, highlight, syllableWord } = require('./text');
 const { getTheme, config } = require('./catalog');
 const CSS = require('./print-css');
+const { lessons, lessonSheet, quickStart } = require('./lessons');
 
 const MEDIA = '/media';
 
@@ -50,14 +51,14 @@ function bookSheets(book) {
     return `<div class="card">${art}<div class="w">${esc(w.es)}</div><div class="t">${esc(w.en)}</div></div>`;
   }).join('');
 
-  out.push(`<section class="sheet" ${style}>${band}<h2>Mis palabras</h2><div class="sub">My words. Point to each picture and say the word together.</div>
+  out.push(`<section class="sheet" ${style}>${band}<h2>Mis palabras</h2><div class="sub">My words. Say a word in Spanish. Wait for a look, a point or a word.</div>
     <div class="grid6">${cards}</div>${foot(book, 'Vocabulario')}</section>`);
 
   out.push(`<section class="sheet cut" ${style}><h2>✂ Tarjetas</h2><div class="sub">Flashcards. Cut along the dotted lines. Play memory, or hide them around the room and go on a word hunt.</div>
     <div class="grid6">${cards}</div>${foot(book, 'Tarjetas')}</section>`);
 
   const [a, b] = book.vocab;
-  out.push(`<section class="sheet" ${style}>${band}<h2>Traza y escribe</h2><div class="sub">Trace and write. Say each word out loud while you trace it.</div>
+  out.push(`<section class="sheet" ${style}>${band}<h2>Traza y escribe</h2><div class="sub">Optional: trace with a finger or pencil, or match a picture card as you listen.</div>
     <div class="trace">${book.vocab.map((w) => `<div class="row"><span>${esc(w.es)}</span><small>${esc(w.en)}</small></div>`).join('')}</div>
     <div class="talk"><b>Hablemos · Talk together:</b> ¿Qué ves en la portada? (What do you see on the cover?) · ¿Dónde está «${esc(a ? a.es : book.title)}»? Point to it! ·
       ¿Puedes decir «${esc(b ? b.es : book.title)}»? · ¿Cuál es tu página favorita? (Which page is your favorite?)</div>
@@ -86,7 +87,7 @@ function planSheet(books, color) {
     ['Lunes · Monday', 'Meet the book', 'Picture walk: look at every page without reading. Ask «¿Qué ves?». Then read the book once, slowly, pointing under each word.'],
     ['Martes · Tuesday', 'Echo reading', 'Read each page and let the children repeat it. Tap or clap the coloured words. Finish with the "Mis palabras" page.'],
     ['Miércoles · Wednesday', 'Word play', 'Cut out the flashcards. Play memory, or hide the cards around the room and go on a word hunt.'],
-    ['Jueves · Thursday', 'Write and draw', 'Trace the six words. Each child picks a favourite word, draws it, and says a sentence with it.'],
+    ['Jueves · Thursday', 'Choose and show', 'Offer two picture cards. Invite a look, a point or a word. Draw or trace only if the child wants to.'],
     ['Viernes · Friday', 'I can read it', 'Children "read" the book to a friend or a stuffed animal. Colour a star on the certificate and send the book home.'],
   ];
   return `<section class="sheet guide" style="--c:${color}"><div class="band"></div>
@@ -99,7 +100,7 @@ function planSheet(books, color) {
 
 function certificateSheet(books, color) {
   return `<section class="sheet cert" style="--c:${color}">
-    <div class="medal">🏅</div><h1>¡Yo puedo leer en español!</h1><p>I can read in Spanish!</p>
+    <div class="medal">★</div><h1>¡Disfruto los cuentos en español!</h1><p>I enjoy stories in Spanish!</p>
     <div class="line"></div><p>Nombre · Name</p>
     <div class="stars">${books.map((b) => `<div><i>★</i>${esc(b.title)}</div>`).join('')}</div>
     <p style="font-size:11pt">Colour a star each time you finish a book.</p></section>`;
@@ -112,11 +113,14 @@ function certificateSheet(books, color) {
  * @param {string} [o.note]  Small line in the toolbar (e.g. "Licensed to you@example.com")
  * @param {string} [o.backUrl]
  */
-function renderPrintable({ title, books, note = '', backUrl = '/' }) {
+function renderPrintable({ title, books, note = '', backUrl = '/', lessonsOnly = false }) {
   const color = (getTheme(books[0].theme) || {}).color || '#ff6b4a';
   const many = books.length > 1;
+  const complete = books.every((book) => lessons[book.slug]);
+  if (lessonsOnly && !complete) throw new Error('Missing teaching guide');
+  const intro = !many ? '' : complete ? quickStart(books) : guideSheet(title, books, color) + planSheet(books, color);
   return `<!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=.5">
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=${lessonsOnly ? '1' : '.5'}">
 <meta name="robots" content="noindex">
 <title>${esc(title)} · ${esc(config.name)}</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -124,10 +128,12 @@ function renderPrintable({ title, books, note = '', backUrl = '/' }) {
 <style>${CSS}</style></head>
 <body>
 <div class="toolbar"><strong>${esc(title)}</strong><span>${esc(note || 'Paper: US Letter, landscape. For a PDF, choose "Save as PDF" as the printer.')}</span>
-<a href="${esc(backUrl)}">← Back</a><button type="button" onclick="window.print()">🖨 Print / Save as PDF</button></div>
-${many ? guideSheet(title, books, color) + planSheet(books, color) : ''}
-${books.map(bookSheets).join('\n')}
-${many ? certificateSheet(books, color) : ''}
+<a href="${esc(backUrl)}">← Back</a>${complete ? '<button type="button" aria-pressed="false" onclick="this.setAttribute(\'aria-pressed\', document.body.classList.toggle(\'lite\'))">Low-ink lessons</button>' : ''}
+<button type="button" onclick="window.print()">Print / Save as PDF</button></div>
+${intro}
+${books.map(lessonSheet).join('\n')}
+${lessonsOnly ? '' : books.map(bookSheets).join('\n')}
+${many && !lessonsOnly ? certificateSheet(books, color) : ''}
 </body></html>`;
 }
 

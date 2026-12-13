@@ -3,7 +3,7 @@
  * Book-aware "Talk with Sofia" AI Spanish companion.
  * Allows 2 free demo turns per book, then requires Club + Sofia AI (or School Licence).
  */
-const { getBook, hasSofiaAccess, CLUB_SOFIA_ID } = require('./_lib/catalog');
+const { getBook, hasSofiaAccess, CLUB_SOFIA_ID, sofiaEnabled } = require('./_lib/catalog');
 const { configured: stripeConfigured, membershipActive } = require('./_lib/stripe');
 const { send, body, readToken } = require('./_lib/util');
 
@@ -80,6 +80,7 @@ Rules:
 
 module.exports = async (req, res) => {
   if (req.method !== 'POST') return send(res, 405, { error: 'Use POST' });
+  if (!sofiaEnabled) return send(res, 403, { error: 'Coaching is not available.' });
   const data = body(req);
   const book = getBook(String(data.slug || ''));
   if (!book) return send(res, 404, { error: 'Unknown book' });

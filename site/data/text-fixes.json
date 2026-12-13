@@ -1,5 +1,10 @@
 {
  "_readme": "Corrections applied on top of the original book text by site/scripts/import-books.js. Page numbers start at 0 (0 = cover). A corrected page loses its old recording (the audio would no longer match the words), so the reader uses the device's Spanish voice until new audio is recorded. Run `node site/scripts/import-books.js` after editing.",
+ "el-oso": {
+  "pages": {
+   "3": { "es": "El oso es fuerte.", "en": "The bear is strong.", "image": "page-03-fws.webp" }
+  }
+ },
  "frutas-y-verduras": {
   "pages": {
    "1": {

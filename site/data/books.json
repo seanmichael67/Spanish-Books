@@ -6567,9 +6567,9 @@
    {
     "es": "El oso es fuerte.",
     "en": "The bear is strong.",
-    "image": "page-03.webp",
+    "image": "page-03-fws.webp",
     "audio": "page-03.mp3",
-    "ratio": 1,
+    "ratio": 1.52,
     "timing": [
      [
       106,

@@ -6,7 +6,8 @@
   "scripts": {
     "build": "node site/build.js",
     "dev": "node site/build.js && node site/scripts/dev-server.js",
-    "test": "node site/build.js && node site/scripts/test-e2e.js",
+    "test": "npm run test:launch && node site/build.js && node site/scripts/test-e2e.js",
+    "test:launch": "node --test tests/*.test.js",
     "import-books": "node site/scripts/import-books.js",
     "start": "node server.js"
   },

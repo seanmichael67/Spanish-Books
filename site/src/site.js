@@ -11,10 +11,25 @@
   if (notice) {
     var chosen = null;
     try { chosen = localStorage.getItem('beibei-libros-consent'); } catch (e) {}
+    function startAnalytics() {
+      if (location.search || window.gtag) return;
+      var id = notice.getAttribute('data-analytics');
+      if (!id) return;
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function () { window.dataLayer.push(arguments); };
+      window.gtag('consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'granted' });
+      window.gtag('js', new Date());
+      window.gtag('config', id, { page_location: location.origin + location.pathname, page_referrer: '' });
+      var script = document.createElement('script');
+      script.async = true;
+      script.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(id);
+      document.head.appendChild(script);
+    }
+    if (chosen === 'yes') startAnalytics();
     if (!chosen) notice.hidden = false;
     var decide = function (yes) {
       try { localStorage.setItem('beibei-libros-consent', yes ? 'yes' : 'no'); } catch (e) {}
-      if (window.gtag) window.gtag('consent', 'update', { analytics_storage: yes ? 'granted' : 'denied' });
+      if (yes) startAnalytics();
       notice.hidden = true;
     };
     $('[data-consent-yes]', notice).addEventListener('click', function () { decide(true); });
@@ -252,7 +267,7 @@
     var pData = JSON.parse($('#passport-data').textContent);
     var bySlug = {};
     pData.books.forEach(function (b) { bySlug[b.slug] = b; });
-    var wordsPracticed = read.reduce(function (sum, s) { return sum + (bySlug[s] ? bySlug[s].vocabCount : 0); }, 0);
+    var wordCards = read.reduce(function (sum, s) { return sum + (bySlug[s] ? bySlug[s].vocabCount : 0); }, 0);
     var streakObj = {};
     try { streakObj = JSON.parse(localStorage.getItem('beibei-libros-streak') || '{}'); } catch (e) {}
     var streakCount = Number(streakObj.count || (read.length ? 1 : 0));
@@ -265,7 +280,7 @@
     var themesStarted = Object.keys(themeCounts).length;
 
     $('[data-stat-books]', passport).textContent = read.length;
-    $('[data-stat-words]', passport).textContent = wordsPracticed;
+    $('[data-stat-words]', passport).textContent = wordCards;
     $('[data-stat-streak]', passport).textContent = streakCount;
     $('[data-stat-themes]', passport).textContent = themesStarted + ' / ' + pData.themes.length;
 
@@ -299,7 +314,7 @@
     var updateCert = function () {
       var nm = nameInput.value.trim() || 'Little Reader';
       certName.textContent = nm;
-      certStats.textContent = 'has read ' + read.length + (read.length === 1 ? ' Spanish book' : ' Spanish books') + ' and practiced ' + wordsPracticed + ' Spanish words.';
+      certStats.textContent = 'has finished ' + read.length + (read.length === 1 ? ' Spanish read-along.' : ' Spanish read-alongs.');
       certDate.textContent = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
     };
     nameInput.addEventListener('input', function () {
@@ -309,32 +324,23 @@
     $('[data-cert-print]', passport).addEventListener('click', function () { window.print(); });
     updateCert();
 
-    /* Cloud magic-link sync on /progreso/ */
+    /* Adult sign-in restores purchases, not a child profile. */
     var urlParams = new URLSearchParams(location.search);
     var ses = urlParams.get('session');
     var tok = urlParams.get('t');
     if (tok) saveToken(tok);
-    if (ses) {
-      try { localStorage.setItem(SESSION_KEY, ses); } catch (e) {}
+    if (ses || tok) {
+      if (ses) { try { localStorage.setItem(SESSION_KEY, ses); } catch (e) {} }
       history.replaceState(null, '', location.pathname);
     }
     var savedSession = '';
     try { savedSession = localStorage.getItem(SESSION_KEY) || ''; } catch (e) {}
     var syncStatus = $('[data-sync-status]', passport);
     if (savedSession) {
-      post('/api/sync', { session: savedSession, read: read, streak: streakObj, childName: nameInput.value.trim() }).then(function (r) {
-        if (!syncStatus) return;
+      post('/api/sync', { session: savedSession }).then(function (r) {
+        if (!syncStatus || !r.ok) return;
         syncStatus.hidden = false;
-        if (r.ok && r.data) {
-          syncStatus.textContent = r.data.synced
-            ? '☁️ Cloud sync active for ' + r.data.email
-            : '☁️ Signed in as ' + r.data.email + ' (progress saved in this browser)';
-          if (Array.isArray(r.data.read)) {
-            r.data.read.forEach(function (s) { if (read.indexOf(s) < 0) read.push(s); });
-            try { localStorage.setItem('beibei-libros-read', JSON.stringify(read)); } catch (e) {}
-            updateCert();
-          }
-        }
+        syncStatus.textContent = 'Signed in as ' + r.data.email + '. Reading progress stays in this browser.';
       });
     }
   }
@@ -412,7 +418,9 @@
       saveToken(r.data.token);
       history.replaceState(null, '', location.pathname);
       status.className = 'msg ok';
-      status.textContent = '¡Gracias! Your access is unlocked.' + (r.data.emailed ? ' We also emailed your link to ' + r.data.email + '.' : '');
+      status.textContent = '¡Gracias! Your access is unlocked.' + (r.data.emailed
+        ? ' We also emailed your link to ' + r.data.email + '.'
+        : ' We could not confirm email delivery. Save your materials now, or use My purchases to recover access.');
       var nextCta = $('[data-next-cta]', thanks);
       if (nextCta && safeNext) {
         nextCta.hidden = false;

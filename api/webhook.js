@@ -5,6 +5,7 @@
 const crypto = require('crypto');
 const { configured: sbConfigured, sb, upsertFamily } = require('./_lib/supabase');
 const { send, rawBody } = require('./_lib/util');
+const { purchase, deliver } = require('./_lib/fulfillment');
 
 function readStreamRaw(req) {
   return new Promise((resolve) => {
@@ -30,7 +31,7 @@ function verifyStripeSignature(payload, header, secret) {
   if (!Number.isFinite(age) || age > 300) return false;
   const expected = crypto.createHmac('sha256', secret).update(`${parts.t}.${payload}`).digest('hex');
   return parts.v1.some((sig) => {
-    if (sig.length !== expected.length) return false;
+    if (!/^[a-f0-9]{64}$/i.test(sig)) return false;
     return crypto.timingSafeEqual(Buffer.from(sig, 'hex'), Buffer.from(expected, 'hex'));
   });
 }
@@ -50,23 +51,31 @@ const handler = async (req, res) => {
   let event;
   try { event = JSON.parse(payload); } catch (e) { return send(res, 400, { error: 'Invalid JSON' }); }
 
-  const obj = (event.data && event.data.object) || {};
-  if (sbConfigured()) {
+  const obj = event?.data?.object || {};
+  if (!event?.type) return send(res, 400, { error: 'Missing event type' });
+  if (['checkout.session.completed', 'checkout.session.async_payment_succeeded'].includes(event.type)) {
+    const order = purchase(obj);
+    // A delayed method can complete Checkout before the payment settles.
+    if (!order) return send(res, 200, { received: true, handled: false });
     try {
-      if (event.type === 'checkout.session.completed') {
-        const email = (obj.customer_details && obj.customer_details.email) || obj.customer_email || '';
-        const productId = obj.metadata && obj.metadata.product;
-        if (email && productId) {
-          const family = await upsertFamily(email, obj.customer || null);
-          await sb('POST', 'bl_entitlements?on_conflict=family_id,product_id', {
-            family_id: family.id,
-            product_id: productId,
-            stripe_subscription_id: obj.subscription || null,
-            status: 'active',
-            updated_at: new Date().toISOString(),
-          }, { Prefer: 'resolution=merge-duplicates,return=minimal' });
-        }
-      } else if (event.type === 'customer.subscription.updated' || event.type === 'customer.subscription.deleted') {
+      if (sbConfigured() && order.email) {
+        const family = await upsertFamily(order.email, obj.customer || null);
+        await sb('POST', 'bl_entitlements?on_conflict=family_id,product_id', {
+          family_id: family.id,
+          product_id: order.product.id,
+          stripe_subscription_id: order.subscription || null,
+          status: 'active',
+          updated_at: new Date().toISOString(),
+        }, { Prefer: 'resolution=merge-duplicates,return=minimal' });
+      }
+      await deliver(order);
+    } catch {
+      // Stripe retries non-2xx responses. Do not log the session, email or signed link.
+      return send(res, 503, { error: 'Purchase delivery pending' });
+    }
+  } else if (sbConfigured()) {
+    try {
+      if (event.type === 'customer.subscription.updated' || event.type === 'customer.subscription.deleted') {
         if (obj.id) {
           await sb('PATCH', `bl_entitlements?stripe_subscription_id=eq.${encodeURIComponent(obj.id)}`, {
             status: obj.status || (event.type === 'customer.subscription.deleted' ? 'canceled' : 'active'),

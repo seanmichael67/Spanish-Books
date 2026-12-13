@@ -1,11 +1,12 @@
 /*
- * Magic-link parent sign-in (COPPA-safe: parent email only).
+ * Magic-link parent sign-in (parent email only).
  * POST /api/auth { "email": "..." } -> emails a 30-min sign-in link via Resend
  * GET  /api/auth?token=...         -> verifies link, restores any Stripe access, redirects to /progreso/
  */
-const { getProduct, config } = require('./_lib/catalog');
+const { config } = require('./_lib/catalog');
+const { purchase, deliveryReady } = require('./_lib/fulfillment');
 const { stripe, configured: stripeConfigured } = require('./_lib/stripe');
-const { sendEmail, canSend } = require('./_lib/email');
+const { sendEmail } = require('./_lib/email');
 const { upsertFamily } = require('./_lib/supabase');
 const { siteUrl, send, body, isEmail, makeToken, makeAuthToken, readAuthToken } = require('./_lib/util');
 const { esc } = require('./_lib/text');
@@ -14,17 +15,16 @@ module.exports = async (req, res) => {
   if (req.method === 'POST') {
     const email = String(body(req).email || '').trim().toLowerCase();
     if (!isEmail(email)) return send(res, 400, { error: 'Please enter a valid email address.' });
-    if (!process.env.ACCESS_TOKEN_SECRET) return send(res, 503, { error: 'Sign-in is not configured yet.' });
-    if (!canSend()) return send(res, 503, { error: `Email sign-in is not set up yet. Write to ${config.contactEmail}.` });
+    if (!deliveryReady()) return send(res, 503, { error: `Email sign-in is not set up yet. Write to ${config.contactEmail}.` });
 
     try {
       const magic = makeAuthToken(email, 'magic', 1800);
       const link = `${siteUrl(req)}/api/auth?token=${encodeURIComponent(magic)}`;
       await sendEmail({
         to: email,
-        subject: `Sign in to ${config.name} · Sync your reading passport`,
+        subject: `Sign in to ${config.name} · Restore your purchases`,
         html: `<p>¡Hola!</p>
-               <p>Click below to sign in to ${esc(config.name)} and sync your child's reading progress and any packs or memberships on this device:</p>
+               <p>Click below to sign in to ${esc(config.name)} and restore your purchases on this device. Reading progress stays in your browser:</p>
                <p><a href="${link}"><strong>Sign in to ${esc(config.name)}</strong></a></p>
                <p>This link expires in 30 minutes. If you did not request it, you can ignore this email.</p>`,
       });
@@ -50,7 +50,7 @@ module.exports = async (req, res) => {
     if (stripeConfigured() && process.env.ACCESS_TOKEN_SECRET) {
       try {
         const found = await stripe('GET', '/v1/checkout/sessions', { 'customer_details[email]': parsed.email, status: 'complete', limit: '100' });
-        const paid = (found.data || []).filter((s) => (s.payment_status === 'paid' || s.payment_status === 'no_payment_required') && getProduct(s.metadata && s.metadata.product));
+        const paid = (found.data || []).filter((s) => purchase(s)?.email.toLowerCase() === parsed.email);
         const bought = paid.map((s) => s.metadata.product);
         if (bought.length) {
           const membership = paid.find((s) => s.subscription);

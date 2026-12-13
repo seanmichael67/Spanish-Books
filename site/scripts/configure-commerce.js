@@ -127,10 +127,14 @@ async function main() {
       'enabled_events[1]': 'customer.subscription.updated',
       'enabled_events[2]': 'customer.subscription.deleted',
       'enabled_events[3]': 'invoice.payment_failed',
+      'enabled_events[4]': 'checkout.session.async_payment_succeeded',
     });
     whSecret = hook.secret || '';
     console.log(`  ✓ Registered Stripe webhook at ${webhookUrl}`);
   } else {
+    if (!match.enabled_events?.some((e) => e === '*' || e === 'checkout.session.async_payment_succeeded')) {
+      throw new Error('Existing webhook is missing delayed settlement. Review its event subscriptions before proceeding.');
+    }
     console.log(`  ✓ Stripe webhook already registered at ${webhookUrl}`);
   }
 

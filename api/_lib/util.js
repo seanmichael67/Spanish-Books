@@ -37,9 +37,9 @@ const b64 = (s) => Buffer.from(s).toString('base64url');
 const secret = () => process.env.ACCESS_TOKEN_SECRET || '';
 const sign = (payload) => crypto.createHmac('sha256', secret()).update(payload).digest('base64url');
 
-function makeToken(products, email, subscriptionId) {
+function makeToken(products, email, subscriptionId, issuedAt = Math.floor(Date.now() / 1000)) {
   if (!secret()) throw new Error('ACCESS_TOKEN_SECRET is not set');
-  const data = { p: [...new Set(products)].sort(), e: email || '', t: Math.floor(Date.now() / 1000) };
+  const data = { p: [...new Set(products)].sort(), e: email || '', t: issuedAt };
   if (subscriptionId) data.s = subscriptionId;
   const payload = b64(JSON.stringify(data));
   return `${payload}.${sign(payload)}`;

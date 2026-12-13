@@ -4,11 +4,9 @@
  * yes, returns a signed access token that unlocks the digital library and printable packs.
  * Also emails the parent a link so they can restore access on any device.
  */
-const { getProduct, config } = require('./_lib/catalog');
 const { stripe, configured } = require('./_lib/stripe');
-const { sendEmail, canSend } = require('./_lib/email');
-const { siteUrl, send, makeToken } = require('./_lib/util');
-const { esc } = require('./_lib/text');
+const { purchase, purchaseToken, deliver } = require('./_lib/fulfillment');
+const { send } = require('./_lib/util');
 
 module.exports = async (req, res) => {
   const id = String((req.query && req.query.session_id) || '');
@@ -17,30 +15,13 @@ module.exports = async (req, res) => {
 
   try {
     const session = await stripe('GET', `/v1/checkout/sessions/${id}`);
-    const product = getProduct(session.metadata && session.metadata.product);
-    const settled = session.payment_status === 'paid' || (session.payment_status === 'no_payment_required' && session.status === 'complete');
-    if (!settled || !product) return send(res, 402, { error: 'This payment is not complete yet.' });
-
-    const email = (session.customer_details && session.customer_details.email) || '';
-    const token = makeToken([product.id], email, product.recurring ? String(session.subscription || '') : '');
-
+    const order = purchase(session);
+    if (!order) return send(res, 402, { error: 'This payment is not complete yet.' });
+    const token = purchaseToken(order);
+    // Give immediate access even if mail is down. The signed callback retries independently.
     let emailed = false;
-    if (email && canSend()) {
-      const link = `${siteUrl(req)}/mis-compras/?t=${encodeURIComponent(token)}`;
-      try {
-        await sendEmail({
-          to: email,
-          key: `purchase-${id}`,
-          subject: `Your Beibei Libros access is ready: ${product.name}`,
-          html: `<p>¡Gracias! Thank you for joining ${esc(config.name)}.</p>
-                 <p><a href="${link}"><strong>Open your interactive books &amp; printables: ${esc(product.name)}</strong></a></p>
-                 <p>Keep this email. Opening the link on any phone, tablet or computer unlocks your online read-along books and printable packs${product.recurring ? ' for as long as your plan is active' : ''}.</p>
-                 <p>Happy reading,<br>${esc(config.school)}</p>`,
-        });
-        emailed = true;
-      } catch (err) { console.error('purchase email failed:', err.message); }
-    }
-    return send(res, 200, { token, product: product.id, name: product.name, email, emailed });
+    try { await deliver(order); emailed = true; } catch { console.error('Purchase email pending'); }
+    return send(res, 200, { token, product: order.product.id, name: order.product.name, email: order.email, emailed });
   } catch (err) {
     console.error('access failed:', err.message);
     return send(res, err.status === 404 ? 404 : 502, { error: 'We could not confirm this payment. Please contact us and we will sort it out.' });
