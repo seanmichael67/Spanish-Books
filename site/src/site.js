@@ -151,6 +151,7 @@
         if (run !== verification) return;
         if (!r.ok) { unavailable = true; return; }
         if (!r.data.valid) { removeToken(t); return; }
+        if (r.data.incomplete) unavailable = true;
         current[t] = r.data.products;
         (r.data.billing || []).forEach(function (plan) { plans[plan.id] = {plan:plan, token:t}; });
       });
@@ -392,7 +393,8 @@
         refreshForgetButton();
         syncStatus.hidden = false;
         $('[data-signed-in]', passport).hidden = false;
-        syncStatus.textContent = 'Signed in as ' + r.data.email + '. Reading progress stays in this browser.';
+        syncStatus.textContent = 'Signed in as ' + r.data.email + '. Reading progress stays in this browser.' +
+          (ses && urlParams.get('incomplete') === '1' ? ' We could not verify every purchase. Sign in again later for the missing items.' : '');
       });
     }
   }

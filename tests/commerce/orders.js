@@ -480,6 +480,26 @@ test('pending and failed refunds keep access, a dispute holds it until won', asy
   assert.deepEqual(await verify(token), []);
 });
 
+test('an incomplete list of partial refunds cannot hide a fully refunded charge', async () => {
+  const s = fixture('parts', 'pack-animales', 'parts@example.com');
+  const { token } = (await returnPage(s)).data;
+  const charge = refund('parts', 300);
+  assert.deepEqual(await verify(token), ['pack-animales']);
+  charge.amount_refunded = 900;
+  charge.refunded = true;
+  // An overlapping provider page repeats the first record but omits another 600.
+  refunds.pi_parts.push({ ...refunds.pi_parts[0] });
+  assert.equal((await webhook(charge, 'charge.refunded')).status, 503);
+  assert.equal(await print(token, 'pack-animales'), 503);
+  assert.ok(!(await returnPage(s)).data.token);
+  refunds.pi_parts.push({ id: 're_lastpart', amount: 600, payment_intent: 'pi_parts', status: 'succeeded' });
+  assert.equal((await webhook(charge, 'charge.refunded')).status, 200);
+  assert.deepEqual(await verify(token), []);
+  const [row] = await rpc('lookup', { payment: 'pi_parts' });
+  assert.deepEqual(row.refund_ids, ['re_lastpart', 're_parts']);
+  assert.equal(row.refunded, 900);
+});
+
 test('an unknown outcome older than the provider window cannot auto-send, reissue requires explicit reconciliation', async () => {
   const order = fixture('timeout', 'pack-animales', 'timeout@example.com');
   mailDown = true;
@@ -646,12 +666,46 @@ test('a zero-dollar or mismatched cycle cannot erase a refund or revive access',
   assert.equal((await rpc('lookup', { subscription: sub.id }))[0].current_payment, 'pi_newcycle');
 });
 
+test('one unverifiable payment cannot strand a separately verified pack on a new device', async () => {
+  const email = 'separate@example.com';
+  const first = fixture('independent', 'pack-animales', email);
+  const other = fixture('unavailable', 'pack-colores', email);
+  for (const session of [first, other]) await webhook(session);
+  await call('restore', { email });
+  const all = link();
+  assert.deepEqual(await verify(all), ['pack-animales', 'pack-colores']);
+  intents.pi_unavailable.amount_received = 1;
+  const limited = (await call('verify', { t: all })).data;
+  assert.deepEqual(limited.products, ['pack-animales']);
+  assert.equal(limited.incomplete, true);
+  const before = messages.length;
+  await call('restore', { email });
+  assert.equal(messages.length, before + 1);
+  assert.ok(messages.at(-1).html.includes('could not verify every purchase'));
+  const emailLink = link();
+  const login = await call('auth', null, { token: makeAuthToken(email) });
+  assert.equal(login.status, 302);
+  const fragment = new URLSearchParams(login.headers.Location.split('#')[1]);
+  assert.equal(fragment.get('incomplete'), '1');
+  assert.equal(fragment.get('billing'), null);
+  intents.pi_unavailable.amount_received = 900;
+  for (const token of [emailLink, fragment.get('t')]) {
+    assert.equal(readToken(token).ids.length, 1);
+    assert.deepEqual(await verify(token), ['pack-animales']);
+    assert.equal(await print(token, 'pack-colores'), 403);
+  }
+  assert.deepEqual(await verify(all), ['pack-animales', 'pack-colores']);
+  await call('restore', { email });
+  assert.deepEqual(await verify(link()), ['pack-animales', 'pack-colores']);
+});
+
 test('temporary billing-only recovery never embeds a paid grant, cancellation remains available', async () => {
   const email = 'paused@example.com';
   const s = fixture('paused', 'club', email);
   await webhook(s);
   subscriptions.sub_paused.status = 'past_due';
   await call('restore', { email });
+  assert.ok(messages.at(-1).html.includes('Book access is paused'));
   const t = link();
   assert.deepEqual(readToken(t).products, []);
   assert.deepEqual(await verify(t), []);

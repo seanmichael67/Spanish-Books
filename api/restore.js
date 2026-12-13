@@ -24,14 +24,17 @@ module.exports = async (req, res) => {
   const done = () => send(res, 200, { ok: true });
   try {
     if (!(await allowRecovery(email, 'restore'))) return done();
-    const token = tokenFor(await resolveOrders(email));
+    const { orders, incomplete } = await resolveOrders(email);
+    const token = tokenFor(orders);
     if (!token) return done();
+    const hasBooks = orders.some((o) => o.state === 'active');
     const link = siteUrl(req) + '/mis-compras/?t=' + encodeURIComponent(token);
     await sendEmail({
       to: email,
-      subject: `Your ${config.name} books & printables`,
-      html: `<p>Here is your link to unlock your interactive books and printables from ${esc(config.name)}:</p>
-             <p><a href="${link}"><strong>Open my library &amp; printables</strong></a></p>
+      subject: `Your ${config.name} purchases`,
+      html: `<p>${hasBooks ? 'Open your available books and printables.' : 'Book access is paused. To manage billing, sign in with your purchase email.'}</p>
+             ${incomplete ? '<p>We could not verify every purchase. Request a new link later for the missing items.</p>' : ''}
+             <p><a href="${esc(link)}"><strong>Review my purchases</strong></a></p>
              <p>If you did not ask for this email you can ignore it.</p>`,
     });
   } catch (err) {

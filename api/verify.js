@@ -14,6 +14,7 @@ module.exports = async (req, res) => {
   const { products, email } = access;
   return send(res, 200, {
     valid: true,
+    incomplete: access.incomplete,
     active: !!products.length,
     products,
     email,

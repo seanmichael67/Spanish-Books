@@ -23,6 +23,10 @@ async function verify() {
     });
     await page.goto(file);
     assert.equal(await page.locator('a:not([href^="#"])').count(), 0);
+    assert.equal(await page.locator('#teaser img').count(), 2);
+    await page.locator('#start').click();
+    assert.ok(await page.locator('#el-gato dialog').isVisible());
+    await page.keyboard.press('Escape');
     await page.evaluate(() => document.querySelectorAll('details').forEach((el) => (el.open = true)));
     for (const width of [320, 390, 768, 1024, 1440]) {
       await page.setViewportSize({ width, height: 850 });
@@ -178,6 +182,18 @@ async function verify() {
     await page.waitForSelector('#result:text("Notes restored")');
     assert.equal(await duck.locator('input').inputValue(), 'Test feedback');
     assert.equal(await page.locator('output').textContent(), '1 of 56 checked');
+    assert.equal(await page.locator('nav a[href="#el-pato"] span').textContent(), '1/7');
+    assert.match(await page.locator('#review-status').textContent(), /Needs a change · 1/);
+    await page.locator('#el-gato select').first().selectOption({ label: 'Clear' });
+    await page.locator('#continue').click();
+    assert.ok(await page.locator('#el-gato article[data-page="1"]:focus').count());
+    await page.locator('article select').evaluateAll((inputs) => {
+      for (const input of inputs) input.value = 'Unsure';
+      inputs.at(-1).dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    assert.equal(await page.locator('output').textContent(), '56 of 56 checked');
+    assert.ok(await page.locator('#continue').isDisabled());
+    assert.match(await page.locator('#review-status').textContent(), /Unsure · 56/);
     assert.deepEqual(errors, []);
     console.log(
       'Offline proof verified: 8 editions and picture pairs, 56 images, 104 recordings, 5 widths, highlight, note export, safe resume and stale edition rejection.',

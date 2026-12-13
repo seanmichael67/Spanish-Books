@@ -56,7 +56,7 @@ function section(book) {
   const rows = book.pages.map((page, i) => {
     const word = book.vocab.find((w) => pictures[w.es] === page.image);
     const target = lesson.targets.some(([, index]) => index === i);
-    return `<article data-page="${i}"><div class="plate"><img src="${embed('images', page.image, 'image/webp')}" alt="${esc(page.en)}"></div>
+    return `<article data-page="${i}" tabindex="-1" aria-label="${esc(book.title)} ${i ? 'page ' + i : 'cover'}"><div class="plate"><img src="${embed('images', page.image, 'image/webp')}" alt="${esc(page.en)}"></div>
       ${play(page, i ? `Page ${i}` : 'Cover')}
       ${word ? play(word, target ? 'Word card · lesson target' : 'Word card') : `<div><small>Teaching goal</small><p>${esc(lesson.goal)}</p></div>`}
       <div class="response"><label>${i ? 'Page ' + i : 'Cover'} · ${esc(book.title)}
@@ -91,13 +91,32 @@ dialog::backdrop{background:#102f3de0}dialog h2{font-size:clamp(24px,4.6vw,40px)
 .controls .done,.controls .reveal{background:#edf6f2;color:#105c4b}.hint{margin:16px 0 0;color:#345461}
 .rehearse{margin:6px 0 14px}button:focus-visible{outline:3px solid #cc8214;outline-offset:2px}
 @media(max-width:420px){.controls button{font-size:14px;padding:8px}}
-</style><main id="top"><header><small>Beibei Libros · Private review · Not for distribution</small><h1>Listen with the picture in view</h1>
-<p>Play the page, then its word card. Does the recording say what is printed? Could a child see what the word means? Note the title, page and correction. Check both languages, pacing and picture accuracy. Do not record child information.</p>
-<p>Start with El Gato. Try the two pictures with a partner. Switch sides before showing the captions. Animals can change from one page to the next. Then choose a response for each page. Save your notes before closing or reloading. Reopen them in a fresh tab to continue. Feedback stays on your device and never grants publication approval.</p>
-<p><button id="resume" type="button">Open saved notes</button>
+.opening{display:grid;grid-template-columns:1fr 1.05fr;gap:24px;align-items:center;margin:10px 0 22px}
+.opening button{margin-top:6px}.opening h1{margin:4px 0 12px}.opening p{max-width:40ch}
+#teaser{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#teaser img{height:auto;align-self:center;border-radius:10px}
+#resume,#continue{background:white;color:#105c4b;font-weight:600;min-height:44px}
+#resume{margin-right:6px}#continue[disabled]{display:none}
+header details{margin-bottom:15px;border-bottom-width:2px}header details p{margin-top:10px}
+.privacy,#review-status{font-size:15px;color:#365566}article{scroll-margin-top:100px}
+article:focus-visible{outline:3px solid #116550;outline-offset:3px}nav a{display:inline-flex;align-items:baseline;gap:6px}
+nav a span{font-size:13px;font-weight:400}#review-status{margin:8px 0 0}
+@media(max-width:700px){.opening{grid-template-columns:1fr;gap:16px;margin:8px 0 14px}#teaser{grid-row:1}header{padding:14px 0}header small{font-size:11px}#continue,#resume{font-size:15px;margin-bottom:6px}article{scroll-margin-top:140px}}
+</style><main id="top"><header><small>Beibei Libros · Private teacher review</small>
+<div class="opening"><div><h1 lang="es">${esc(theme.charAt(0).toUpperCase() + theme.slice(1))}</h1>
+<p>Start with ${esc(books[0].title)}. Ask a partner <b lang="es">“${esc(lessons[books[0].slug].days[2][0])}”</b> Switch the pictures and try again before showing the captions.</p>
+<button id="start" type="button" aria-haspopup="dialog">Try the two pictures</button></div>
+<div id="teaser" aria-hidden="true"></div></div>
+<p>Pick a book. Listen to each page and its word card. Does the picture match what you hear?</p>
+<p class="privacy">Adult review only. Leave out child information. Notes stay on this device. Save before closing.</p>
+<details><summary>How to review a book</summary>
+<p>Compare the printed Spanish and English with the recording. Check pacing and highlighting. The word cards play in Spanish only. Look for changes in animals or markings between pages.</p>
+<p>Mark each page and suggest a correction if needed. Download your notes before closing or reloading. Reopen them in a fresh tab to continue. Feedback never grants publication approval. Keep this copy private.</p></details>
+<p><button id="resume" type="button">Open saved notes</button><button id="continue" type="button">First unchecked</button>
 <input id="saved" type="file" hidden accept=".json,application/json">
 <span id="result" role="status"></span></p></header>
-<nav aria-label="Jump to a book">${books.map((book) => `<a lang="es" href="#${book.slug}">${esc(book.title)}</a>`).join('')}</nav>
+<nav aria-label="Jump to a book">${books.map((book) => `<a lang="es" href="#${book.slug}">${esc(book.title)} <span>0/7</span></a>`).join('')}</nav>
+<p id="review-status" role="status"></p>
 <div class="actions"><a href="#top">Books ↑</a><output aria-live="polite">0 of ${books.length * 7} checked</output><button id="download">Save review notes</button></div>
 ${books.map(section).join('')}</main>
 <script>
@@ -136,13 +155,37 @@ for (const dialog of document.querySelectorAll('dialog')) {
   dialog.querySelector('.done').onclick = () => dialog.close();
 }
 const rows = [...document.querySelectorAll('article')];
+const first = document.querySelector('section');
+for (const card of first.querySelectorAll('figure[data-photo]')) {
+  const copy = first.querySelector('article[data-page="' + card.dataset.photo + '"] img').cloneNode();
+  copy.alt = '';
+  document.getElementById('teaser').append(copy);
+}
+document.getElementById('start').onclick = () => first.querySelector('.rehearse').click();
+const jump = document.getElementById('continue');
+jump.onclick = () => {
+  const row = rows.find(r => r.querySelector('select').value === 'Unchecked');
+  if (row) {
+    row.focus({preventScroll:true});
+    row.scrollIntoView({block:'start'});
+  }
+};
 const notes = () => rows.map(row => {
   const section = row.closest('section');
   return {book: section.id, edition: section.dataset.version, page: Number(row.dataset.page),
     finding: row.querySelector('select').value, comment: row.querySelector('input').value.trim()};
 });
 function updateCount() {
-  document.querySelector('output').textContent = notes().filter(n => n.finding !== 'Unchecked').length + ' of ' + rows.length + ' checked';
+  const checked = notes().filter(n => n.finding !== 'Unchecked');
+  document.querySelector('output').textContent = checked.length + ' of ' + rows.length + ' checked';
+  jump.disabled = checked.length === rows.length;
+  for (const anchor of document.querySelectorAll('nav a')) {
+    anchor.querySelector('span').textContent = checked.filter(n => '#' + n.book === anchor.hash).length + '/7';
+  }
+  const changes = checked.filter(n => n.finding === 'Needs a change').length;
+  const unsure = checked.filter(n => n.finding === 'Unsure').length;
+  document.getElementById('review-status').textContent = checked.length ?
+    'Needs a change · ' + changes + '     /     Unsure · ' + unsure + (jump.disabled ? '     /     All pages checked. Save your notes.' : '') : '';
 }
 document.addEventListener('change', updateCount);
 const input = document.getElementById('saved');
@@ -170,7 +213,7 @@ input.onchange = async () => {
       rows[i].querySelector('select').value = n.finding;
     });
     updateCount();
-    result.textContent = 'Notes restored. Continue with the next unchecked picture.';
+    result.textContent = jump.disabled ? 'Notes restored. All pages checked.' : 'Notes restored. Choose First unchecked to continue.';
   } catch {
     result.textContent = 'Choose the saved JSON file for this exact edition. Your notes are unchanged.';
   }

@@ -28,14 +28,6 @@ function body(req) {
   }
 }
 
-function rawBody(req) {
-  if (typeof req.rawBody === 'string') return req.rawBody;
-  if (Buffer.isBuffer(req.body)) return req.body.toString('utf8');
-  if (typeof req.body === 'string') return req.body;
-  if (req.body && typeof req.body === 'object') return JSON.stringify(req.body);
-  return '';
-}
-
 /* ---- Access tokens & Magic-link auth tokens ---- */
 const b64 = (s) => Buffer.from(s).toString('base64url');
 const secret = () => process.env.ACCESS_TOKEN_SECRET || '';
@@ -101,4 +93,4 @@ function readAuthToken(token, expectedKind) {
   }
 }
 
-module.exports = { siteUrl, isEmail, send, body, rawBody, makeToken, readToken, makeAuthToken, readAuthToken };
+module.exports = { siteUrl, isEmail, send, body, makeToken, readToken, makeAuthToken, readAuthToken };

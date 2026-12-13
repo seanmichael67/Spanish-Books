@@ -132,6 +132,7 @@ function refundSummary(rows, payment, amount, prior = []) {
       !validId(row.id, 're') ||
       row.payment_intent !== payment ||
       !cents(row.amount) ||
+      row.amount > amount ||
       !row.amount ||
       !['failed', 'canceled', 'succeeded', 'pending', 'requires_action'].includes(row.status)
     )
@@ -150,7 +151,10 @@ function refundSummary(rows, payment, amount, prior = []) {
   if (refunded > amount || prior.some((id) => !refund_ids.includes(id) && !failed.includes(id))) {
     throw new Error('Unconfirmed refunds');
   }
-  return { refunded, refund_ids: refund_ids.sort(), failed: failed.sort() };
+  // Overlapping provider pages may repeat the same ID. Count it only once
+  // when checking whether the returned rows can explain the charge total.
+  const reported = [...byId.values()].reduce((sum, row) => sum + row.amount, 0);
+  return { refunded, reported, refund_ids: refund_ids.sort(), failed: failed.sort() };
 }
 
 async function paymentState(order, payment, amount) {
@@ -178,8 +182,14 @@ async function paymentState(order, payment, amount) {
   let refunds = { refunded: 0, refund_ids: [] };
   if (prior.length || charge.amount_refunded || charge.refunded) {
     const rows = await list('/v1/refunds', { payment_intent: payment });
-    const { refunded, refund_ids, failed } = refundSummary(rows, payment, amount, prior);
-    if (!rows.length || refunded > charge.amount_refunded) throw new Error('Unconfirmed refunds');
+    const { refunded, reported, refund_ids, failed } = refundSummary(rows, payment, amount, prior);
+    if (
+      !rows.length ||
+      refunded > charge.amount_refunded ||
+      reported < charge.amount_refunded ||
+      (charge.refunded && charge.amount_refunded !== amount)
+    )
+      throw new Error('Unconfirmed refunds');
     refunds = { refunded, refund_ids };
     if (refunded < order.refunded && prior.length) {
       const reversed = prior.filter((id) => failed.includes(id));
@@ -299,7 +309,7 @@ function tokenFor(orders, timestamp) {
 }
 
 async function resolveOrders(email, link) {
-  if (!isEmail(email)) return [];
+  if (!isEmail(email)) return { orders: [], incomplete: false };
   const rows = await rpc('lookup', { email: normalize(email) });
   const eligible = rows.filter(
     (o) =>
@@ -327,19 +337,22 @@ async function resolveOrders(email, link) {
     const batch = await Promise.all(eligible.slice(i, i + 4).map(check));
     accessible.push(...batch.filter(Boolean));
   }
-  if (failed && (!link || !accessible.length)) throw new Error('Verification unavailable');
-  return accessible;
+  // Preserve independent purchases. A fresh link includes only verified IDs
+  // and cannot silently grow when the unavailable record becomes readable.
+  if (failed && !accessible.length) throw new Error('Verification unavailable');
+  return { orders: accessible, incomplete: failed };
 }
 
 async function resolveToken(token) {
   const link = readToken(token);
   if (!link) return null;
-  const accessible = await resolveOrders(link.email, link);
+  const { orders: accessible, incomplete } = await resolveOrders(link.email, link);
   const billing = accessible.filter((o) => o.subscription);
   const orders = accessible.filter((o) => o.state === 'active');
   return {
     ...link,
     billing,
+    incomplete,
     products: [...new Set(orders.map((o) => o.product))].sort(),
     orders,
     subscription: orders.find((o) => o.subscription)?.subscription || '',

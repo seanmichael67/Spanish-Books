@@ -52,19 +52,20 @@ module.exports = async (req, res) => {
     }
 
     if (!enabled()) return send(res, 503, { error: 'Purchases temporarily unavailable.' });
-    let orders;
+    let library;
     try {
-      orders = await resolveOrders(parsed.email);
+      library = await resolveOrders(parsed.email);
     } catch {
       return send(res, 503, { error: 'Purchases temporarily unavailable. Please try this sign-in link again.' });
     }
+    const { orders, incomplete } = library;
     const accessToken = tokenFor(orders);
     const billing = orders.some((o) => o.subscription) ? makeAuthToken(parsed.email, 'billing', 900) : '';
 
     const sessionToken = makeAuthToken(parsed.email, 'session', 60 * 60 * 24 * 30);
     const dest = `/progreso/#session=${encodeURIComponent(sessionToken)}${accessToken ? '&t=' + encodeURIComponent(accessToken) : ''}${billing ? '&billing=' + encodeURIComponent(billing) : ''}`;
     res.statusCode = 302;
-    res.setHeader('Location', dest);
+    res.setHeader('Location', incomplete ? dest + '&incomplete=1' : dest);
     return res.end();
   }
 

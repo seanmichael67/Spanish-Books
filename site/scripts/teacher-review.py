@@ -5,8 +5,10 @@ import json
 import os
 import re
 import sys
+from io import BytesIO
 from pathlib import Path
 
+from PIL import Image
 from reportlab.lib.colors import HexColor
 from reportlab.lib.pagesizes import letter
 from reportlab.lib.utils import ImageReader
@@ -69,8 +71,13 @@ for i, page in enumerate([4, 5]):
     x = 40 + i * 271
     book = books['el-gato']
     item = book['pages'][page]
-    image = ImageReader(str(ROOT / 'books' / book['folder'] / 'images' / item['image']))
-    pdf.drawImage(image, x, 480, 261, 168, preserveAspectRatio=True, anchor='c')
+    # Keep 300 dpi at the placed size without embedding two full RGB bitmaps.
+    stream = BytesIO()
+    with Image.open(ROOT / 'books' / book['folder'] / 'images' / item['image']) as image:
+        image.thumbnail((1088, 700))
+        image.convert('RGB').save(stream, format='JPEG', quality=91, optimize=True)
+    stream.seek(0)
+    pdf.drawImage(ImageReader(stream), x, 480, 261, 168, preserveAspectRatio=True, anchor='c')
     text(x, 457, item['es'], 17, 'display', green)
     text(x, 439, item['en'], 10, 'body', muted)
     source = credits[book['slug']][item['image']]

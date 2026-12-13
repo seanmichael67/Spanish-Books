@@ -22,12 +22,13 @@ http.createServer((req, res) => {
     const name = url.pathname.slice(5).replace(/[^a-z-]/g, '');
     const file = path.join(API, name + '.js');
     if (!fs.existsSync(file)) { res.statusCode = 404; return res.end('No such function'); }
-    let raw = '';
-    req.on('data', (c) => { raw += c; });
+    const chunks = [];
+    req.on('data', (c) => { chunks.push(c); });
     req.on('end', () => {
+      const raw = Buffer.concat(chunks);
       req.query = Object.fromEntries(url.searchParams);
       req.rawBody = raw;
-      try { req.body = raw ? JSON.parse(raw) : {}; } catch (e) { req.body = {}; }
+      try { req.body = name !== 'webhook' && raw.length ? JSON.parse(raw.toString('utf8')) : {}; } catch (e) { req.body = {}; }
       Promise.resolve(require(file)(req, res)).catch((err) => { console.error(err); res.statusCode = 500; res.end('Function crashed'); });
     });
     return;

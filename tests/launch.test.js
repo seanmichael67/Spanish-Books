@@ -2,6 +2,7 @@
 const { test, beforeEach, afterEach } = require('node:test');
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
+const { Readable } = require('node:stream');
 const { makeAuthToken, readToken, makeToken } = require('../api/_lib/util');
 
 const originalEnv = process.env;
@@ -128,6 +129,47 @@ function callback(session, type = 'checkout.session.completed', tamper = false) 
   });
 }
 const mail = () => requests.filter((r) => r.path === '/emails');
+
+test('webhook authenticates the original bytes before any lazy JSON getter, even on a replayed stream', async () => {
+  const data = { livemode: false, type: 'checkout.session.completed', data: { object: order }, locale: '¡Sí!' };
+  const compact = Buffer.from(JSON.stringify(data));
+  const raw = Buffer.from(JSON.stringify(data, null, 2) + '\n');
+  const split = raw.indexOf('í') + 1;
+  const run = async (signed, source) => {
+    const t = Math.floor(Date.now() / 1000);
+    const sig = crypto
+      .createHmac('sha256', process.env.STRIPE_WEBHOOK_SECRET)
+      .update(t + '.')
+      .update(signed)
+      .digest('hex');
+    const req = { method: 'POST', headers: { 'stripe-signature': 't=' + t + ',v1=' + sig } };
+    let parsed = false;
+    if (source === 'stream' || source === 'replay') {
+      const stream = Readable.from([raw.subarray(0, split), raw.subarray(split)]);
+      // Vercel's Node helper can restore .on('data'/'end') after exhausting the original request.
+      req.on = stream.on.bind(stream);
+      req.readable = source === 'stream';
+      req.readableEnded = !req.readable;
+      Object.defineProperty(req, 'body', {
+        get() {
+          parsed = true;
+          return data;
+        },
+      });
+    } else Object.assign(req, source);
+    const res = { setHeader() {}, end() {} };
+    await require('../api/webhook')(req, res);
+    assert.equal(parsed, false, 'do not read the parsed-body getter');
+    return res.statusCode;
+  };
+  assert.equal(await run(compact, 'stream'), 400);
+  assert.equal(await run(compact, { body: data }), 400);
+  assert.equal(mail().length, 0);
+  for (const source of ['stream', 'replay', { rawBody: raw }, { body: raw }, { body: raw.toString() }]) {
+    assert.equal(await run(raw, source), 200);
+  }
+  assert.equal(mail().length, 1);
+});
 
 test('signed payment delivers the purchased pack without a return visit; retries use identical email and key', async () => {
   assert.equal((await callback(order)).status, 200);
