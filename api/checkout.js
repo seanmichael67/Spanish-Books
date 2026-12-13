@@ -3,16 +3,20 @@
  * Creates a Stripe Checkout page for one product and returns its address.
  * The browser then sends the parent to Stripe to pay.
  */
-const { getProduct, config, SCHOOL_ID } = require('./_lib/catalog');
+const { getProduct, config, SCHOOL_ID, CLUB_SOFIA_ID, sofiaEnabled } = require('./_lib/catalog');
 const { stripe, configured } = require('./_lib/stripe');
 const { siteUrl, send, body } = require('./_lib/util');
+const { deliveryReady } = require('./_lib/fulfillment');
 
 module.exports = async (req, res) => {
   if (req.method !== 'POST') return send(res, 405, { error: 'Use POST' });
   const data = body(req);
   const product = getProduct(data.product);
   if (!product) return send(res, 400, { error: 'Unknown product' });
-  if (!configured()) return send(res, 503, { error: 'The shop is not open yet. Please check back soon.' });
+  if (!sofiaEnabled && product.id === CLUB_SOFIA_ID) return send(res, 403, { error: 'Coaching is not available.' });
+  if (!configured() || !process.env.STRIPE_WEBHOOK_SECRET || !deliveryReady()) {
+    return send(res, 503, { error: 'The shop is not open yet. You can still try the free lesson.' });
+  }
 
   const rawReturn = String(data.returnPath || '');
   const safeReturn = /^\/[a-zA-Z0-9/_-]*$/.test(rawReturn) && !rawReturn.startsWith('//') ? rawReturn : '';

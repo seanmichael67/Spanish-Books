@@ -33,5 +33,12 @@ jobs:
         run: |
           python tools/complete_book_metadata.py --check
           python tools/hide_sophia_book_promo.py --check
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify the modern catalog and offline launch safeguards
+        run: |
+          npm run test:launch
+          npm run build
       - name: Verify JavaScript syntax
         run: node --check server.js

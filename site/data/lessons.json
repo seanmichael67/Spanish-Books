@@ -1,0 +1,106 @@
+{
+  "el-gato": {
+    "goal": "Show which cat is playing and which is sleeping.",
+    "targets": [["juega", 4], ["duerme", 5]],
+    "days": [
+      ["¿Dónde está el gato?", "Where is the cat?", "Read aloud. Pause at the toy under its paw and wait for a look or point."],
+      ["Juega. Ahora duerme.", "Play. Now sleep.", "Bat a pretend toy, then rest your cheek on your hands. Switch roles."],
+      ["¿Cuál juega?", "Which one is playing?", "Show both pictures. Wait. Swap the cards and ask which cat sleeps."],
+      ["El gato…", "The cat…", "Let the child act or finish the line. Expand a gesture into “El gato duerme.”"],
+      ["Haz que el gato juegue.", "Make the cat play.", "Hide the cards. Offer a toy cat. Then ask it to sleep without modeling."]
+    ],
+    "home": "¿Juega o duerme? · Does it play or sleep? Take turns pretending to be a cat.",
+    "revisit": "Use a new picture of a sleeping cat. Ask “¿Duerme?” and wait."
+  },
+  "el-perro": {
+    "goal": "Distinguish a running dog from a close look at its tail.",
+    "targets": [["corre", 2], ["cola", 3]],
+    "days": [
+      ["Mira al perro.", "Look at the dog.", "Read the book. Pause on the running dog. Follow its path with a finger."],
+      ["El perro corre.", "The dog runs.", "Run two fingers across the table. Wiggle one finger for the tail."],
+      ["¿Dónde está la cola?", "Where is the tail?", "Offer both photos. Wait for a point to the white tip. Switch sides."],
+      ["¿Qué hace el perro?", "What is the dog doing?", "Accept finger running or “corre.” Add the full sentence together."],
+      ["Haz correr al perro.", "Make the dog run.", "Put the photos away. Offer a toy dog. Ask for a run, then a tail point."]
+    ],
+    "home": "¿Dónde está la cola? · Where is the tail? Find it on a stuffed dog, not a live one.",
+    "revisit": "Show a new dog photo. Ask for the tail before giving a clue."
+  },
+  "el-conejo": {
+    "goal": "Show a jump and recognize what the rabbit eats.",
+    "targets": [["salta", 1], ["zanahorias", 3]],
+    "days": [
+      ["Mira cómo salta.", "Look how it jumps.", "Read aloud. Trace the jump in the air. Pause before the rabbit lands."],
+      ["Come zanahorias.", "It eats carrots.", "Pretend to nibble a carrot. Invite a nibble or a little finger jump."],
+      ["¿Cuál salta?", "Which one jumps?", "Offer both pictures. Swap sides. Ask “¿Dónde están las zanahorias?”"],
+      ["¿Qué come el conejo?", "What does the rabbit eat?", "Accept a point or a word. Expand it to “El conejo come zanahorias.”"],
+      ["El conejo salta. Luego come.", "The rabbit jumps. Then it eats.", "Put the pictures away. Let a sock puppet tell the two actions in order."]
+    ],
+    "home": "¡Salta! · Jump! Make two fingers hop toward a pretend carrot.",
+    "revisit": "Use a new rabbit photo. Invite a jump or a nibble without showing one."
+  },
+  "el-caballo": {
+    "goal": "Locate a horse’s mane and the grass it eats.",
+    "targets": [["crin", 3], ["pasto", 4]],
+    "days": [
+      ["Mira la crin.", "Look at the mane.", "Show the whole horse first. Trace its neck, then show the close-up."],
+      ["El caballo come pasto.", "The horse eats grass.", "Let a hand be the horse. Lower it to the grass and pretend to chew."],
+      ["¿Dónde está el pasto?", "Where is the grass?", "Offer both pictures. Wait for a look or point. Swap them and ask for crin."],
+      ["El caballo tiene…", "The horse has…", "Trace the mane in the air. Accept a gesture, then model “Tiene crin.”"],
+      ["Muéstrame la crin.", "Show me the mane.", "Hide the photos. Offer a toy horse. Find the mane, then act out grazing."]
+    ],
+    "home": "¿Qué come? · What does it eat? Make a pretend horse graze on a green towel.",
+    "revisit": "Show a different horse outdoors. Ask for crin, then pasto."
+  },
+  "la-vaca": {
+    "goal": "Find the spots on this cow and join in its call.",
+    "targets": [["manchas", 3], ["mu", 4]],
+    "days": [
+      ["Mira las manchas.", "Look at the spots.", "Read aloud. Trace one black patch in the air. Find another together."],
+      ["La vaca dice mu.", "The cow says moo.", "Open your mouth like the cow. Pause for a gesture or a quiet moo."],
+      ["¿Ves las manchas negras?", "Do you see the black spots?", "Show both photos. Wait for a point. Switch the pictures and repeat."],
+      ["¿Qué dice la vaca?", "What does the cow say?", "Let the child lead the call. Echo it in “La vaca dice mu.”"],
+      ["Busca las manchas.", "Find the spots.", "Hide both photos. Offer spotted and plain fabric. Let the child choose."]
+    ],
+    "home": "¿Ves manchas? · Do you see spots? Find a pattern on clothing or a blanket.",
+    "revisit": "Compare a plain cow and a spotted cow. Both can say “mu.”"
+  },
+  "el-pato": {
+    "goal": "Respond to the duck’s swimming motion and call.",
+    "targets": [["nada", 1], ["cuac", 3]],
+    "days": [
+      ["Mira cómo nada.", "Look how it swims.", "Read the swimming page. Trace the ripples behind the duck together."],
+      ["El pato dice cuac.", "The duck says quack.", "Open and close a hand like a bill. Invite a silent gesture or a quack."],
+      ["¿Cuál dice cuac?", "Which one is quacking?", "Show both photos. Wait for the open bill. Swap the cards and repeat."],
+      ["El pato…", "The duck…", "Glide a hand across the table. Invite “nada” or the movement, then echo."],
+      ["Haz que el pato nade.", "Make the duck swim.", "Hide the photos. Offer a toy duck and a blue cloth. Now ask for “cuac.”"]
+    ],
+    "home": "¿Cómo nada? · How does it swim? Glide a hand like a duck. Watch wild birds without feeding them.",
+    "revisit": "Show another swimming bird. Ask “¿Nada?” and wait for a gesture."
+  },
+  "la-oveja": {
+    "goal": "Find wool on one sheep and recognize a flock.",
+    "targets": [["lana", 1], ["rebaño", 5]],
+    "days": [
+      ["Mira la lana.", "Look at the wool.", "Read the close-up page. Trace a curl above the sheep’s face."],
+      ["¡Un rebaño!", "A flock!", "Bring your fingertips together like sheep. Let the child gather them."],
+      ["¿Dónde está el rebaño?", "Where is the flock?", "Offer both pictures. Wait for a choice. Swap sides and ask again."],
+      ["La oveja tiene…", "The sheep has…", "Accept a curl gesture or “lana.” Model the whole line without testing."],
+      ["Forma un rebaño.", "Make a flock.", "Hide the pictures. Spread toy sheep apart. Invite the child to group them."]
+    ],
+    "home": "¿Una o muchas? · One or many? Gather pretend sheep made from rolled socks.",
+    "revisit": "Offer a new picture of sheep together. Ask for the flock, then one sheep."
+  },
+  "el-oso": {
+    "goal": "Find brown fur and show how a bear walks.",
+    "targets": [["café", 2], ["camina", 4]],
+    "days": [
+      ["Mira el pelo café.", "Look at the brown fur.", "Show a brown cloth. For a black-and-white copy, use the cloth to teach café."],
+      ["El oso camina.", "The bear walks.", "Walk two hands slowly along the table. Invite a quiet imitation."],
+      ["¿Cuál camina?", "Which one is walking?", "Show both pictures and wait. Switch sides. Look for the raised paw."],
+      ["¿De qué color es el oso?", "What color is the bear?", "Offer two cloth colors. Accept a choice or “café.” Say “El oso es café.”"],
+      ["Haz caminar al oso.", "Make the bear walk.", "Put the pictures away. Offer a teddy bear. Wait for a walk without help."]
+    ],
+    "home": "Busca algo café. · Find something brown. Compare it with a favorite toy.",
+    "revisit": "Show a different walking animal. Ask “¿Camina?” without moving first."
+  }
+}

@@ -20,6 +20,7 @@ const {
   club,
   clubAnnual,
   clubSofia,
+  sofiaEnabled,
   LIBRARY_ID,
   SCHOOL_ID,
   CLUB_ID,
@@ -65,8 +66,7 @@ function copyMedia() {
   return files;
 }
 
-// Places where visitors must agree before analytics cookies are set: the EU/EEA, the UK and Switzerland.
-const CONSENT_REGIONS = ['AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR', 'DE', 'GR', 'HU', 'IE', 'IT', 'LV', 'LT', 'LU', 'MT', 'NL', 'PL', 'PT', 'RO', 'SK', 'SI', 'ES', 'SE', 'IS', 'LI', 'NO', 'GB', 'CH'];
+// Analytics are opt-in and excluded from the reader, passport and access pages.
 
 const LEVELS = { 1: 'Nivel 1 · First words', 2: 'Nivel 2 · Short sentences', 3: 'Nivel 3 · Longer sentences' };
 const media = (book, file) => `/media/${book.slug}/${file}`;
@@ -113,12 +113,7 @@ function layout({ title, description, urlPath, body, head = '', scripts = '', ac
     ['/escuelas/', 'For Schools'],
     ['/mis-compras/', 'My Purchases'],
   ].map(([href, label]) => `<a href="${href}"${active === href ? ' aria-current="page"' : ''}>${label}</a>`).join('');
-  const ga = config.analyticsId ? `<script async src="https://www.googletagmanager.com/gtag/js?id=${config.analyticsId}"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}
-gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'granted'});
-gtag('consent','default',{analytics_storage:'denied',region:${JSON.stringify(CONSENT_REGIONS)}});
-try{var c=localStorage.getItem('beibei-libros-consent');if(c)gtag('consent','update',{analytics_storage:c==='yes'?'granted':'denied'});}catch(e){}
-gtag('js',new Date());gtag('config','${config.analyticsId}');</script>` : '';
+  const analytics = config.analyticsId && !noindex && !urlPath.startsWith('/libros/') && urlPath !== '/progreso/';
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -140,7 +135,7 @@ ${SITE_URL ? `<meta property="og:url" content="${SITE_URL}${urlPath}">` : ''}
 <link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/styles.css">
 ${head}
-${ga}
+<meta name="referrer" content="no-referrer">
 </head>
 <body>
 <header class="top"><div class="wrap">
@@ -159,8 +154,8 @@ ${body}
   </div>
   <div class="fine">© ${YEAR} ${esc(config.school)}. Made with cariño for bilingual families.</div>
 </div></footer>
-${config.analyticsId ? `<div class="consent" data-consent hidden role="region" aria-label="Cookies">
-  <p>We use one analytics cookie to see which books families read, so we can make more of them. No ads. <a href="/privacidad/">Privacy</a></p>
+${analytics ? `<div class="consent" data-analytics="${esc(config.analyticsId)}" data-consent hidden role="region" aria-label="Cookies">
+  <p>May we use Google Analytics to count visits to public pages? No ads. <a href="/privacidad/">Privacy</a></p>
   <div><button class="btn small" type="button" data-consent-yes>OK</button><button class="btn small alt" type="button" data-consent-no>No thanks</button></div>
 </div>` : ''}
 <script src="/assets/site.js" defer></script>
@@ -172,7 +167,7 @@ ${scripts}
 /* ---------- Home ---------- */
 function home() {
   const pick = (slug) => books.find((b) => b.slug === slug) || books[0];
-  const fan = ['la-mariposa', 'el-pulpo', 'el-oso'].map(pick);
+  const fan = ['la-mariposa', 'el-pulpo', config.freeSampleBook].map(pick);
   const featured = themes.map((t) => booksByTheme(t.id)[0]).filter(Boolean).slice(0, 10);
   const faq = [
     ['Do I need to speak Spanish?', 'No. Every page has a recording by a native-sounding Spanish voice and a small English translation. You and your child can learn the words together.'],
@@ -186,8 +181,8 @@ function home() {
   <div>
     <span class="kicker">🇲🇽 ${books.length} read-along books · ${freeCount} free today · ages 2–6</span>
     <h1>Your child's first books in Spanish.</h1>
-    <p class="lead">Real photos, one short sentence per page, and a warm Spanish voice that reads along. Made by Montessori preschool teachers so any family can read in Spanish, even if you are learning too.</p>
-    <div class="cta"><a class="btn" href="/libros/?gratis=1">Start reading free</a><a class="btn alt" href="#club-signup">Get a free printable book</a></div>
+    <p class="lead">Picture books, short sentences and a warm Spanish voice that reads along. Made by Montessori preschool teachers so any family can read in Spanish, even if you are learning too.</p>
+    <div class="cta"><a class="btn" href="/libros/?gratis=1">Start reading free</a><a class="btn alt" href="/muestra/el-gato/">Try the free El Gato lesson</a></div>
     <ul class="ticks"><li>${freeCount} free books with audio</li><li>Word-by-word highlighting</li><li>Printable flashcards &amp; tracing</li></ul>
   </div>
   <div class="fan">${fan.map((b) => `<a href="/libros/${b.slug}/"><img src="${media(b, 'thumb.webp')}" alt="Cover of ${esc(b.title)}" width="480" height="360"><span>${esc(b.title)}</span></a>`).join('')}</div>
@@ -296,7 +291,8 @@ function bookPage(book) {
   const siblings = booksByTheme(book.theme);
   const nextBook = siblings[(siblings.indexOf(book) + 1) % siblings.length];
   const pack = packs.find((p) => p.theme === book.theme);
-  const isSample = book.slug === config.freeSampleBook || book.slug === config.freeSyllableSample;
+  const sampleUrl = book.slug === 'el-oso' ? '/muestra/el-oso/'
+    : book.slug === config.freeSampleBook || book.slug === config.freeSyllableSample ? '/muestra/' : '';
   const isFree = isFreeBook(book);
   const previewPages = config.freePreviewPages || 2;
 
@@ -321,18 +317,21 @@ function bookPage(book) {
     ${book.theme === 'silabas' ? '<div class="syl-stage" data-syl-stage hidden></div>' : ''}
     <div class="vgrid">${book.vocab.map((w) => {
       const img = vocabImages(book)[w.es];
-      return `<button type="button" class="vcard" data-word="${esc(w.es)}"${w.audio ? ` data-word-audio="${media(book, w.audio)}"` : ''}>
+      const model = book.pages.find((p) => p.syllable && p.es === w.es);
+      // Use the authored length, preserving the actual spelling in lápiz, búho and fútbol.
+      const prefix = model && norm(w.es).startsWith(norm(model.syllable)) ? w.es.slice(0, model.syllable.length) : '';
+      return `<button type="button" class="vcard" data-word="${esc(w.es)}"${prefix ? ` data-prefix="${esc(prefix)}"` : ''}${w.audio ? ` data-word-audio="${media(book, w.audio)}"` : ''}>
         <span class="vp">${img ? `<img src="${media(book, img)}" alt="" loading="lazy">` : esc(w.emoji || '⭐')}</span>
         <span class="w" lang="es">${esc(w.es)}</span><span class="t">${esc(w.en)}</span></button>`;
     }).join('')}</div></section>`;
 
-  const printLink = isSample
-    ? `<a href="/muestra/"><b>🖨 Print this book free</b><span>With flashcards and tracing page.</span></a>`
+  const printLink = sampleUrl
+    ? `<a href="${sampleUrl}"><b>🖨 Print this book free</b><span>With flashcards and tracing page.</span></a>`
     : pack ? `<a href="/packs/#${pack.id}"><b>🖨 Print this book</b><span>In the ${esc(theme.en)} pack: ${siblings.length} books, flashcards and tracing.</span></a>` : '';
   const badge = `<section class="pg badge"><div class="medal">${esc(book.badge.emoji)}</div>
     <h2 lang="es">¡Lo lograste!</h2><p>You did it! You earned the <b lang="es">${esc(book.badge.es)}</b> badge (${esc(book.badge.en)}).</p>
     <p class="progress" data-read-count></p>
-    <div class="sofia-box" data-sofia>
+    ${sofiaEnabled ? `<div class="sofia-box" data-sofia>
       <div class="sofia-head"><b>🎤 Practice these 6 words with Maestra Sofía</b><span>2 free turns per book</span></div>
       <div class="sofia-log" data-sofia-log aria-live="polite"><p class="s-msg bot">¡Hola! Soy Sofía. Tap a Spanish word below or say it out loud to practice «${esc(book.title)}».</p></div>
       <div class="sofia-chips">${book.vocab.map((w) => `<button type="button" class="sofia-chip" data-sofia-say="${esc(w.es)}">${esc(w.es)}</button>`).join('')}</div>
@@ -346,7 +345,7 @@ function bookPage(book) {
         <p>Keep practicing every book with Sofia AI voice coaching!</p>
         <button type="button" class="btn small sun" data-buy="${CLUB_SOFIA_ID}">Unlock Club + Sofia AI · ${money(clubSofia.priceCents)}/mo</button>
       </div>
-    </div>
+    </div>` : ''}
     <div class="next">
       <a href="/libros/${nextBook.slug}/"><b>📖 Next: ${esc(nextBook.title)}</b><span>${esc(nextBook.titleEn)} · ${esc(theme.en)}</span></a>
       <a href="/progreso/"><b>🏅 My reading passport</b><span>See your badges, word count &amp; printable certificate.</span></a>
@@ -403,7 +402,7 @@ function bookPage(book) {
     </div>
     <div class="box"><h2>Words in this book</h2>
       <ul>${book.vocab.map((w) => `<li><b lang="es">${esc(w.es)}</b> <i>· ${esc(w.en)}</i></li>`).join('')}</ul>
-      <p style="margin:14px 0 0"><a class="btn small sun" href="${isSample ? '/muestra/' : pack ? `/packs/#${pack.id}` : '/packs/'}">🖨 ${isSample ? 'Print this book free' : 'Get the printable'}</a></p>
+      <p style="margin:14px 0 0"><a class="btn small sun" href="${sampleUrl || (pack ? `/packs/#${pack.id}` : '/packs/')}">🖨 ${sampleUrl ? 'Print this book free' : 'Get the printable'}</a></p>
     </div>
   </div>
 </div>`;
@@ -421,7 +420,7 @@ function bookPage(book) {
     urlPath: `/libros/${book.slug}/`,
     body,
     active: '/libros/',
-    head: `<script type="application/ld+json">${JSON.stringify(ld)}</script>${SITE_URL && book.pages[0].image ? `<meta property="og:image" content="${SITE_URL}${media(book, book.pages[0].image)}">` : ''}`,
+    head: `<meta name="keywords" content="${esc(book.vocab.map((w) => w.es).join(', '))}"><script type="application/ld+json">${JSON.stringify(ld)}</script>${SITE_URL && book.pages[0].image ? `<meta property="og:image" content="${SITE_URL}${media(book, book.pages[0].image)}">` : ''}`,
     scripts: '<script src="/assets/reader.js" defer></script>',
   }));
 }
@@ -441,7 +440,7 @@ function themePages() {
   <div class="books">${list.map(bookCard).join('')}</div>
 </div>
 <section class="block"><div class="wrap">
-  ${pack ? `<div class="bundle"><div><h2>Unlock &amp; print the ${esc(t.en)} pack</h2><p>Read all ${list.length} books online anytime and print them on paper with picture vocabulary, ${list.length * 6} cut-out flashcards, tracing pages, a parent guide and a reading certificate.</p></div>
+  ${pack ? `<div class="bundle"><div><h2>Unlock &amp; print the ${esc(t.en)} pack</h2><p>Read all ${list.length} books online anytime and print them on paper with picture vocabulary, ${list.length * 6} cut-out flashcards, tracing pages, ${t.id === 'animales' ? 'eight five-day lessons with home activities, a low-ink option' : 'a parent guide'} and a reading certificate.</p></div>
     <div style="text-align:center"><div class="price">${money(pack.priceCents)} <small>one time</small></div><button class="btn sun" data-buy="${pack.id}" style="margin-top:10px">Buy this pack</button><p style="margin-top:10px"><a href="/packs/#${clubAnnual.id}" style="color:#fff">Or unlock all ${packs.length} packs in Club de Lectura</a></p></div></div>` : ''}
 </div></section>
 <section class="block tint"><div class="wrap">
@@ -465,6 +464,7 @@ function packCard(p) {
   const theme = getTheme(p.theme);
   return `<div class="pack" id="${p.id}" style="--c:${theme.color}">
     <div class="em">${theme.emoji}</div><h3>${esc(theme.en)}</h3><div class="es" lang="es">${esc(theme.es)}</div>
+    ${p.theme === 'animales' ? '<p>Eight five-day lessons with picture pairs and home practice. <a href="/muestra/el-gato/">Try El Gato free</a></p>' : ''}
     <ul lang="es">${booksByTheme(p.theme).map((b) => `<li>${esc(b.title)}</li>`).join('')}</ul>
     <div class="buy"><span class="price">${money(p.priceCents)} <small>one time</small></span><button class="btn small" data-buy="${p.id}">Buy pack</button></div></div>`;
 }
@@ -484,7 +484,7 @@ function packsPage() {
     <div><span>✏️</span><b>Trace and write</b><p>A writing page for each book, plus talk-together questions.</p></div>
     <div><span>🏅</span><b>Guides &amp; certificates</b><p>A parent guide, a five-day classroom plan, and a reading certificate.</p></div>
   </div>
-  <p style="margin-top:22px"><a class="btn alt small" href="/muestra/">👀 See a free sample book first</a> <a class="btn alt small" href="/libros/?gratis=1">✨ Read ${freeCount} free books online</a></p>
+  <p style="margin-top:22px"><a class="btn alt small" href="/muestra/el-gato/">Try a five-day El Gato lesson</a> <a class="btn alt small" href="/libros/?gratis=1">✨ Read ${freeCount} free books online</a></p>
 
   <div class="pricing-grid">
     <div class="tier" id="${club.id}">
@@ -529,17 +529,17 @@ function packsPage() {
 
   <div class="trust-bar">
     <span>🛡️ <b>14-day money-back guarantee</b> — email ${config.contactEmail} if it's not a fit</span>
-    <span>🏫 <b>Classroom-tested</b> at ${esc(config.school)} (Phoenix, AZ)</span>
+    <span>🏫 <b>Created by</b> ${esc(config.school)} (Phoenix, AZ)</span>
     <span>⚡ <b>Instant access</b> on iPad, phone, laptop &amp; printable PDF</span>
   </div>
 
-  <div class="bundle club" id="${clubSofia.id}">
+  ${sofiaEnabled ? `<div class="bundle club" id="${clubSofia.id}">
     <div><h2>🤖 Club + Sofia AI Tutor</h2><p>Everything in Club de Lectura <b>plus unlimited conversational Spanish practice with Maestra Sofía</b> after every book — gentle prompts scoped to the 6 words your child just read.</p></div>
     <div style="text-align:center"><div class="price">${money(clubSofia.priceCents)} <small>per month</small></div><button class="btn" data-buy="${clubSofia.id}" style="margin-top:10px">Start Club + Sofia AI</button></div>
-  </div>
+  </div>` : ''}
 
   <div class="bundle school" id="${school.id}">
-    <div><h2>🏫 For schools &amp; preschools</h2><p><a href="/escuelas/">See what schools get</a> or <a href="/escuelas/portal/">preview the Classroom QR Poster tool</a>. One annual licence for every classroom and teacher at one school site: all ${books.length} interactive books, ${library.books.length} printable books, Sofia AI, flashcards, five-day plans, and take-home copies for enrolled families.</p></div>
+    <div><h2>🏫 For schools &amp; preschools</h2><p><a href="/escuelas/">See what schools get</a> or <a href="/escuelas/portal/">preview the Classroom QR Poster tool</a>. One annual licence for every classroom and teacher at one school site: all ${books.length} interactive books, ${library.books.length} printable books, ${sofiaEnabled ? 'Sofia AI, ' : ''}flashcards, five-day plans, and take-home copies for enrolled families.</p></div>
     <div style="text-align:center"><div class="price">${money(school.priceCents)} <small>per year</small></div><button class="btn" data-buy="${school.id}" style="margin-top:10px">Get the school licence</button></div>
   </div>
 </div>
@@ -550,7 +550,7 @@ function packsPage() {
   <p class="note" style="margin-top:24px">Secure checkout by Stripe. Digital product: read online on any device and print on US Letter paper. Not happy? Email ${config.contactEmail} within 14 days for a refund.</p>
 </div>`;
   const ld = {
-    '@context': 'https://schema.org', '@graph': [...packs, library, school, club, clubAnnual, clubSofia].map((p) => ({
+    '@context': 'https://schema.org', '@graph': [...packs, library, school, club, clubAnnual, ...(sofiaEnabled ? [clubSofia] : [])].map((p) => ({
       '@type': 'Product', name: p.name, description: p.description, brand: { '@type': 'Brand', name: config.name },
       offers: { '@type': 'Offer', price: (p.priceCents / 100).toFixed(2), priceCurrency: 'USD', availability: 'https://schema.org/InStock', ...(SITE_URL ? { url: `${SITE_URL}/packs/#${p.id}` } : {}) },
     })),
@@ -594,7 +594,7 @@ function passportPage() {
 
   <div class="passport-stats">
     <div class="pstat"><b data-stat-books>0</b><span>Books Read</span></div>
-    <div class="pstat"><b data-stat-words>0</b><span>Words Practiced</span></div>
+    <div class="pstat"><b data-stat-words>0</b><span>Word Cards in Finished Books</span></div>
     <div class="pstat"><b data-stat-streak>0</b><span>Day Streak</span></div>
     <div class="pstat"><b data-stat-themes>0 / ${passportThemes.length}</b><span>Themes Started</span></div>
   </div>
@@ -613,17 +613,17 @@ function passportPage() {
     </div>
     <div class="passport-cert" aria-label="Printable Reading Certificate">
       <div class="cert-medal">🏅</div>
-      <h3>¡Yo puedo leer en español!</h3>
-      <p class="cert-sub">Beibei Libros Certificate of Achievement</p>
+      <h3>¡Disfruto los cuentos en español!</h3>
+      <p class="cert-sub">Beibei Libros Read-Along Certificate</p>
       <div class="cert-who" data-cert-name>Little Reader</div>
-      <p class="cert-stats" data-cert-stats>has completed 0 Spanish read-along books and practiced 0 words.</p>
+      <p class="cert-stats" data-cert-stats>has finished 0 Spanish read-alongs.</p>
       <div class="cert-foot"><span data-cert-date></span><span>${esc(config.school)}</span></div>
     </div>
   </div>
 
   <div class="box" data-magic-login style="margin-top:28px">
-    <h2>☁️ Save &amp; Sync Across Devices</h2>
-    <p class="sub" style="margin-bottom:12px">Enter a parent email to get a one-click sign-in link. Sync your child's Reading Passport and any purchased packs between phone, tablet, and computer.</p>
+    <h2>Parent sign-in</h2>
+    <p class="sub" style="margin-bottom:12px">Use an adult email to restore purchases on this device. Reading history, streaks and certificate names stay in this browser. Clearing browser data removes them.</p>
     <p class="note" data-sync-status hidden></p>
     <form data-auth-form style="display:flex;gap:10px;flex-wrap:wrap;max-width:520px">
       <label class="sr" for="auth-email">Parent email</label>
@@ -644,7 +644,7 @@ function passportPage() {
 
   write('progreso/index.html', layout({
     title: `My Reading Passport & Certificate · ${config.name}`,
-    description: `Track Spanish books read, words practiced, theme badges, and print a custom Spanish reading certificate.`,
+    description: `Track finished Spanish read-alongs, see word cards and theme badges, and print a custom reading certificate.`,
     urlPath: '/progreso/',
     body,
     active: '/progreso/',
@@ -828,13 +828,14 @@ function textPages() {
     <p><i>Last updated ${new Date().toISOString().slice(0, 10)}. Plain-language summary; please have this reviewed before you rely on it.</i></p>
     <h2>What we collect</h2>
     <ul>
-      <li><b>Email sign-up:</b> if a parent or teacher joins the book club we store their email address and optional first name with our email provider (Resend) to send book emails. Every email has an unsubscribe link.</li>
+      <li><b>Email sign-up:</b> if a parent or teacher joins the book club we store their email address and optional first name with our email provider (Resend) to send book emails. Contact us to stop these emails.</li>
       <li><b>Purchases:</b> payments are handled by Stripe. We never see or store card numbers. Stripe shares the buyer's email and what was bought so we can deliver your books and printables.</li>
-      <li><b>Reading progress:</b> books finished, streaks, and optional child first name for certificates are saved only in your own browser (localStorage), never on our servers.</li>
-      <li><b>Visits:</b> we use Google Analytics to count page views and which books are read. We do not use this to identify anyone, and we do not run ads. You can say "No thanks" in the cookie notice; visitors in the EU, UK and Switzerland are not counted unless they say "OK".</li>
+      <li><b>Reading Passport:</b> this version keeps finished books, streaks and the optional certificate name in this browser. Other people using the same browser can see them. Sign-in checks an adult session and restores purchases, not progress. Clear site data to remove the local copy; ask us about any older records.</li>
+      <li><b>Visits:</b> Google Analytics loads only after you choose OK on public pages, not in the reader, passport or purchase recovery pages. No advertising. Clear site data to reset your choice.</li>
+      ${sofiaEnabled ? '<li><b>Optional coaching:</b> speech recognition may send audio to your browser provider. Typed or transcribed messages and conversation history can go to a coaching service. Adults only; never enter personal information.</li>' : ''}
     </ul>
     <h2>Children</h2>
-    <p>This site is for parents and teachers to use with children. Children do not need an account, and we do not knowingly collect personal information from children under 13. Reading a book does not require entering any information.</p>
+    <p>This site is for parents and teachers to use with children. Children do not need an account. Only adults should sign in or buy books. Reading a book does not require entering any information.</p>
     <h2>Your choices</h2>
     <p>To see, correct or delete your information, email <a href="mailto:${config.contactEmail}">${config.contactEmail}</a>.</p>`);
 
@@ -849,6 +850,8 @@ function textPages() {
 }
 
 /* ---------- Run ---------- */
+// Preview PDFs are needed for review. Stop a production build before touching dist.
+require('./scripts/check-lessons').validateCatalog(books, { release: process.env.VERCEL_ENV === 'production' });
 fs.rmSync(DIST, { recursive: true, force: true });
 fs.mkdirSync(path.join(DIST, 'assets'), { recursive: true });
 for (const f of ['styles.css', 'site.js', 'reader.js', 'qr.js']) fs.copyFileSync(path.join(__dirname, 'src', f), path.join(DIST, 'assets', f));
@@ -884,6 +887,11 @@ textPages();
 const sample = books.find((b) => b.slug === config.freeSampleBook) || books[0];
 const samples = [sample, books.find((b) => b.slug === config.freeSyllableSample)].filter(Boolean);
 write('muestra/index.html', renderPrintable({ title: samples.length > 1 ? 'Free sample: two printable books' : `${sample.title} · free printable book`, books: samples, backUrl: '/packs/' }));
+// Preserve the previous no-purchase printable when the featured lesson changes.
+write('muestra/el-oso/index.html', renderPrintable({ title: 'El Oso · Free printable book',
+  books: [books.find((b) => b.slug === 'el-oso')], backUrl: '/libros/el-oso/' }));
+write('muestra/el-gato/index.html', renderPrintable({ title: 'El Gato · Free five-day lesson',
+  books: [books.find((b) => b.slug === 'el-gato')], backUrl: '/muestra/', lessonsOnly: true }));
 
 write('robots.txt', `User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /gracias/\nDisallow: /mis-compras/\n${SITE_URL ? `Sitemap: ${SITE_URL}/sitemap.xml\n` : ''}`);
 if (SITE_URL) {

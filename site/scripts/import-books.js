@@ -4,7 +4,7 @@
  * and writes ONE clean data file: site/data/books.json
  *
  * After this runs, site/data/books.json is the "source of truth" for the new
- * website. To fix a typo in a book, edit books.json — not the old HTML.
+ * website. Edit text-fixes.json or extra-books.json; books.json is regenerated.
  *
  * Run:  node site/scripts/import-books.js
  */
@@ -81,6 +81,7 @@ const books = LISTED.map((entry) => {
     }
     page.es = f.es;
     page.en = f.en;
+    if (f.image) page.image = f.image;
   });
   vocab = vocab.map((w) => {
     if (!fix.vocab || !fix.vocab[w.es]) return w;

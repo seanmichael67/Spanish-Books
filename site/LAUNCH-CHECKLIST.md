@@ -1,5 +1,7 @@
 # Launch checklist: what is still missing
 
+> Historical checklist. Use the [Beibei Libros master build plan](../docs/plans/beibei-libros-master-build-plan.md) for current priorities, counts and release gates. The steps below are not authorization to publish.
+
 Written after building the new site. Items are in the order I would do them.
 "You" means a job only a person can do; the rest can be done in code.
 

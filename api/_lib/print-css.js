@@ -69,6 +69,60 @@ h1, h2, h3 { font-family: 'Fredoka', 'Trebuchet MS', sans-serif; margin: 0; }
 .stars div { width: .95in; font-size: 8.5pt; color: #5b6480; line-height: 1.2; }
 .stars div i { display: block; font-style: normal; font-size: 26pt; color: #d9dce6; }
 
+/* Teacher sheets: keep each cue, translation and response on the same line of sight. */
+.lesson, .start { color: #19374a; font: 11pt/1.33 'Andika', sans-serif; padding: .38in .52in .52in; justify-content: space-between; }
+.lesson header, .lesson header a, .lesson figure, .pair, .practice { display: flex; align-items: center; gap: .16in; }
+.lesson header { justify-content: space-between; }
+.lesson small, .start small { color: #116550; text-transform: uppercase; font: bold 9pt sans-serif; letter-spacing: .1em; }
+.lesson h1, .start h1 { font: 600 28pt/1.1 'Fredoka', sans-serif; margin: .04in 0; }
+.lesson header a { font: 9pt/1.5 sans-serif; color: #19374a; text-decoration: none; text-align: right; gap: .08in; }
+.lesson header strong, .lesson b, .practice b { display: block; color: #116550; font: 600 12pt/1.3 'Fredoka', sans-serif; }
+.lesson header svg { flex-shrink: 0; }
+.lesson figure { margin: 0; width: 50%; gap: .12in; padding: .08in; border: 1.5px dashed #7a9992; border-radius: .1in; }
+.lesson figure img { width: 2.03in; height: 1.49in; object-fit: contain; }
+.lesson figcaption { font-size: 10pt; }
+.lesson figcaption b { font-size: 13pt; color: #19374a; margin: .05in 0; }
+.lesson table { border-collapse: collapse; width: 100%; text-align: left; font-size: 10.7pt; }
+.lesson th, .lesson td { border-bottom: 1px solid #bed2cb; padding: .072in .10in; }
+.lesson th { background: #eff6f1; font-weight: 400; width: 1.27in; font-size: 9.5pt; }
+.lesson td:first-of-type { width: 3.17in; font-size: 10pt; }
+.lesson td b { color: #19374a; }
+.practice { align-items: stretch; font-size: 10.5pt; }
+.practice > div { width: 50%; padding-left: .14in; border-left: 4px solid #e6ac39; }
+.lesson .foot, .start .foot { left: .52in; color: #415b68; }
+.start { font-size: 13pt; }
+.start h1 { font-size: 32pt; }
+.start p, .start ol { margin: 0; padding: 0; }
+.start li { display: grid; grid-template-columns: 1in 1.55in auto; align-items: center; padding: .096in 0; border-bottom: 1px solid #bed2cb; font-size: 11.5pt; }
+.start li span { color: #116550; font-size: 10pt; }
+.start .practice { font-size: 11pt; }
+.toolbar button[aria-pressed=true] { background: white; outline: 3px solid #e6ac39; }
+.lite .sheet:not(.lesson):not(.start) { display: none; }
+.lite .lesson figure img { filter: grayscale(1); height: 1.05in; width: 1.5in; }
+.lite .lesson th { background: none; }
+.lite :is(.lesson, .start), .lite :is(.lesson, .start) * { color: #222; border-color: #888; }
+.lite .lesson svg g { fill: #111; }
+.lite .lesson:last-of-type { break-after: auto; }
+
+/* Reflow the teacher's cues on a phone, never shrink a printed page. */
+@media screen and (max-width: 1055px) {
+  .lesson, .start { width: 100%; height: auto; padding: 20px; gap: 22px; overflow-wrap: anywhere; }
+  .lesson header, .pair, .practice { flex-direction: column; align-items: stretch; }
+  .lesson header a { text-align: left; justify-content: space-between; min-width: 0; }
+  .lesson figure, .practice > div { width: 100%; }
+  .lesson figure img, .lite .lesson figure img { width: 45%; height: auto; }
+  .lesson :is(table, tbody, tr, td, th), .start li { display: block; }
+  .lesson th, .lesson td:first-of-type { width: auto; border: 0; }
+  .lesson th { display: flex; align-items: baseline; gap: 8px; }
+  .lesson td { padding: 6px 10px; }
+  .lesson .foot, .start .foot { position: static; }
+  .start li b { margin: 0 8px; }
+}
+@media screen and (max-width: 600px) {
+  .toolbar { position: static; gap: 10px; padding: 14px; }
+  .toolbar button, .toolbar a { padding: 10px 12px; }
+}
+
 @media print {
   html, body { background: #fff; }
   .toolbar { display: none !important; }

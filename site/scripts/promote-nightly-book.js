@@ -25,11 +25,23 @@ if (!fs.existsSync(candidateFile)) {
   process.exit(1);
 }
 
-const candidate = JSON.parse(fs.readFileSync(candidateFile, 'utf8'));
+const raw = fs.readFileSync(candidateFile);
+const reviewFile = path.join(targetDir, 'review-required.json');
+if (!fs.existsSync(reviewFile)) throw new Error('Missing editorial review');
+const review = JSON.parse(fs.readFileSync(reviewFile, 'utf8'));
+const digest = require('crypto').createHash('sha256').update(raw).digest('hex');
+if (review.quality_passed !== true || review.fallback !== false || !Array.isArray(review.quality_issues) ||
+    review.quality_issues.length || review.status !== 'approved' || review.publication !== 'approved' ||
+    typeof review.reviewer !== 'string' || !review.reviewer.trim() || review.candidate_sha256 !== digest) {
+  throw new Error('Held: quality, named approval and candidate SHA-256 must match before import');
+}
+const candidate = JSON.parse(raw);
 const book = candidate.book;
 const prompts = candidate.image_prompts;
 
-if (!book || !book.slug || !book.folder || !Array.isArray(book.pages) || book.pages.length < 7) {
+const safeName = (s) => typeof s === 'string' && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(s);
+if (!book || !safeName(book.slug) || !safeName(book.folder) || !Array.isArray(book.pages) || book.pages.length !== 7 ||
+    !Array.isArray(book.vocab) || book.vocab.length !== 6 || book.art !== 'photo') {
   console.error('Invalid candidate book schema in', candidateFile);
   process.exit(1);
 }
@@ -39,16 +51,16 @@ if (!Array.isArray(prompts) || prompts.length !== book.pages.length) {
 }
 
 const extraDoc = JSON.parse(fs.readFileSync(EXTRA_PATH, 'utf8'));
-if (extraDoc.books.some((b) => b.slug === book.slug || b.folder === book.folder)) {
-  console.error(`Book ${book.slug} (${book.folder}) already exists in site/data/extra-books.json`);
-  process.exit(1);
+const promptsDoc = JSON.parse(fs.readFileSync(PROMPTS_PATH, 'utf8'));
+const catalog = JSON.parse(fs.readFileSync(path.join(ROOT, 'site/data/books.json'), 'utf8'));
+if ([...catalog, ...extraDoc.books].some((b) => b.slug === book.slug || b.folder === book.folder) ||
+    Object.hasOwn(promptsDoc.books, book.folder) || fs.existsSync(path.join(ROOT, 'books', book.folder))) {
+  throw new Error(`Duplicate book or folder: ${book.slug} (${book.folder})`);
 }
 
 extraDoc.books.push(book);
-fs.writeFileSync(EXTRA_PATH, JSON.stringify(extraDoc, null, 1) + '\n');
-
-const promptsDoc = JSON.parse(fs.readFileSync(PROMPTS_PATH, 'utf8'));
 promptsDoc.books[book.folder] = prompts;
+fs.writeFileSync(EXTRA_PATH, JSON.stringify(extraDoc, null, 1) + '\n');
 fs.writeFileSync(PROMPTS_PATH, JSON.stringify(promptsDoc, null, 1) + '\n');
 
 fs.mkdirSync(path.join(ROOT, 'books', book.folder, 'images'), { recursive: true });

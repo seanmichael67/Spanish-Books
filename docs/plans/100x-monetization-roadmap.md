@@ -1,5 +1,7 @@
 # Beibei Libros: 100x Monetization Roadmap & Launch Playbook
 
+> Historical feature inventory, not proof of launch readiness. Follow the [master build plan](beibei-libros-master-build-plan.md) for the Animales pilot and approval gates.
+
 This document accompanies the Phase 1–3 build shipped on branch `main` in `/home/cryptonovado/Projects/Spanish-Books` and deployed to Vercel (`spanish-books.vercel.app`).
 
 ---
